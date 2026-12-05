@@ -99,6 +99,9 @@ Answers to the open questions above:
 | 5. Commitment levels and friction alarm | ✅ all three levels |
 | 6. Milestones and rolling counts | ✅ uses a "never miss twice" chain instead of streak freezes (Silverman & Barasch 2023) |
 | 7. Local-first storage | ✅ IndexedDB on the device · ⏳ encryption at rest not yet; relies on device encryption |
+| Temptation bundle | ✅ the user's own treat plus journal highlights (recent and lucid dreams) during the wake period |
+| Fresh start and lapse re-entry | ✅ no-blame "Welcome back" after 3+ days, next landmark offered |
+| Alarm reliability (Android) | ✅ system alarm clock that rings until opened, survives reboots; health checks for notifications, exact alarms and battery optimisation |
 | Later: N-of-1 lab | ✅ SSILD vs MILD comparison built in |
 | Later: TLR-lite | ✅ opt-in, labelled experimental (Grade C) |
 | Later: buddy | ✅ the user shares a weekly summary themselves; the app contacts no one |

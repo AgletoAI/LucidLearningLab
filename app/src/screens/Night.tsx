@@ -311,6 +311,16 @@ function WakePeriod({ c }: { c: Ctx }) {
   const left = Math.max(0, Math.round((started + s.wakeMinutes * 60000 - now) / 1000));
   const signs = dreamsigns(data.dreams).slice(0, 6).map((x) => x.tag);
   useEffect(() => { if (left === 0) lucidityCue(0.1); }, [left === 0]);
+  // Journal highlights to enjoy while up (temptation bundling, research/09):
+  // tonight's and recent dreams first, then lucid ones.
+  const highlights = useMemo(() => {
+    const withText = data.dreams.filter((d) => d.text.trim().length > 0);
+    const recent = [...withText].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+    const lucid = withText.filter((d) => d.lucidity >= 1 && !recent.includes(d)).sort(() => Math.random() - 0.5);
+    return [...recent, ...lucid];
+  }, [data.dreams.length]);
+  const [pick, setPick] = useState(0);
+  const shown = highlights[pick % Math.max(1, highlights.length)];
   return (
     <div class="night">
       <div class="clock">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</div>
@@ -320,11 +330,19 @@ function WakePeriod({ c }: { c: Ctx }) {
         <ul>
           {p.treat && <li>Enjoy your treat: {p.treat}</li>}
           {signs.length > 0 && <li>Review your dreamsigns: {signs.join(', ')}</li>}
-          <li>Re-read your last dream and look for the odd moments.</li>
+          {!shown && <li>Re-read your last dream and look for the odd moments.</li>}
           <li>Decide what you'll do first when you become lucid (start with the eye signal).</li>
           <li>{s.technique === 'mild' ? 'Tonight: MILD. Pick the dream you will replay.' : 'Tonight: SSILD. Sight, sound, body.'}</li>
         </ul>
       </section>
+      {shown && (
+        <section class="card small" style="max-width:420px;text-align:left">
+          <b>{shown.lucidity >= 1 ? '✨ A lucid dream of yours' : 'From your journal'} · {shown.date}</b>
+          <p style="white-space:pre-wrap;max-height:30vh;overflow:auto">{shown.text}</p>
+          <p class="muted">Look for the odd moments: where could you have noticed it was a dream?</p>
+          {highlights.length > 1 && <button class="btn" onClick={() => setPick(pick + 1)}>Another dream</button>}
+        </section>
+      )}
       <button class={`btn big ${left === 0 ? 'primary' : ''}`} style="max-width:420px" onClick={() => {
         void c.logNight({ wakeMinutesActual: Math.round((Date.now() - started) / 60000) });
         c.update({ stage: 'technique' });
