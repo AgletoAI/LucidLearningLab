@@ -1,0 +1,119 @@
+# The Lucid Learning Lab Protocol — v0.1 (draft)
+
+Every rule here links back to the research base. "Grade" refers to the
+evidence grade in [`research/README.md`](../research/README.md). Where a
+rule is a product judgement rather than evidence, it says so.
+
+## Principles
+
+1. **Recall before lucidity.** ([03](../research/03-dream-recall.md))
+2. **Work the late-night REM window.** ([04](../research/04-sleep-timing.md))
+3. **WBTB + one rehearsal technique + fast return to sleep** is the engine.
+   ([02](../research/02-induction-techniques.md), Grade A/B)
+4. **Protect sleep.** No consecutive interrupted nights. ([08](../research/08-safety.md), Finan 2015)
+5. **Adherence is the bottleneck**, so every step is designed to survive a bad
+   day. ([09](../research/09-behaviour-change.md))
+6. **Personalise with data**, not with guesses. ([10](../research/10-measurement.md))
+
+## Onboarding (day 0)
+
+- Safety screen (see [08](../research/08-safety.md)). Flagged users get the gentle
+  track (no WBTB, no cues) and a "talk to a professional" note.
+- Baseline profile: dream recall/week, prior lucid dreams (ever / per month),
+  usual bed/wake times, sleep-onset speed, chronotype, sleep quality,
+  medications/alcohol, days the user can sleep in.
+- User writes their **if-then plans** for: morning capture, evening intention,
+  WBTB alarm response. (Implementation intentions, d≈0.65.)
+- User chooses their **enforcement level** (see Commitment below).
+- Expectation setting: "Most people take weeks. In studies, roughly 1 night in 6
+  was lucid *during a good week* with the full method. We'll celebrate the steps
+  before that."
+
+## Phase 1 — Recall foundation (≈ 1–3 weeks)
+
+Exit criterion: ≥ 3 dreams recalled per week for 2 consecutive weeks, *or*
+a doubling of baseline recall (judgement call; tune with data). Users who
+already recall ≥ 3/week and have had lucid dreams skip to Phase 2.
+
+| When | Action | Time |
+|------|--------|------|
+| Bedtime | Recall intention ("I will remember my dreams"); phone/journal in fixed spot | 1 min |
+| Any awakening | Lie still, replay dream, then one-tap voice capture | 1–3 min |
+| Morning | Journal entry — or one tap "no recall" (keeps the chain) | 2–5 min |
+| Later in the day | Tag dreams (people, places, emotions, impossibilities) | 2 min |
+| Weekly | Journal review → first dreamsigns list | 10 min |
+
+Also in Phase 1: learn the LRLR eye signal, learn what lucidity is, practise
+SSILD once while falling asleep at night (familiarisation; no alarm).
+
+## Phase 2 — Induction engine (weeks 2/4 onward)
+
+### Every day
+- Morning capture (unchanged; it is the habit spine).
+- 3–6 **mindful, contextual** reality checks inside the user's chosen window,
+  tied to personal dreamsigns. Low priority (Grade B, weak). Throttled if ignored.
+- Evening: 2-minute review of dreamsigns + intention.
+
+### WBTB nights — 2–3 per week, never consecutive
+1. Sleep normally. Alarm at **~4.5 h or ~6 h** after sleep onset (cycle-aligned).
+2. Get up (or sit up) — dim/red light. Capture any dream.
+3. Wake activity: **20–30 min to start** (journal review, dreamsigns, a
+   lucid-dream reading or the user's temptation-bundled audio).
+4. Back in bed, lights off. Do the night's technique:
+   - **SSILD** (default first): 4–6 fast cycles of sight → sound → touch
+     (a few seconds each), then 3–4 slow cycles (~30–60 s each), then let go.
+   - **MILD** (once recall is good): replay a recent dream, spot the dreamsign,
+     *"Next time I'm dreaming, I will remember I'm dreaming"*, visualise
+     becoming lucid; repeat until asleep.
+5. **Fall asleep quickly** — the strongest predictor. If the user lies awake
+   > 20 min, next time shorten the wake period.
+6. Morning: log lucidity rating, near-lucid markers, sleep-onset estimate,
+   sleep quality.
+
+### Adaptive rules
+| Signal | Response |
+|--------|----------|
+| Falls asleep instantly, no lucidity after ~6 WBTB nights | Lengthen wake period (→ 45–60 min) |
+| Lies awake > 20 min regularly | Shorten wake (→ 10–15 min) or move alarm later |
+| Sleepiness/mood ≥ 2 points below baseline for 3 days | Drop to 1 WBTB/week for a week |
+| Short planned sleep (< 6 h), illness, big day tomorrow | Skip WBTB automatically |
+| Recall falls | Return emphasis to Phase 1 actions |
+| Nightmares / sleep paralysis rising | Pause WBTB, show psychoeducation, offer gentle track |
+
+## Phase 3 — Personal optimisation (after ~4–6 weeks of Phase 2)
+
+Run N-of-1 experiments ([10](../research/10-measurement.md)), one at a time:
+1. MILD vs SSILD.
+2. Wake duration short vs long.
+3. TLR-lite cue vs no cue (phone audio after WBTB; calibrated volume).
+
+Lock in each winner. Graduate to stabilisation/control training once lucid
+dreams arrive (research still to be done — see open questions).
+
+## Optional modules (opt-in, gated)
+
+- **TLR-lite** (phone audio cues): Grade A lab / B home, contested.
+- **Wearable mode** (REM estimation, EEG headband verification): later.
+- **WILD/FILD** (advanced, sleep-paralysis risk): opt-in with psychoeducation.
+- **Weekend nap protocol**: for users who can't tolerate night wakes.
+- **Substances**: information page only, doctor-gated. Never scheduled.
+
+## Commitment & enforcement (user-chosen)
+
+| Level | What it does |
+|-------|--------------|
+| 1 — Gentle | Reminders in the chosen window; streak freezes; no stakes |
+| 2 — Committed | Friction-to-dismiss WBTB alarm (must open journal / answer a question); escalating morning reminders; weekly summary to a chosen buddy |
+| 3 — Ulysses | Level 2 + alarm needs a QR scan away from bed; optional pledge/stake; lock-screen "mission" prompt |
+
+Always available, at every level: pause (travel, illness, stress), renegotiate
+the plan, and fresh start on the next landmark. **No shame messages, no loss of
+progress on a missed day.** (Product judgement backed by
+[09](../research/09-behaviour-change.md).)
+
+## Milestones (goal-gradient)
+
+First 7 dreams recorded → first dreamsign list → first WBTB night →
+first "dreamt about lucid dreaming" → first reality check *inside* a dream →
+first lucid moment → first LRLR signal → first stable lucid dream → first
+completed dream goal.

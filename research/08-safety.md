@@ -1,0 +1,36 @@
+# 08 — Safety and Guardrails
+
+A product whose explicit goal is "make the user comply" needs explicit limits.
+
+## Known and hypothesised risks
+
+| Risk | Evidence | Guardrail |
+|------|----------|-----------|
+| **Sleep loss / fragmentation** from frequent WBTB and cue awakenings | **Finan, Quartana & Smith (2015, *Sleep*)**: forced night awakenings lowered *positive mood* more than equivalent sleep restriction, emerging after the **second consecutive night**, mediated by lost slow-wave sleep. **Grade A** (healthy adults). ILDIS found no sleep-quality harm over 1 week. | **No back-to-back WBTB nights.** Cap frequency; daily sleepiness/mood check; auto-throttle; never schedule on short-sleep nights. |
+| **Blurred reality–fantasy boundaries / dissociation** | **Aviram & Soffer-Dudek (2018, Front Psychol 9:384)**: LD *frequency* was unrelated to psychopathology and LD *intensity* (control, certainty, positive emotion) was linked to *fewer* symptoms — but **deliberate induction predicted increases in dissociation and schizotypy over 2 months** (n=78) and was associated with more sleep problems. Soffer-Dudek (2020) frames these as hypotheses that need testing. **Grade B/C.** | Screen for psychosis / dissociative history; periodic brief dissociation check-in (validated short scale); "pause" mode; resources. Favour quality/positive experience over raw frequency. |
+| **Sleep paralysis & frightening hypnagogia** | Sleep paralysis is predicted by poor sleep quality, anxiety and stress; dissociative experiences predict both SP and lucid dreaming (Denis & Poerio, 2017). Sleep disruption can induce SP. Common anecdotally with wake-initiated techniques and WBTB. **Grade B.** | Psychoeducation (harmless, transient, how to exit); WILD/FILD opt-in only; throttle when sleep quality or stress is poor. |
+| **Nightmares** | Galantamine case reports; WBTB can intensify vivid dreaming. | Nightmare tracking; galantamine information is gated; lucid dreaming is itself used as a nightmare therapy, so route to that content. |
+| **Obsession / anxiety about performance** | Plausible; aggressive gamification amplifies it. | No shaming; streak forgiveness; frame "no lucid dream" nights as normal. |
+| **Pharmacological harm** | Galantamine side effects & interactions. | Information only, doctor-gated. |
+| **Medication/condition interactions** | Narcolepsy, epilepsy, bipolar disorder (sleep disruption can trigger mania), PTSD, insomnia. | Onboarding screen with "consult a professional" pathways; conservative defaults for flagged users. |
+
+## Who should not use the aggressive protocol (default-off for these)
+
+- Diagnosed bipolar disorder, psychosis/schizophrenia spectrum, dissociative
+  disorders, epilepsy, untreated insomnia or sleep apnoea.
+- Pregnancy (for any supplement/drug content).
+- Shift workers / people with irregular sleep: needs a custom schedule.
+- Under-18s: product decision needed (likely exclude or a gentle mode).
+
+These are precautionary product rules derived from general sleep and
+psychiatric knowledge, not from lucid-dream-specific trials.
+
+## Positive evidence worth noting
+
+- ILDIS: successful induction had no adverse effect on sleep quality (1 week).
+- Lucid dreaming is studied as a treatment for nightmares and PTSD. A 2025
+  RCT (Yount, Wahbeh, Delorme et al., *European Journal of Trauma &
+  Dissociation*; workshop n=49 vs wait-list n=50) found reduced PTSD symptoms
+  and nightmare distress, sustained at one month. But roughly half of *both*
+  groups had a lucid dream, and lucid dreams did not correlate with symptom
+  reduction — so the benefit may not run through lucidity itself.
