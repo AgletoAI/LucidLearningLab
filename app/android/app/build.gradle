@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Version comes from app/package.json, so one number drives the web app, the APK and releases.
+def appPackage = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def (vMajor, vMinor, vPatch) = appPackage.version.tokenize('.').collect { it.toInteger() }
+
+// Release signing. The keystore is never in the repo: CI writes it from a GitHub
+// secret (see .github/workflows/ci.yml). Without it, only debug builds are possible.
+def keystorePath = System.getenv('LLL_KEYSTORE_FILE')
+def canSignRelease = keystorePath && file(keystorePath).exists()
+
 android {
     namespace "org.lucidlearninglab.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +16,8 @@ android {
         applicationId "org.lucidlearninglab.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        versionName appPackage.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +25,19 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (canSignRelease) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv('LLL_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('LLL_KEY_ALIAS')
+                keyPassword System.getenv('LLL_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (canSignRelease) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -43,12 +63,3 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
-
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
-}

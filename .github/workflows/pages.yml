@@ -23,18 +23,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # Pages must be switched on once in Settings → Pages → Source: "GitHub Actions".
-      # Until then, skip the deploy instead of failing.
+      # Pages must use Source: "GitHub Actions" (Settings → Pages). With "Deploy from a
+      # branch" GitHub would publish the README instead of the app, so skip with a warning.
       - name: Check that GitHub Pages is enabled
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+          type=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo none)
+          if [ "$type" = "workflow" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::GitHub Pages is not enabled. Settings → Pages → Source: GitHub Actions, then re-run this workflow."
+            echo "::warning::GitHub Pages source is '$type', so the site shows the README instead of the app. Set Settings → Pages → Build and deployment → Source to 'GitHub Actions', then re-run this workflow."
           fi
       - uses: actions/checkout@v4
         if: steps.pages.outputs.enabled == 'true'

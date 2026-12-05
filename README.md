@@ -2,6 +2,16 @@
 
 A project focused on maximising the potential of an individual to learn to lucid dream.
 
+## Get the app
+
+**[⬇ Download for Android (APK)](https://github.com/AgletoAI/LucidLearningLab/releases/latest/download/lucid-learning-lab.apk)**
+· [Use it in your browser / iPhone](https://agletoai.github.io/LucidLearningLab/)
+· [All releases](https://github.com/AgletoAI/LucidLearningLab/releases)
+
+Free and open source. No accounts, no trackers, and nothing leaves your device.
+On Android, open the downloaded file and allow installing from your browser.
+See [app/README.md](app/README.md) for details.
+
 The goal is to make consistent lucid dreaming as close to foolproof as the
 science allows: use every technique with real evidence behind it, tune it to
 the individual, and design the habit system so the user actually sticks with it
