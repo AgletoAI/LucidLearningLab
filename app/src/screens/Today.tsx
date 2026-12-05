@@ -1,0 +1,173 @@
+import { useState } from 'preact/hooks';
+import { TopBar } from '../app';
+import {
+  alarmFromStart, captureDays, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
+  planNight, RULES, safetyCheckDue, type NightPlan,
+} from '../engine/protocol';
+import { addDays, clockOf, dateKey, nightTimeToDate, tonightKey } from '../engine/time';
+import { useStore, type Store } from '../store';
+import type { Data, DateKey, Morning, Phase } from '../types';
+import { Card, HoldButton, ProgressBar, Rating, Segmented } from '../ui/kit';
+
+export const PHASE_LABEL: Record<Phase, string> = {
+  foundation: 'Phase 1 · Dream recall',
+  induction: 'Phase 2 · Wake-up technique',
+  optimise: 'Phase 3 · Personal tuning',
+};
+
+export function Today() {
+  const [data, store] = useStore();
+  const p = data.profile!;
+  const now = new Date();
+  const today = dateKey(now);
+  const days = captureDays(data);
+  const capturedToday = days.has(today);
+  // Before the usual wake time "tonight" is the night in progress, unless this
+  // morning is already captured (the user is up), then it's the coming night.
+  const inProgress = tonightKey(now, p.waketime);
+  const tonight = inProgress === today && capturedToday ? addDays(today, 1) : inProgress;
+  const plan = planNight(data, tonight);
+  const morning = data.mornings.find((m) => m.date === today);
+  const lastNight = data.nights.find((n) => n.date === today);
+  const isMorning = now.getHours() < 15;
+  const ms = milestones(data);
+  const next = ms.find((m) => !m.done);
+  const dreamsWeek = dreamsInWeek(data.dreams, today);
+
+  return (
+    <div>
+      <TopBar title="Today" />
+      <div class="row"><span class="badge accent">{PHASE_LABEL[data.state.phase]}</span>
+        {isGentleTrack(p) && <span class="badge">Gentle track</span>}</div>
+
+      {isPaused(data.state, today) && (
+        <Card tone="warn" title="Practice paused">
+          <p class="small">{data.state.pauseReason ?? 'Paused.'} {data.state.pausedUntil !== 'indefinite' && `Resumes after ${data.state.pausedUntil}.`}</p>
+          <button class="btn" onClick={() => store.setState({ pausedUntil: null, pauseReason: null })}>Resume now</button>
+        </Card>
+      )}
+
+      {safetyCheckDue(data.state, today) && data.dreams.length > 0 && (
+        <Card tone="highlight" title="Monthly check-in (1 minute)">
+          <p class="small">Five quick questions to make sure practice is good for you.</p>
+          <a class="btn primary" href="#/safety-check">Start check-in</a>
+        </Card>
+      )}
+
+      {(isMorning || !capturedToday) && (
+        <Card tone={capturedToday ? undefined : 'highlight'} title={capturedToday ? 'Morning ✓' : 'Good morning — capture first'}>
+          {!capturedToday && <p class="small muted">{p.plans.morning}</p>}
+          <div class="stack">
+            <a class="btn big primary" href="#/capture">✍ Record a dream</a>
+            {!capturedToday && (
+              <button class="btn block" onClick={() => store.saveMorning({ date: today, noRecall: true, sleepQuality: 0, energy: 0, mood: 0 })}>
+                No dream today (still counts)
+              </button>
+            )}
+          </div>
+          {capturedToday && <MorningCheckIn existing={morning} wbtbLastNight={!!lastNight?.wbtbDone} needsSleepOnset={!!lastNight?.wbtbDone && lastNight.fellAsleepMin === null}
+            onSave={async (m, onset) => {
+              await store.saveMorning(m);
+              if (lastNight && onset !== null) await store.saveNight({ ...lastNight, fellAsleepMin: onset });
+            }} />}
+        </Card>
+      )}
+
+      <TonightCard data={data} store={store} plan={plan} tonight={tonight} />
+
+      <Card title="Your progress">
+        <div class="stats">
+          <div class="stat"><b>{chainLength(days, today)}</b><span>day chain</span></div>
+          <div class="stat"><b>{captureRate(days, today)}/7</b><span>mornings logged</span></div>
+          <div class="stat"><b>{lucidInWindow(data.dreams, today, 30)}</b><span>lucid nights (30d)</span></div>
+        </div>
+        {data.state.phase === 'foundation' && (
+          <div style="margin-top:12px">
+            <div class="row spread small"><span>Dreams this week</span><span>{dreamsWeek} / {RULES.recallTargetPerWeek}</span></div>
+            <ProgressBar value={dreamsWeek} max={RULES.recallTargetPerWeek} />
+            <p class="small muted">Wake-up sessions unlock after a week with recall at 3+ dreams a week (two weeks running, or double where you started).</p>
+          </div>
+        )}
+        {next && <p class="small">Next milestone: <b>{next.title}</b></p>}
+        <p class="small muted">The chain survives one missed day. Just don't miss two in a row.</p>
+      </Card>
+
+      <Card title="Through the day">
+        <p class="small muted">A few times a day, really ask: am I dreaming?</p>
+        <a class="btn block" href="#/check">Do a reality check now</a>
+      </Card>
+    </div>
+  );
+}
+
+function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store; plan: NightPlan; tonight: DateKey }) {
+  const p = data.profile!;
+  const [confirmSkip, setConfirmSkip] = useState(false);
+  const [reason, setReason] = useState('');
+  // Same calculation Night mode uses, from the later of now and the usual bedtime.
+  const bed = nightTimeToDate(tonight, p.bedtime, 0);
+  const at = alarmFromStart(p, new Date(Math.max(Date.now(), bed.getTime())), plan.wakeMinutes);
+  const alarm = at ? clockOf(at.getHours() * 60 + at.getMinutes()) : null;
+  const canAdd = !plan.wbtb && data.state.phase !== 'foundation' && !isGentleTrack(p) && !isPaused(data.state, tonight)
+    && !data.nights.some((n) => n.date === addDays(tonight, -1) && n.wbtbDone);
+  const skip = () => store.setState({ skipNights: [...data.state.skipNights, tonight] });
+  return (
+    <Card title={plan.wbtb ? alarm ? `Tonight: wake-up at about ${alarm}` : 'Tonight: wake-up session' : 'Tonight'}>
+      <p class="small">{plan.reason}</p>
+      {plan.wbtb && (
+        <p class="small muted">Technique: <b>{plan.technique.toUpperCase()}</b> · awake for about {plan.wakeMinutes} min{plan.cue ? ' · sound cues on' : ''}</p>
+      )}
+      <div class="stack">
+        <a class="btn block primary" href="#/night">🌙 Evening routine & Night mode</a>
+        {plan.wbtb && !confirmSkip && (
+          p.commitment === 1
+            ? <button class="btn block ghost" onClick={skip}>Skip tonight</button>
+            : <button class="btn block ghost" onClick={() => setConfirmSkip(true)}>Skip tonight…</button>
+        )}
+        {confirmSkip && (
+          <div class="stack">
+            <input type="text" placeholder="Why skip? (ill, big day, poor sleep…)" value={reason} onInput={(e) => setReason((e.target as HTMLInputElement).value)} />
+            <HoldButton seconds={p.commitment === 3 ? 10 : 5} class="block" onDone={() => { if (reason.trim().length >= 3) void skip(); }}>
+              {reason.trim().length >= 3 ? `Hold ${p.commitment === 3 ? 10 : 5}s to skip` : 'Type a reason first'}
+            </HoldButton>
+          </div>
+        )}
+        {canAdd && plan.reason.startsWith('Saving') && (
+          <button class="btn block ghost" onClick={() => store.setState({ extraNights: [...data.state.extraNights, tonight] })}>Add a wake-up tonight anyway</button>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+const ONSET = [
+  { value: 3, label: '< 5 min' }, { value: 8, label: '5–10' }, { value: 15, label: '10–20' },
+  { value: 30, label: '20–40' }, { value: 50, label: '40+' },
+];
+
+function MorningCheckIn(p: {
+  existing?: Morning; wbtbLastNight: boolean; needsSleepOnset: boolean;
+  onSave: (m: Morning, onset: number | null) => Promise<void>;
+}) {
+  const today = dateKey(new Date());
+  const rated = p.existing && p.existing.energy > 0;
+  const [m, setM] = useState<Morning>(p.existing && rated ? p.existing : { date: today, noRecall: p.existing?.noRecall ?? false, sleepQuality: 3, energy: 3, mood: 3 });
+  const [onset, setOnset] = useState<number | null>(null);
+  const [open, setOpen] = useState(!rated);
+  if (!open) return <button class="btn ghost small" onClick={() => setOpen(true)}>Edit morning check-in</button>;
+  return (
+    <div style="margin-top:12px">
+      <h3>Quick check-in</h3>
+      <Rating label="Sleep quality" low="poor" high="great" value={m.sleepQuality} onChange={(v) => setM({ ...m, sleepQuality: v })} />
+      <Rating label="Energy" low="exhausted" high="fresh" value={m.energy} onChange={(v) => setM({ ...m, energy: v })} />
+      <Rating label="Mood" low="low" high="good" value={m.mood} onChange={(v) => setM({ ...m, mood: v })} />
+      {p.needsSleepOnset && (
+        <div class="field">
+          <div class="small muted" style="margin-bottom:6px">After the technique, how long did you take to fall back asleep?</div>
+          <Segmented value={onset ?? -1} onChange={setOnset} options={ONSET} />
+        </div>
+      )}
+      <button class="btn primary block" onClick={async () => { await p.onSave(m, onset); setOpen(false); }}>Save check-in</button>
+    </div>
+  );
+}

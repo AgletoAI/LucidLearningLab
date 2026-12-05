@@ -1,0 +1,79 @@
+/**
+ * Guided techniques spoken with ON-DEVICE voices only. Voices that would send
+ * text to a cloud service (localService === false) are never used. If no local
+ * voice exists, the guide uses chimes instead (11-app-platform).
+ */
+import { chime } from './tones';
+
+export function localVoices(): SpeechSynthesisVoice[] {
+  if (!('speechSynthesis' in window)) return [];
+  return speechSynthesis.getVoices().filter((v) => v.localService && v.lang.toLowerCase().startsWith('en'));
+}
+
+export function voicesReady(): Promise<SpeechSynthesisVoice[]> {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) return resolve([]);
+    const now = localVoices();
+    if (now.length) return resolve(now);
+    const done = () => resolve(localVoices());
+    speechSynthesis.addEventListener('voiceschanged', done, { once: true });
+    setTimeout(done, 1500);
+  });
+}
+
+export function pickVoice(uri: string | null): SpeechSynthesisVoice | null {
+  const vs = localVoices();
+  return vs.find((v) => v.voiceURI === uri) ?? vs.find((v) => v.default) ?? vs[0] ?? null;
+}
+
+/** A guided script: spoken lines, pauses, and chimes. */
+export type Step =
+  | { say: string }
+  | { pause: number } // seconds
+  | { chime: true };
+
+export interface GuideHandle { stop: () => void; done: Promise<void> }
+
+export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume: number; onStep?: (i: number) => void }): GuideHandle {
+  let cancelled = false;
+  let timer = 0;
+  let wakeUp: (() => void) | null = null;
+  const voice = pickVoice(opts.voiceURI);
+  const wait = (s: number) => new Promise<void>((r) => { wakeUp = r; timer = window.setTimeout(r, s * 1000); });
+
+  const speak = (text: string) =>
+    new Promise<void>((resolve) => {
+      if (!voice) {
+        chime(opts.volume * 0.6);
+        return void wait(Math.min(6, 1 + text.length / 18)).then(resolve);
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = voice;
+      u.rate = 0.85;
+      u.pitch = 0.95;
+      u.volume = opts.volume;
+      u.onend = () => resolve();
+      u.onerror = () => resolve();
+      speechSynthesis.speak(u);
+    });
+
+  const done = (async () => {
+    for (let i = 0; i < steps.length && !cancelled; i++) {
+      opts.onStep?.(i);
+      const s = steps[i];
+      if ('say' in s) await speak(s.say);
+      else if ('pause' in s) await wait(s.pause);
+      else chime(opts.volume * 0.5);
+    }
+  })();
+
+  return {
+    done,
+    stop: () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      wakeUp?.();
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+    },
+  };
+}

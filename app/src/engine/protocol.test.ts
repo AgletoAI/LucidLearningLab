@@ -1,0 +1,269 @@
+import { describe, expect, it } from 'vitest';
+import type { Data, Dream, Morning, NightLog, Profile } from '../types';
+import {
+  chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
+  alarmFromStart, initialPhase, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
+} from './protocol';
+import { addDays, clockOf, nightTimeToDate, sleepWindow, tonightKey, weekday } from './time';
+
+const profile = (over: Partial<Profile> = {}): Profile => ({
+  createdAt: '2026-01-01T00:00:00Z',
+  bedtime: '23:00',
+  waketime: '07:30',
+  sleepOnsetMin: 15,
+  sleepInDays: [0, 6],
+  baselineRecallPerWeek: 1,
+  priorLucid: 'never',
+  safety: { flags: [], overridden: false },
+  plans: { morning: '', evening: '', alarm: '' },
+  commitment: 2,
+  wbtbPerWeek: 3,
+  rc: { start: '09:00', end: '21:00', perDay: 4 },
+  techniquePref: 'auto',
+  cue: { enabled: false, volume: 0.3 },
+  voiceURI: null,
+  treat: '',
+  buddy: '',
+  ...over,
+});
+
+const data = (over: Partial<Data> = {}): Data => ({
+  profile: profile(),
+  state: { ...defaultState('2026-01-01'), phase: 'induction' },
+  dreams: [],
+  mornings: [],
+  nights: [],
+  checks: [],
+  safety: [],
+  ...over,
+});
+
+let id = 0;
+const dream = (date: string, over: Partial<Dream> = {}): Dream => ({
+  id: String(id++), date, createdAt: date, title: '', text: 'x', audioId: null,
+  lucidity: 0, markers: [], tags: [], afterWbtb: false, ...over,
+});
+const night = (date: string, over: Partial<NightLog> = {}): NightLog => ({
+  date, wbtbPlanned: true, wbtbDone: true, skippedReason: null, alarmAt: null,
+  wakeMinutesPlanned: 20, wakeMinutesActual: 20, technique: 'ssild', cue: false, fellAsleepMin: 10, ...over,
+});
+
+// 2026-01-03 is a Saturday, 2026-01-05 a Monday.
+const SAT = '2026-01-03';
+const MON = '2026-01-05';
+
+describe('time helpers', () => {
+  it('handles sleep windows across midnight', () => {
+    expect(sleepWindow('23:00', '07:30')).toBe(510);
+    expect(sleepWindow('01:00', '09:00')).toBe(480);
+  });
+  it('keys the coming night by the next morning after 15:00', () => {
+    expect(tonightKey(new Date(2026, 0, 5, 21, 0))).toBe('2026-01-06');
+    expect(tonightKey(new Date(2026, 0, 5, 4, 0))).toBe('2026-01-05');
+    // After the usual wake time, the card is about the coming night.
+    expect(tonightKey(new Date(2026, 0, 5, 7, 30), '07:00')).toBe('2026-01-06');
+    expect(tonightKey(new Date(2026, 0, 5, 6, 30), '07:00')).toBe('2026-01-05');
+  });
+  it('turns a night offset into a real date', () => {
+    const d = nightTimeToDate('2026-01-06', '23:00', 375);
+    expect(d.getDate()).toBe(6);
+    expect(clockOf(d.getHours() * 60 + d.getMinutes())).toBe('05:15');
+    const late = nightTimeToDate('2026-01-06', '00:30', 60);
+    expect(late.getDate()).toBe(6);
+    expect(late.getHours()).toBe(1);
+  });
+  it('knows weekdays', () => {
+    expect(weekday(SAT)).toBe(6);
+    expect(weekday(MON)).toBe(1);
+  });
+});
+
+describe('WBTB alarm timing (04-sleep-timing)', () => {
+  it('uses 6 h after sleep onset when the night is long enough', () => {
+    expect(wbtbOffset(profile(), 20)).toBe(15 + 360);
+  });
+  it('falls back to 4.5 h when 6 h leaves too little sleep afterwards', () => {
+    expect(wbtbOffset(profile({ waketime: '06:30' }), 30)).toBe(15 + 270);
+  });
+  it('refuses nights under 6 h', () => {
+    expect(wbtbOffset(profile({ waketime: '04:30' }), 20)).toBeNull();
+  });
+});
+
+describe('night planning', () => {
+  it('never wakes the user during the recall foundation phase', () => {
+    const d = data({ state: { ...defaultState('2026-01-01') } });
+    expect(planNight(d, SAT).wbtb).toBe(false);
+  });
+
+  it('plans a wake-up before a sleep-in morning', () => {
+    const p = planNight(data(), SAT);
+    expect(p.wbtb).toBe(true);
+    expect(p.alarmOffsetMin).toBe(375);
+  });
+
+  it('never plans two nights in a row (Finan et al. 2015)', () => {
+    const d = data({ nights: [night(SAT)] });
+    const sun = addDays(SAT, 1);
+    expect(planNight(d, sun).wbtb).toBe(false);
+    expect(planNight(d, sun).reason).toMatch(/two nights in a row/);
+  });
+
+  it('respects the weekly quota', () => {
+    const d = data({ profile: profile({ wbtbPerWeek: 2, sleepInDays: [0, 1, 2, 3, 4, 5, 6] }),
+      nights: [night('2026-01-01'), night('2026-01-03')] });
+    expect(planNight(d, '2026-01-05').wbtb).toBe(false);
+    expect(planNight(d, '2026-01-08').wbtb).toBe(true); // 01-01 has left the 7-day window
+  });
+
+  it('spreads wake-ups across weekdays when there are no sleep-in days', () => {
+    const d = data({ profile: profile({ sleepInDays: [] }) });
+    let current = d;
+    const planned: string[] = [];
+    for (let i = 0; i < 14; i++) {
+      const day = addDays(MON, i);
+      if (planNight(current, day).wbtb) {
+        planned.push(day);
+        current = { ...current, nights: [...current.nights, night(day)] };
+      }
+    }
+    // ~3 per week, never consecutive
+    expect(planned.length).toBeGreaterThanOrEqual(5);
+    expect(planned.length).toBeLessThanOrEqual(7);
+    for (let i = 1; i < planned.length; i++) expect(addDays(planned[i - 1], 1)).not.toBe(planned[i]);
+  });
+
+  it('skips when the user is on the gentle track', () => {
+    const d = data({ profile: profile({ safety: { flags: ['bipolar'], overridden: false } }) });
+    expect(planNight(d, SAT).wbtb).toBe(false);
+  });
+
+  it('skips when paused, skipped, or the night is too short', () => {
+    expect(planNight(data({ state: { ...data().state, pausedUntil: 'indefinite', pauseReason: 'Holiday' } }), SAT).reason).toBe('Holiday');
+    expect(planNight(data({ state: { ...data().state, skipNights: [SAT] } }), SAT).wbtb).toBe(false);
+    expect(planNight(data({ profile: profile({ waketime: '04:00' }) }), SAT).wbtb).toBe(false);
+  });
+
+  it('pauses after repeated nightmares or sleep paralysis', () => {
+    const d = data({ dreams: [dream('2026-01-01', { markers: ['nightmare'] }), dream('2026-01-02', { markers: ['sleep-paralysis'] })] });
+    expect(distressSignal(d.dreams, '2026-01-02')).toBe(true);
+    expect(planNight(d, SAT).wbtb).toBe(false);
+  });
+
+  it('limits to one wake-up a week while throttled', () => {
+    const d = data({ state: { ...data().state, throttleUntil: '2026-01-10' }, nights: [night('2026-01-01')] });
+    expect(planNight(d, SAT).wbtb).toBe(false);
+  });
+});
+
+describe('phases', () => {
+  it('lets experienced recallers skip the foundation', () => {
+    expect(initialPhase(profile({ priorLucid: 'monthly', baselineRecallPerWeek: 4 }))).toBe('induction');
+    expect(initialPhase(profile())).toBe('foundation');
+  });
+
+  it('moves to induction after two weeks of 3+ dreams', () => {
+    const dreams = ['01-02', '01-04', '01-06', '01-09', '01-11', '01-13'].map((d) => dream(`2026-${d}`));
+    expect(recallReady(dreams, 1, '2026-01-14')).toBe(true);
+    const d = data({ dreams, state: defaultState('2026-01-01') });
+    expect(evaluatePhase(d, '2026-01-14')).toBe('induction');
+    expect(evaluatePhase(d, '2026-01-05')).toBe('foundation');
+  });
+
+  it('moves to optimise after enough wake-up nights', () => {
+    const nights = Array.from({ length: 10 }, (_, i) => night(addDays('2026-01-02', i * 2)));
+    expect(evaluatePhase(data({ nights }), '2026-02-01')).toBe('optimise');
+  });
+});
+
+describe('techniques and experiments', () => {
+  it('starts with SSILD and then alternates', () => {
+    expect(chooseTechnique(data(), SAT)).toBe('ssild');
+    const d = data({ nights: [night('2026-01-01'), night('2026-01-03')] });
+    expect(chooseTechnique(d, '2026-01-06')).toBe('mild');
+  });
+
+  it('honours a fixed preference', () => {
+    expect(chooseTechnique(data({ profile: profile({ techniquePref: 'mild' }) }), SAT)).toBe('mild');
+  });
+
+  it('declares a winner only with enough data and a real difference', () => {
+    const nights: NightLog[] = [];
+    const dreams: Dream[] = [];
+    for (let i = 0; i < 12; i++) {
+      const date = addDays('2026-01-01', i * 2);
+      const t = i % 2 ? 'mild' : 'ssild';
+      nights.push(night(date, { technique: t }));
+      if (t === 'mild' && i < 9) dreams.push(dream(date, { lucidity: 2 }));
+    }
+    const r = experimentResult({ nights, dreams });
+    expect(r.winner).toBe('mild');
+    expect(experimentResult({ nights: nights.slice(0, 6), dreams }).winner).toBeNull();
+  });
+});
+
+describe('adaptive wake period', () => {
+  it('shortens the wake period if the user lies awake', () => {
+    const nights = ['01', '03', '05'].map((d) => night(`2026-01-${d}`, { fellAsleepMin: 35 }));
+    expect(nextWakeMinutes(30, nights, [])).toBe(20);
+    expect(nextWakeMinutes(10, nights, [])).toBe(10);
+  });
+  it('lengthens it if they fall asleep instantly without lucidity', () => {
+    const nights = ['01', '03', '05', '07'].map((d) => night(`2026-01-${d}`, { fellAsleepMin: 5 }));
+    expect(nextWakeMinutes(20, nights, [])).toBe(30);
+    expect(nextWakeMinutes(20, nights, [dream('2026-01-07', { lucidity: 1 })])).toBe(20);
+  });
+});
+
+describe('habit chain (never miss twice)', () => {
+  it('survives a single missed day but not two', () => {
+    const days = new Set(['2026-01-01', '2026-01-02', '2026-01-04', '2026-01-05']);
+    expect(chainLength(days, '2026-01-05')).toBe(4);
+    const broken = new Set(['2026-01-01', '2026-01-04', '2026-01-05']);
+    expect(chainLength(broken, '2026-01-05')).toBe(2);
+  });
+  it('does not penalise today before it is over', () => {
+    expect(chainLength(new Set(['2026-01-04']), '2026-01-05')).toBe(1);
+  });
+});
+
+describe('safety', () => {
+  const m = (date: string, mood: number, energy = 4): Morning => ({ date, noRecall: false, sleepQuality: 4, energy, mood });
+  it('throttles when mood drops well below baseline', () => {
+    const base = Array.from({ length: 7 }, (_, i) => m(addDays('2026-01-01', i), 4));
+    const low = [m('2026-01-08', 2), m('2026-01-09', 2), m('2026-01-10', 2)];
+    expect(shouldThrottle([...base, ...low], '2026-01-10')).toBe(true);
+    expect(shouldThrottle([...base, m('2026-01-08', 4), m('2026-01-09', 4), m('2026-01-10', 4)], '2026-01-10')).toBe(false);
+  });
+  it('flags concerning check-in answers', () => {
+    expect(safetyCheckConcern([3, 0, 0, 0, 0])).toBe(true);
+    expect(safetyCheckConcern([2, 2, 2, 2, 2])).toBe(true);
+    expect(safetyCheckConcern([1, 1, 0, 2, 1])).toBe(false);
+  });
+});
+
+describe('dreamsigns and milestones', () => {
+  it('finds recurring tags', () => {
+    const ds = [dream('2026-01-01', { tags: ['School', 'flying'] }), dream('2026-01-02', { tags: ['school'] })];
+    expect(dreamsigns(ds)).toEqual([{ tag: 'school', count: 2 }]);
+  });
+  it('tracks milestones', () => {
+    const ms = milestones(data({ dreams: [dream('2026-01-01', { lucidity: 1 })] }));
+    expect(ms.find((x) => x.id === 'first-lucid')?.done).toBe(true);
+    expect(ms.find((x) => x.id === 'stable-lucid')?.done).toBe(false);
+  });
+});
+
+describe('alarm from actual lights-out', () => {
+  it('times the alarm from when the user really went to bed', () => {
+    const a = alarmFromStart(profile(), new Date(2026, 0, 5, 22, 30), 20)!;
+    expect(a.getHours() * 60 + a.getMinutes()).toBe(4 * 60 + 45); // 22:30 + 15 + 360
+    const b = alarmFromStart(profile(), new Date(2026, 0, 5, 23, 40), 20)!;
+    expect(b.getHours() * 60 + b.getMinutes()).toBe(4 * 60 + 25); // 6 h would leave < 90 min before 07:30
+  });
+  it('drops to 4.5 h or gives up when bedtime is late', () => {
+    const a = alarmFromStart(profile(), new Date(2026, 0, 6, 0, 45), 20)!;
+    expect(a.getHours() * 60 + a.getMinutes()).toBe(5 * 60 + 30); // 00:45 + 15 + 270
+    expect(alarmFromStart(profile(), new Date(2026, 0, 6, 2, 0), 20)).toBeNull();
+  });
+});

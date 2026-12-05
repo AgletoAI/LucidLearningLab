@@ -1,0 +1,247 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { TopBar } from '../app';
+import { lucidityCue, unlockAudio } from '../audio/tones';
+import { localVoices, runGuide, voicesReady } from '../audio/speech';
+import { exportAll, importAll, wipeEverything, type ExportFile } from '../db';
+import { captureDays, captureRate, isGentleTrack, lucidInWindow } from '../engine/protocol';
+import { addDays, dateKey } from '../engine/time';
+import { isNativeApp, requestPermission } from '../platform/notify';
+import { useStore } from '../store';
+import type { CommitmentLevel, Profile } from '../types';
+import { Card, Check, Field, HoldButton, Segmented } from '../ui/kit';
+import { SAFETY_FLAGS } from './Onboarding';
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function Settings() {
+  const [data, store] = useStore();
+  const p = data.profile!;
+  const today = dateKey(new Date());
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(localVoices());
+  const [msg, setMsg] = useState<string | null>(null);
+  const [confirmOverride, setConfirmOverride] = useState(false);
+  const [notif, setNotif] = useState(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { voicesReady().then(setVoices).catch(() => undefined); }, []);
+
+  const set = (patch: Partial<Profile>) => store.setProfile({ ...p, ...patch });
+  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3000); };
+
+  const summary = () => {
+    const days = captureDays(data);
+    const dreams = data.dreams.filter((d) => d.date > addDays(today, -7)).length;
+    return `Lucid Learning Lab — my week: ${captureRate(days, today, 7)}/7 mornings logged, ${dreams} dreams recalled, ${lucidInWindow(data.dreams, today, 7)} lucid. Keep me honest!`;
+  };
+  const share = async () => {
+    const text = summary();
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else { await navigator.clipboard.writeText(text); flash('Copied — paste it to your buddy.'); }
+    } catch { /* user cancelled */ }
+  };
+
+  const doExport = async (audio: boolean) => {
+    const file = await exportAll(data, audio);
+    download(`lucid-learning-lab-${today}.json`, JSON.stringify(file));
+  };
+  const doImport = async (f: File) => {
+    try {
+      const parsed = JSON.parse(await f.text()) as ExportFile;
+      if (parsed.app !== 'lucid-learning-lab') throw new Error('Not a Lucid Learning Lab backup.');
+      if (!confirm('Replace everything in the app with this backup?')) return;
+      await importAll(parsed);
+      location.reload();
+    } catch (e) {
+      flash(`Import failed: ${(e as Error).message}`);
+    }
+  };
+
+  const paused = data.state.pausedUntil;
+  const gentle = isGentleTrack(p);
+
+  return (
+    <div>
+      <TopBar title="Settings" back="today" />
+      {msg && <div class="toast">{msg}</div>}
+
+      <Card title="Pause">
+        {paused ? (
+          <>
+            <p>Paused {paused === 'indefinite' ? 'until you resume' : `until ${paused}`}. {data.state.pauseReason}</p>
+            <button class="btn primary block" onClick={() => store.setState({ pausedUntil: null, pauseReason: null })}>Resume</button>
+          </>
+        ) : (
+          <>
+            <p class="small muted">Ill, travelling, stressed, or just need a break? Pausing stops wake-ups and nightly reminders. Morning journaling stays available. Nothing is lost.</p>
+            <div class="row">
+              <button class="btn" onClick={() => store.setState({ pausedUntil: addDays(today, 7), pauseReason: 'Taking a week off.' })}>1 week</button>
+              <button class="btn" onClick={() => store.setState({ pausedUntil: addDays(today, 14), pauseReason: 'Taking two weeks off.' })}>2 weeks</button>
+              <button class="btn" onClick={() => store.setState({ pausedUntil: 'indefinite', pauseReason: 'Paused.' })}>Until I resume</button>
+            </div>
+          </>
+        )}
+      </Card>
+
+      <Card title="Sleep schedule">
+        <div class="row">
+          <Field label="Usual bedtime"><input type="time" value={p.bedtime} onChange={(e) => set({ bedtime: (e.target as HTMLInputElement).value })} /></Field>
+          <Field label="Usual wake time"><input type="time" value={p.waketime} onChange={(e) => set({ waketime: (e.target as HTMLInputElement).value })} /></Field>
+        </div>
+        <Field label="Mornings you can sleep in" hint="Wake-up nights are placed before these first.">
+          <div class="chips">
+            {DAYS.map((d, i) => (
+              <button type="button" key={d} class="chip" aria-pressed={p.sleepInDays.includes(i)}
+                onClick={() => set({ sleepInDays: p.sleepInDays.includes(i) ? p.sleepInDays.filter((x) => x !== i) : [...p.sleepInDays, i] })}>{d}</button>
+            ))}
+          </div>
+        </Field>
+      </Card>
+
+      <Card title="Commitment">
+        <Segmented<CommitmentLevel> value={p.commitment} onChange={(commitment) => set({ commitment })}
+          options={[{ value: 1, label: 'Gentle' }, { value: 2, label: 'Committed' }, { value: 3, label: 'Ulysses' }]} />
+        <p class="small muted">
+          {p.commitment === 1 && 'Plain reminders. Skipping is one tap.'}
+          {p.commitment === 2 && 'Skipping needs a short hold and a reason. The alarm asks you to type a phrase.'}
+          {p.commitment === 3 && 'Your past self binds your future self: longer holds, and the alarm needs a phrase and a sum. Safety skips are always available.'}
+        </p>
+        <Field label="Wake-up nights per week (at most)">
+          <Segmented<2 | 3> value={p.wbtbPerWeek} onChange={(wbtbPerWeek) => set({ wbtbPerWeek })}
+            options={[{ value: 2, label: '2' }, { value: 3, label: '3' }]} />
+        </Field>
+        <p class="small muted">Never two nights in a row — interrupted sleep on consecutive nights lowers mood (Finan et al. 2015).</p>
+      </Card>
+
+      <Card title="Your plans">
+        <Field label="Morning (if–then)"><textarea rows={2} value={p.plans.morning} onChange={(e) => set({ plans: { ...p.plans, morning: (e.target as HTMLTextAreaElement).value } })} /></Field>
+        <Field label="Evening (if–then)"><textarea rows={2} value={p.plans.evening} onChange={(e) => set({ plans: { ...p.plans, evening: (e.target as HTMLTextAreaElement).value } })} /></Field>
+        <Field label="Alarm (if–then)"><textarea rows={2} value={p.plans.alarm} onChange={(e) => set({ plans: { ...p.plans, alarm: (e.target as HTMLTextAreaElement).value } })} /></Field>
+        <Field label="Wake-period treat" hint="Something small you only get during the wake-up — a favourite tea, a chapter of a book."><input value={p.treat} onInput={(e) => set({ treat: (e.target as HTMLInputElement).value })} /></Field>
+      </Card>
+
+      <Card title="Reality checks">
+        <div class="row">
+          <Field label="From"><input type="time" value={p.rc.start} onChange={(e) => set({ rc: { ...p.rc, start: (e.target as HTMLInputElement).value } })} /></Field>
+          <Field label="Until"><input type="time" value={p.rc.end} onChange={(e) => set({ rc: { ...p.rc, end: (e.target as HTMLInputElement).value } })} /></Field>
+        </div>
+        <Field label="Prompts per day" hint="A few mindful checks beat many rote ones. 0 turns them off.">
+          <Segmented value={p.rc.perDay} onChange={(perDay) => set({ rc: { ...p.rc, perDay } })}
+            options={[0, 2, 4, 6].map((v) => ({ value: v, label: String(v) }))} />
+        </Field>
+      </Card>
+
+      <Card title="Technique">
+        <Segmented value={p.techniquePref} onChange={(techniquePref) => set({ techniquePref })}
+          options={[{ value: 'auto', label: 'Let the app test' }, { value: 'ssild', label: 'SSILD' }, { value: 'mild', label: 'MILD' }]} />
+        <p class="small muted">"Let the app test" alternates SSILD and MILD, then settles on whichever works better for you.</p>
+      </Card>
+
+      <Card title="Sound cue (experimental)">
+        <Check checked={p.cue.enabled} onChange={(enabled) => set({ cue: { ...p.cue, enabled } })}>
+          Play a soft cue during sleep after the wake-up
+        </Check>
+        <p class="small muted">Targeted lucidity reactivation: evidence is mixed (Grade C). Keep it quiet enough not to wake you.</p>
+        <Field label={`Volume: ${Math.round(p.cue.volume * 100)}%`}>
+          <input type="range" min="0.05" max="1" step="0.05" value={p.cue.volume}
+            onChange={(e) => set({ cue: { ...p.cue, volume: Number((e.target as HTMLInputElement).value) } })} />
+        </Field>
+        <button class="btn" onClick={() => { unlockAudio(); lucidityCue(p.cue.volume); }}>Play cue</button>
+      </Card>
+
+      <Card title="Voice guide">
+        {voices.length === 0 ? (
+          <p class="small muted">No on-device voice found. Guides will use chimes and on-screen text instead. (Only on-device voices are used, so nothing is sent online.)</p>
+        ) : (
+          <>
+            <Field label="Voice">
+              <select value={p.voiceURI ?? ''} onChange={(e) => set({ voiceURI: (e.target as HTMLSelectElement).value || null })}>
+                <option value="">Automatic</option>
+                {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
+              </select>
+            </Field>
+            <button class="btn" onClick={() => runGuide([{ say: 'This is how your guide will sound at night.' }], { voiceURI: p.voiceURI, volume: 0.8 })}>Test voice</button>
+          </>
+        )}
+      </Card>
+
+      <Card title="Accountability buddy (optional)">
+        <Field label="Buddy's name" hint="Someone you send a weekly summary to. The app never contacts anyone — you share it yourself.">
+          <input value={p.buddy} onInput={(e) => set({ buddy: (e.target as HTMLInputElement).value })} />
+        </Field>
+        <button class="btn" onClick={share}>Share this week's summary</button>
+      </Card>
+
+      <Card title="Notifications">
+        {isNativeApp() ? (
+          <p class="small muted">The Android app schedules exact alarms and reminders on your device.</p>
+        ) : (
+          <p class="small muted">
+            Status: <b>{notif}</b>. In a browser, reminders only fire reliably while the app is open. For the night alarm, keep the
+            Night screen open; on iPhone also set a backup alarm in the Clock app.
+          </p>
+        )}
+        <button class="btn" onClick={async () => { await requestPermission(); setNotif(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission); }}>Allow notifications</button>
+      </Card>
+
+      <Card title="Health screen">
+        {SAFETY_FLAGS.map((f) => (
+          <Check key={f.id} checked={p.safety.flags.includes(f.id)}
+            onChange={(on) => set({ safety: { ...p.safety, flags: on ? [...p.safety.flags, f.id] : p.safety.flags.filter((x) => x !== f.id) } })}>
+            {f.label}
+          </Check>
+        ))}
+        {p.safety.flags.length > 0 && (
+          <div>
+            <p class="small">
+              {gentle
+                ? 'You are on the gentle track: journaling, reality checks and techniques at bedtime only — no night-time wake-ups.'
+                : 'You chose the full protocol despite the items above.'}
+            </p>
+            {p.safety.overridden ? (
+              <button class="btn" onClick={() => set({ safety: { ...p.safety, overridden: false } })}>Return to the gentle track</button>
+            ) : confirmOverride ? (
+              <Card tone="warn">
+                <p class="small">Only do this if a doctor who knows your history agrees. Sleep disruption can worsen these conditions.</p>
+                <HoldButton seconds={5} onDone={() => { set({ safety: { ...p.safety, overridden: true } }); setConfirmOverride(false); }}>Hold: my doctor agrees</HoldButton>
+              </Card>
+            ) : (
+              <button class="btn ghost small" onClick={() => setConfirmOverride(true)}>Use the full protocol anyway…</button>
+            )}
+          </div>
+        )}
+        <a class="btn block" href="#/safety-check">Take the monthly check-in now</a>
+      </Card>
+
+      <Card title="Your data">
+        <p class="small muted">Everything lives on this device only. No accounts, no servers, no analytics. Back up regularly — if you clear your browser data, it's gone.</p>
+        <div class="row">
+          <button class="btn" onClick={() => doExport(false)}>Export (text)</button>
+          <button class="btn" onClick={() => doExport(true)}>Export with voice notes</button>
+          <button class="btn" onClick={() => fileRef.current?.click()}>Import</button>
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden
+            onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) doImport(f); }} />
+        </div>
+        <details>
+          <summary class="small">Delete everything</summary>
+          <p class="small">This permanently erases all dreams, voice notes and settings on this device.</p>
+          <HoldButton seconds={3} class="danger" onDone={async () => { await wipeEverything(); location.hash = ''; location.reload(); }}>Hold to delete everything</HoldButton>
+        </details>
+      </Card>
+
+      <Card title="About">
+        <p class="small">Lucid Learning Lab is free, open-source software (MIT licence). It contains no trackers, ads or analytics and makes no network requests with your data. Techniques and evidence grades come from the project's research notes.</p>
+        <p class="small muted">Not medical advice. If sleep or mood suffers, stop and talk to a professional.</p>
+      </Card>
+    </div>
+  );
+}

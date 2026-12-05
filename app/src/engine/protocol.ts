@@ -1,0 +1,437 @@
+/**
+ * The Lucid Learning Lab protocol engine.
+ *
+ * Every rule cites the research file it comes from (../../../research/*.md).
+ * Everything here is a pure function of the stored data, so it is easy to test.
+ */
+import type { AppState, Data, DateKey, Dream, Morning, NightLog, Phase, Profile, Technique } from '../types';
+import { addDays, daysBetween, minutesOf, sleepWindow, weekday } from './time';
+
+export const RULES = {
+  /** 03-dream-recall: induction is gated on recall. */
+  recallTargetPerWeek: 3,
+  minFoundationDays: 7,
+  /** 04-sleep-timing: WBTB 4.5 h or 6 h after sleep onset (cycle aligned). */
+  wbtbOffsetsMin: [360, 270],
+  /** Leave at least this long between the end of the WBTB wake and the final wake (REM-rich cycles). */
+  minSleepAfterWbtbMin: 90,
+  /** 04-sleep-timing: never schedule WBTB with less than 6 h planned sleep. */
+  minPlannedSleepMin: 360,
+  /** 02/04: start the wake period at 20 min, adapt between 10 and 60. */
+  wakeStartMin: 20,
+  wakeMin: 10,
+  wakeMax: 60,
+  /** 02: falling asleep within ~10 min predicts success. */
+  fastSleepMin: 10,
+  slowSleepMin: 20,
+  /** 08-safety / Finan 2015: throttle when mood or energy drops. */
+  throttleDrop: 1.5,
+  throttleDays: 7,
+  /** 10-measurement: N-of-1 experiment size per arm. */
+  experimentNightsPerArm: 6,
+  /** Optimise phase starts after this many WBTB nights in induction. */
+  optimiseAfterWbtbNights: 10,
+  safetyCheckEveryDays: 30,
+} as const;
+
+export const defaultState = (today: DateKey): AppState => ({
+  phase: 'foundation',
+  phaseSince: today,
+  wakeMinutes: RULES.wakeStartMin,
+  throttleUntil: null,
+  pausedUntil: null,
+  pauseReason: null,
+  skipNights: [],
+  extraNights: [],
+  lastSafetyCheck: today,
+});
+
+// ---------------------------------------------------------------- recall ---
+
+/** Number of distinct dreams recorded in the 7 days ending on `end`. */
+export function dreamsInWeek(dreams: Dream[], end: DateKey): number {
+  const start = addDays(end, -6);
+  return dreams.filter((d) => d.date >= start && d.date <= end).length;
+}
+
+/** Days on which the user did the morning capture (a dream or "no recall"). */
+export function captureDays(data: Pick<Data, 'dreams' | 'mornings'>): Set<DateKey> {
+  const s = new Set<DateKey>();
+  data.dreams.forEach((d) => s.add(d.date));
+  data.mornings.forEach((m) => s.add(m.date));
+  return s;
+}
+
+/**
+ * "Never miss twice" chain: consecutive days with captures, where a single
+ * missed day does not break the chain but two missed days in a row do.
+ * (09-behaviour-change: Lally 2010 — single misses don't derail habits;
+ * Silverman & Barasch 2023 — broken streaks demotivate.)
+ */
+export function chainLength(days: Set<DateKey>, today: DateKey): number {
+  let count = 0;
+  let misses = 0;
+  // Today doesn't count against the user until it's over.
+  let cursor = days.has(today) ? today : addDays(today, -1);
+  for (let i = 0; i < 3650; i++) {
+    if (days.has(cursor)) {
+      count++;
+      misses = 0;
+    } else {
+      misses++;
+      if (misses >= 2) break;
+    }
+    cursor = addDays(cursor, -1);
+  }
+  return count;
+}
+
+export function captureRate(days: Set<DateKey>, today: DateKey, window = 7): number {
+  let n = 0;
+  for (let i = 0; i < window; i++) if (days.has(addDays(today, -i))) n++;
+  return n;
+}
+
+// ----------------------------------------------------------------- phase ---
+
+export function initialPhase(profile: Profile): Phase {
+  const experienced = ['few', 'monthly', 'weekly'].includes(profile.priorLucid);
+  return experienced && profile.baselineRecallPerWeek >= RULES.recallTargetPerWeek ? 'induction' : 'foundation';
+}
+
+/** Has recall met the bar to start induction? (03-dream-recall) */
+export function recallReady(dreams: Dream[], baseline: number, today: DateKey): boolean {
+  const thisWeek = dreamsInWeek(dreams, today);
+  const lastWeek = dreamsInWeek(dreams, addDays(today, -7));
+  const twoGoodWeeks = thisWeek >= RULES.recallTargetPerWeek && lastWeek >= RULES.recallTargetPerWeek;
+  const doubled = baseline > 0 && thisWeek >= Math.max(2, baseline * 2);
+  return twoGoodWeeks || doubled;
+}
+
+/** Phases only move forward automatically. Returns the phase that should apply today. */
+export function evaluatePhase(data: Data, today: DateKey): Phase {
+  const { state, profile } = data;
+  if (!profile) return state.phase;
+  if (state.phase === 'foundation') {
+    const longEnough = daysBetween(state.phaseSince, today) >= RULES.minFoundationDays;
+    return longEnough && recallReady(data.dreams, profile.baselineRecallPerWeek, today) ? 'induction' : 'foundation';
+  }
+  if (state.phase === 'induction') {
+    const done = data.nights.filter((n) => n.wbtbDone && n.date >= state.phaseSince).length;
+    return done >= RULES.optimiseAfterWbtbNights ? 'optimise' : 'induction';
+  }
+  return state.phase;
+}
+
+// ---------------------------------------------------------------- safety ---
+
+export function isGentleTrack(profile: Profile): boolean {
+  return profile.safety.flags.length > 0 && !profile.safety.overridden;
+}
+
+export function isPaused(state: AppState, today: DateKey): boolean {
+  if (!state.pausedUntil) return false;
+  return state.pausedUntil === 'indefinite' || today <= state.pausedUntil;
+}
+
+function avg(xs: number[]): number {
+  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN;
+}
+
+/**
+ * Throttle when mood or energy over the last 3 check-ins falls well below the
+ * user's baseline (first 7 check-ins). 08-safety; Finan et al. 2015.
+ */
+export function shouldThrottle(mornings: Morning[], today: DateKey): boolean {
+  const sorted = [...mornings].filter((m) => m.date <= today && m.energy > 0 && m.mood > 0).sort((a, b) => a.date.localeCompare(b.date));
+  if (sorted.length < 10) return false;
+  const base = sorted.slice(0, 7);
+  const recent = sorted.slice(-3);
+  if (daysBetween(recent[0].date, today) > 4) return false;
+  const drop = (k: 'energy' | 'mood') => avg(base.map((m) => m[k])) - avg(recent.map((m) => m[k]));
+  return drop('energy') >= RULES.throttleDrop || drop('mood') >= RULES.throttleDrop;
+}
+
+/** Nightmares or sleep paralysis on 2+ of the last 7 days → pause WBTB. (08-safety) */
+export function distressSignal(dreams: Dream[], today: DateKey): boolean {
+  const start = addDays(today, -6);
+  const days = new Set(
+    dreams
+      .filter((d) => d.date >= start && d.date <= today)
+      .filter((d) => d.markers.includes('nightmare') || d.markers.includes('sleep-paralysis'))
+      .map((d) => d.date),
+  );
+  return days.size >= 2;
+}
+
+export const SAFETY_QUESTIONS = [
+  'Felt that the world around you was unreal, dreamlike or far away',
+  'Felt detached from yourself, as if watching yourself from outside',
+  'Had trouble telling whether a memory came from a dream or real life',
+  'Felt anxious or frightened about sleep or dreams',
+  'Slept noticeably worse than usual',
+];
+
+/**
+ * Not a diagnostic tool. Flags when the user should pause and consider talking
+ * to a professional (Aviram & Soffer-Dudek 2018). Answers are 0 (never) to 4 (very often).
+ */
+export function safetyCheckConcern(answers: number[]): boolean {
+  const dissociation = answers.slice(0, 3);
+  const total = answers.reduce((a, b) => a + b, 0);
+  return dissociation.some((a) => a >= 3) || total >= 10;
+}
+
+export function safetyCheckDue(state: AppState, today: DateKey): boolean {
+  return !state.lastSafetyCheck || daysBetween(state.lastSafetyCheck, today) >= RULES.safetyCheckEveryDays;
+}
+
+// ------------------------------------------------------------------ WBTB ---
+
+/**
+ * Alarm offset from BEDTIME for the WBTB awakening, aligned to the end of a
+ * ~90-min cycle (6 h or 4.5 h after sleep onset), leaving REM-rich sleep after.
+ * Returns null if the night is too short. (04-sleep-timing)
+ */
+export function wbtbOffset(profile: Profile, wakeMinutes: number): number | null {
+  const window = sleepWindow(profile.bedtime, profile.waketime);
+  if (window < RULES.minPlannedSleepMin) return null;
+  for (const afterOnset of RULES.wbtbOffsetsMin) {
+    const offset = profile.sleepOnsetMin + afterOnset;
+    if (window - offset - wakeMinutes >= RULES.minSleepAfterWbtbMin) return offset;
+  }
+  return null;
+}
+
+export interface NightPlan {
+  wbtb: boolean;
+  reason: string;
+  /** Minutes after bedtime. */
+  alarmOffsetMin: number | null;
+  wakeMinutes: number;
+  technique: Technique;
+  cue: boolean;
+}
+
+/** WBTB nights completed in the 6 nights before `morning` (tonight would be the 7th). */
+function wbtbNightsBefore(nights: NightLog[], morning: DateKey): number {
+  const start = addDays(morning, -6);
+  return new Set(nights.filter((n) => n.wbtbDone && n.date >= start && n.date < morning).map((n) => n.date)).size;
+}
+
+/** How many of the next 6 mornings are sleep-in mornings usable without back-to-back nights. */
+function usableSleepIns(profile: Profile, morning: DateKey): number {
+  let count = 0;
+  let lastTaken = -2;
+  for (let i = 1; i <= 6; i++) {
+    if (profile.sleepInDays.includes(weekday(addDays(morning, i))) && i - lastTaken >= 2) {
+      count++;
+      lastTaken = i;
+    }
+  }
+  return count;
+}
+
+/**
+ * Should the night ending on `morning` include a WBTB awakening?
+ * Rules: 2–3 per week, never consecutive (Finan 2015), prefer sleep-in mornings,
+ * skip when paused, throttled, flagged or the night is too short.
+ */
+export function planNight(data: Data, morning: DateKey): NightPlan {
+  const { profile, state } = data;
+  const technique = chooseTechnique(data, morning);
+  const base = { alarmOffsetMin: null, wakeMinutes: state.wakeMinutes, technique, cue: !!profile?.cue.enabled };
+  const no = (reason: string): NightPlan => ({ ...base, wbtb: false, cue: false, reason });
+
+  if (!profile) return no('Finish setup first.');
+  if (isGentleTrack(profile)) return no('Gentle track: no night-time alarms. Focus on recall and techniques at bedtime.');
+  if (isPaused(state, morning)) return no(state.pauseReason ?? 'Practice is paused.');
+  if (state.phase === 'foundation') return no('Building dream recall first. Wake-ups start once you remember 3+ dreams a week.');
+  if (state.skipNights.includes(morning)) return no('You chose to skip tonight.');
+  if (distressSignal(data.dreams, addDays(morning, -1))) {
+    return no('Nightmares or sleep paralysis came up twice this week, so night-time wake-ups are paused for now.');
+  }
+
+  const offset = wbtbOffset(profile, state.wakeMinutes);
+  if (offset === null) return no('Your planned sleep is too short for a safe wake-up. Aim for 7+ hours.');
+
+  const prevDone = data.nights.some((n) => n.date === addDays(morning, -1) && n.wbtbDone);
+  if (prevDone) return no('You woke up last night. Never two nights in a row — your mood and sleep need the rest.');
+
+  const yes = (reason: string): NightPlan => ({ ...base, wbtb: true, alarmOffsetMin: offset, reason });
+  if (state.extraNights.includes(morning)) return yes('You asked for a wake-up tonight.');
+
+  const throttled = !!state.throttleUntil && morning <= state.throttleUntil;
+  const quota = throttled ? 1 : profile.wbtbPerWeek;
+  const used = wbtbNightsBefore(data.nights, morning);
+  if (used >= quota) {
+    return no(throttled
+      ? 'Your energy or mood has dipped, so wake-ups are limited to one a week for now.'
+      : `You've done your ${quota} wake-ups this week. Rest tonight.`);
+  }
+  if (profile.sleepInDays.includes(weekday(morning))) return yes('You can sleep in tomorrow — ideal for a wake-up.');
+
+  // Not a sleep-in morning: use it only if upcoming sleep-in mornings can't
+  // fill the quota, and keep wake-ups spaced through the week.
+  const needed = quota - used;
+  const lastDone = data.nights.filter((n) => n.wbtbDone && n.date < morning).map((n) => n.date).sort().pop();
+  const spacing = lastDone ? daysBetween(lastDone, morning) : 99;
+  if (usableSleepIns(profile, morning) < needed && spacing >= Math.floor(7 / quota)) {
+    return yes('Spacing your wake-ups evenly through the week.');
+  }
+  return no('Saving your wake-up for a morning when you can sleep in.');
+}
+
+// ------------------------------------------------------------- technique ---
+
+/**
+ * SSILD first (simpler, recall-independent); once induction is underway,
+ * alternate SSILD and MILD as a personal experiment; in the optimise phase use
+ * the winner. ILDIS 2020 found them equally effective on average.
+ */
+export function chooseTechnique(data: Data, morning: DateKey): Technique {
+  const { profile, state } = data;
+  if (profile && profile.techniquePref !== 'auto') return profile.techniquePref;
+  const exp = experimentResult(data);
+  if (state.phase === 'optimise' && exp.winner) return exp.winner;
+  const wbtbs = data.nights.filter((n) => n.wbtbDone && n.date < morning).length;
+  if (state.phase === 'foundation' || wbtbs < 2) return 'ssild';
+  const counts = { ssild: exp.ssild.nights, mild: exp.mild.nights };
+  if (counts.ssild !== counts.mild) return counts.ssild < counts.mild ? 'ssild' : 'mild';
+  return wbtbs % 2 === 0 ? 'ssild' : 'mild';
+}
+
+export interface ArmResult { nights: number; lucidNights: number; rate: number }
+export interface ExperimentResult { ssild: ArmResult; mild: ArmResult; winner: Technique | null; message: string }
+
+export function experimentResult(data: Pick<Data, 'nights' | 'dreams'>): ExperimentResult {
+  const lucidDays = new Set(data.dreams.filter((d) => d.lucidity >= 1).map((d) => d.date));
+  const arm = (t: Technique): ArmResult => {
+    const ns = data.nights.filter((n) => n.wbtbDone && n.technique === t);
+    const lucid = ns.filter((n) => lucidDays.has(n.date)).length;
+    return { nights: ns.length, lucidNights: lucid, rate: ns.length ? lucid / ns.length : 0 };
+  };
+  const ssild = arm('ssild');
+  const mild = arm('mild');
+  const n = RULES.experimentNightsPerArm;
+  if (ssild.nights < n || mild.nights < n) {
+    const left = Math.max(0, n - ssild.nights) + Math.max(0, n - mild.nights);
+    return { ssild, mild, winner: null, message: `Not enough data yet — about ${left} more wake-up nights to compare.` };
+  }
+  const diff = mild.lucidNights - ssild.lucidNights;
+  if (Math.abs(diff) < 2) {
+    return { ssild, mild, winner: 'ssild', message: 'No clear difference for you yet. Sticking with SSILD (simpler); keep logging.' };
+  }
+  const winner: Technique = diff > 0 ? 'mild' : 'ssild';
+  return { ssild, mild, winner, message: `${winner.toUpperCase()} is working better for you so far.` };
+}
+
+// ----------------------------------------------------- adaptive wake time ---
+
+/**
+ * Adapt the wake period from how fast the user fell back asleep (02/04):
+ * lying awake → shorter; instant sleep but no lucidity → longer.
+ */
+export function nextWakeMinutes(current: number, nights: NightLog[], dreams: Dream[]): number {
+  const recent = nights
+    .filter((n) => n.wbtbDone && n.fellAsleepMin !== null)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-4);
+  if (recent.length < 3) return current;
+  const slow = recent.filter((n) => (n.fellAsleepMin ?? 0) > RULES.slowSleepMin).length;
+  if (slow >= 2) return Math.max(RULES.wakeMin, current - 10);
+  const lucidDays = new Set(dreams.filter((d) => d.lucidity >= 1).map((d) => d.date));
+  const allFast = recent.every((n) => (n.fellAsleepMin ?? 99) <= RULES.fastSleepMin);
+  const noneLucid = recent.every((n) => !lucidDays.has(n.date));
+  if (recent.length >= 4 && allFast && noneLucid) return Math.min(RULES.wakeMax, current + 10);
+  return current;
+}
+
+// ------------------------------------------------------------ dreamsigns ---
+
+export function dreamsigns(dreams: Dream[], min = 2): { tag: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const d of dreams) for (const t of new Set(d.tags.map((x) => x.trim().toLowerCase()).filter(Boolean))) {
+    counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .filter(([, c]) => c >= min)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tag, count]) => ({ tag, count }));
+}
+
+const GENERIC_PROMPTS = [
+  'Read some text, look away, read it again. Did it change?',
+  'Pinch your nose and try to breathe through it.',
+  'Look at your hands. Count your fingers slowly.',
+  'How did you get here? Trace back the last few minutes.',
+  'Is anything about this moment odd or impossible?',
+  'Look at a clock or screen, look away, look back.',
+  'Try to push a finger gently through your palm.',
+];
+
+/** Reality-check prompt, tied to personal dreamsigns where possible (02: mindful, contextual checks). */
+export function realityPrompt(dreams: Dream[], seed: number): string {
+  const signs = dreamsigns(dreams).slice(0, 8);
+  const generic = GENERIC_PROMPTS[Math.abs(seed) % GENERIC_PROMPTS.length];
+  if (signs.length && seed % 2 === 0) {
+    const s = signs[Math.abs(seed >> 1) % signs.length].tag;
+    return `"${s}" keeps showing up in your dreams. Anything like it around you right now? ${generic}`;
+  }
+  return generic;
+}
+
+// ------------------------------------------------------------ milestones ---
+
+export interface Milestone { id: string; title: string; done: boolean }
+
+export function milestones(data: Data): Milestone[] {
+  const d = data.dreams;
+  const has = (m: Dream['markers'][number]) => d.some((x) => x.markers.includes(m));
+  const list: [string, string, boolean][] = [
+    ['setup', 'Set up your plan', !!data.profile],
+    ['first-dream', 'Record your first dream', d.length >= 1],
+    ['seven-dreams', 'Record 7 dreams', d.length >= 7],
+    ['dreamsign', 'Find your first dreamsign', dreamsigns(d).length >= 1],
+    ['recall-week', 'Recall 3+ dreams in a week', d.some((x) => dreamsInWeek(d, x.date) >= 3)],
+    ['first-wbtb', 'Complete your first wake-up night', data.nights.some((n) => n.wbtbDone)],
+    ['dreamt-of-ld', 'Dream about lucid dreaming', has('dreamt-of-ld')],
+    ['questioned', 'Question reality inside a dream', has('questioned') || has('rc-in-dream')],
+    ['first-lucid', 'First lucid moment', d.some((x) => x.lucidity >= 1)],
+    ['lrlr', 'Signal with your eyes (left-right) while lucid', has('lrlr')],
+    ['clear-lucid', 'A clear lucid dream', d.some((x) => x.lucidity >= 2)],
+    ['stable-lucid', 'A long, stable lucid dream', d.some((x) => x.lucidity >= 3)],
+    ['five-lucid', 'Five lucid dreams', d.filter((x) => x.lucidity >= 1).length >= 5],
+  ];
+  return list.map(([id, title, done]) => ({ id, title, done }));
+}
+
+export function lucidInWindow(dreams: Dream[], end: DateKey, days: number): number {
+  const start = addDays(end, -(days - 1));
+  return new Set(dreams.filter((d) => d.lucidity >= 1 && d.date >= start && d.date <= end).map((d) => d.date)).size;
+}
+
+/** Hours of sleep the plan allows, for display. */
+export function plannedSleepHours(profile: Profile): number {
+  return Math.round((sleepWindow(profile.bedtime, profile.waketime) / 60) * 10) / 10;
+}
+
+export const minutesUntil = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / 60000);
+export { minutesOf };
+
+/**
+ * Real alarm time from the moment the user actually turned the lights out
+ * (people rarely go to bed exactly on schedule). Same cycle rules as wbtbOffset.
+ */
+export function alarmFromStart(profile: Profile, start: Date, wakeMinutes: number): Date | null {
+  const wake = new Date(start);
+  wake.setHours(0, minutesOf(profile.waketime), 0, 0);
+  if (wake <= start) wake.setDate(wake.getDate() + 1);
+  const window = (wake.getTime() - start.getTime()) / 60000;
+  if (window < RULES.minPlannedSleepMin) return null;
+  for (const afterOnset of RULES.wbtbOffsetsMin) {
+    const offset = profile.sleepOnsetMin + afterOnset;
+    if (window - offset - wakeMinutes >= RULES.minSleepAfterWbtbMin) return new Date(start.getTime() + offset * 60000);
+  }
+  return null;
+}

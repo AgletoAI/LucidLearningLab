@@ -1,0 +1,370 @@
+/**
+ * Night mode: the whole night in one place.
+ * evening → (cue training) → sleeping → alarm → capture → wake period → technique → sleeping (+ cues) → morning
+ *
+ * The session is saved to localStorage (on this device) so a reload at 4 a.m.
+ * resumes where it left off.
+ */
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { go } from '../app';
+import { runGuide, type GuideHandle, type Step } from '../audio/speech';
+import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
+import { cueTrainingScript, mildScript, ssildScript } from '../content/scripts';
+import { alarmFromStart, captureDays, dreamsigns, planNight } from '../engine/protocol';
+import { clockOf, dateKey, tonightKey } from '../engine/time';
+import { isNativeApp } from '../platform/notify';
+import { keepAwake, wakeLockSupported } from '../platform/wakelock';
+import { useStore, type Store } from '../store';
+import type { Data, NightLog, Profile, Technique } from '../types';
+import { HoldButton, ProgressBar } from '../ui/kit';
+import { DreamForm } from './Capture';
+
+type Stage = 'evening' | 'cue-training' | 'sleeping' | 'alarm' | 'capture' | 'wake' | 'technique' | 'guiding' | 'morning';
+
+interface Session {
+  night: string;
+  stage: Stage;
+  wbtb: boolean;
+  technique: Technique;
+  cue: boolean;
+  alarmAt: number | null;
+  startedAt: number;
+  wakeStartedAt: number | null;
+  backToBedAt: number | null;
+  wakeMinutes: number;
+}
+
+const KEY = 'lll-night-session';
+const loadSession = (): Session | null => {
+  try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; }
+};
+const saveSession = (s: Session | null) => (s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY));
+
+const fmt = (t: number) => { const d = new Date(t); return clockOf(d.getHours() * 60 + d.getMinutes()); };
+
+function useClock(ms = 1000) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), ms); return () => window.clearInterval(id); }, [ms]);
+  return now;
+}
+
+/** Everything a stage needs. Stages are module-level components so they keep their state between renders. */
+interface Ctx {
+  s: Session;
+  update: (patch: Partial<Session>) => void;
+  logNight: (patch: Partial<NightLog>) => Promise<void>;
+  startSleeping: () => void;
+  end: (toCapture: boolean) => void;
+  data: Data;
+  p: Profile;
+  reason: string;
+  store: Store;
+}
+
+export function Night() {
+  const [data, store] = useStore();
+  const p = data.profile!;
+  const tonight = tonightKey(new Date(), p.waketime);
+  const plan = planNight(data, tonight);
+  const [s, setS] = useState<Session>(() => {
+    const existing = loadSession();
+    return existing && Date.now() - existing.startedAt < 16 * 3600_000 ? existing : {
+      night: tonight, stage: 'evening', wbtb: plan.wbtb, technique: plan.technique, cue: plan.wbtb && plan.cue,
+      alarmAt: null, startedAt: Date.now(), wakeStartedAt: null, backToBedAt: null, wakeMinutes: plan.wakeMinutes,
+    };
+  });
+  const update = (patch: Partial<Session>) => setS((prev) => { const n = { ...prev, ...patch }; saveSession(n); return n; });
+
+  // Keep the screen on for every stage after the evening routine.
+  const awake = s.stage !== 'evening';
+  useEffect(() => (awake ? keepAwake() : undefined), [awake]);
+
+  const logNight = (patch: Partial<NightLog>) => {
+    const prev = store.data.nights.find((n) => n.date === s.night);
+    return store.saveNight({
+      date: s.night, wbtbPlanned: s.wbtb, wbtbDone: false, skippedReason: null,
+      alarmAt: s.alarmAt ? new Date(s.alarmAt).toISOString() : null,
+      wakeMinutesPlanned: s.wakeMinutes, wakeMinutesActual: null, technique: s.wbtb ? s.technique : null, cue: s.cue,
+      fellAsleepMin: null, ...prev, ...patch,
+    });
+  };
+
+  const startSleeping = () => {
+    const start = new Date();
+    if (!s.wbtb) { update({ stage: 'sleeping', startedAt: start.getTime() }); return; }
+    const alarm = alarmFromStart(p, start, s.wakeMinutes);
+    if (!alarm) {
+      void logNight({ skippedReason: 'Went to bed too late for a wake-up' });
+      update({ stage: 'sleeping', wbtb: false, cue: false, alarmAt: null, startedAt: start.getTime() });
+      return;
+    }
+    void logNight({ alarmAt: alarm.toISOString() });
+    update({ stage: 'sleeping', alarmAt: alarm.getTime(), startedAt: start.getTime() });
+  };
+
+  const end = (toCapture: boolean) => { saveSession(null); go(toCapture ? 'capture' : 'today'); };
+  const c: Ctx = { s, update, logNight, startSleeping, end, data, p, reason: plan.reason, store };
+
+  switch (s.stage) {
+    case 'evening': return <Evening c={c} />;
+    case 'cue-training': return <Guided c={c} steps={cueTrainingScript()} title="Cue training" cueAtChimes onDone={startSleeping} />;
+    case 'sleeping': return <Sleeping c={c} />;
+    case 'alarm': return <Alarm c={c} />;
+    case 'capture': return <NightCapture c={c} />;
+    case 'wake': return <WakePeriod c={c} />;
+    case 'technique': return <TechniqueIntro c={c} />;
+    case 'guiding': return (
+      <Guided c={c} title={s.technique.toUpperCase()}
+        steps={s.technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null) : ssildScript()}
+        onDone={() => update({ stage: 'sleeping', alarmAt: null })} />
+    );
+    default: return <Morning c={c} />;
+  }
+}
+
+// ------------------------------------------------------------------ stages ---
+
+function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: string; update: Ctx['update']; startSleeping: () => void } }) {
+  const { s, data, p } = c;
+  const [intent, setIntent] = useState(false);
+  const alarmPreview = s.wbtb ? alarmFromStart(p, new Date(), s.wakeMinutes) : null;
+  const signs = dreamsigns(data.dreams).slice(0, 5).map((x) => x.tag);
+  return (
+    <div class="app">
+      <div class="row spread">
+        <a class="icon-btn" href="#/today" onClick={() => saveSession(null)} aria-label="Back">←</a><b>Evening routine</b><span />
+      </div>
+      <section class="card">
+        <h2>{s.wbtb ? 'Tonight: wake-up session' : 'Tonight: sleep through'}</h2>
+        <p class="small">{c.reason}</p>
+        {s.wbtb && (
+          <p class="small muted">
+            {alarmPreview
+              ? <>If you turn the lights out now, the alarm will go at about <b>{fmt(alarmPreview.getTime())}</b>, then {s.wakeMinutes} min awake and guided <b>{s.technique.toUpperCase()}</b>.</>
+              : <>It's now too late for a full wake-up session before your wake time. Night mode will let you sleep through.</>}
+          </p>
+        )}
+      </section>
+      <section class="card">
+        <h2>1 · Set your intention</h2>
+        <p style="font-size:1.2rem">"Tonight I will remember my dreams{data.state.phase !== 'foundation' ? ', and I will notice when I\'m dreaming' : ''}."</p>
+        <p class="small muted">{p.plans.evening}</p>
+        {signs.length > 0 && <p class="small">Watch for your dreamsigns: <b>{signs.join(', ')}</b></p>}
+        <button class={`btn block ${intent ? '' : 'primary'}`} onClick={() => setIntent(true)}>{intent ? '✓ Intention set' : 'I\'ve said it and meant it'}</button>
+      </section>
+      <section class="card">
+        <h2>2 · Set up your phone</h2>
+        <ul class="small">
+          <li>Plug it in, within reach of your bed.</li>
+          <li>Volume up; let this app through Do Not Disturb.</li>
+          {!isNativeApp() && (
+            <li><b>Leave this app open.</b> Night mode keeps the screen on (black and dim) so it can wake you.
+              {!wakeLockSupported() && ' Your browser can\'t keep the screen on by itself, so set the screen timeout to "never" tonight.'}</li>
+          )}
+          {!isNativeApp() && s.wbtb && <li>On iPhone, also set a backup phone alarm for the time above.</li>}
+        </ul>
+      </section>
+      <div class="stack">
+        {s.cue && (
+          <button class="btn big" disabled={!intent} onClick={() => { unlockAudio(); c.update({ stage: 'cue-training' }); }}>
+            3 · Cue training (1 min), then sleep
+          </button>
+        )}
+        <button class={`btn big ${s.cue ? '' : 'primary'}`} disabled={!intent} onClick={() => { unlockAudio(); c.startSleeping(); }}>
+          🌙 Lights out — start Night mode
+        </button>
+        {!intent && <p class="small muted center">Set your intention first.</p>}
+      </div>
+    </div>
+  );
+}
+
+function Sleeping({ c }: { c: Ctx }) {
+  const { s, p } = c;
+  const now = useClock(1000);
+  const minute = Math.floor(now / 60000);
+
+  // Fire the wake-up alarm.
+  useEffect(() => {
+    if (s.alarmAt && now >= s.alarmAt && !s.wakeStartedAt) c.update({ stage: 'alarm' });
+  }, [now >= (s.alarmAt ?? Infinity)]);
+
+  // TLR-lite: soft cues every 7 min from 20 to 80 min after going back to bed (05-cue-technology).
+  useEffect(() => {
+    if (!s.cue || !s.backToBedAt) return;
+    const elapsed = Math.floor((Date.now() - s.backToBedAt) / 60000);
+    if (elapsed >= 20 && elapsed <= 80 && (elapsed - 20) % 7 === 0) lucidityCue(p.cue.volume * 0.5);
+  }, [minute]);
+
+  const after = s.backToBedAt !== null;
+  return (
+    <div class="night">
+      <div class="clock">{fmt(now)}</div>
+      <p class="muted">
+        {s.alarmAt ? `Wake-up at ${fmt(s.alarmAt)}` : after ? (s.cue ? 'Soft sound cues will play. When you hear one, notice you\'re dreaming.' : 'Sleep well.') : 'Sleep well. Capture your dreams when you wake.'}
+      </p>
+      <div style="height:30vh" />
+      <div class="stack" style="width:100%;max-width:420px">
+        <HoldButton seconds={2} class="block" onDone={() => {
+          if (s.wbtb || s.backToBedAt) void c.logNight({ wbtbDone: !!s.backToBedAt });
+          c.update({ stage: 'morning' });
+        }}>☀ Hold: I'm up for the day</HoldButton>
+      </div>
+    </div>
+  );
+}
+
+const ALARM_PHRASE = 'awake and aware';
+
+function Alarm({ c }: { c: Ctx }) {
+  const { p } = c;
+  const now = useClock(1000);
+  const stop = useRef<() => void>(() => {});
+  const [phrase, setPhrase] = useState('');
+  const [answer, setAnswer] = useState('');
+  const sum = useMemo(() => ({ a: 12 + Math.floor(Math.random() * 40), b: 11 + Math.floor(Math.random() * 40) }), []);
+  useEffect(() => { stop.current = startAlarm(); return () => stop.current(); }, []);
+
+  const ok = p.commitment === 1
+    || (phrase.trim().toLowerCase() === ALARM_PHRASE && (p.commitment === 2 || Number(answer) === sum.a + sum.b));
+  const dismiss = () => { stop.current(); c.update({ stage: 'capture', wakeStartedAt: Date.now() }); };
+  const skip = () => {
+    stop.current();
+    void c.logNight({ wbtbDone: false, skippedReason: 'Skipped at the alarm' });
+    c.update({ stage: 'sleeping', alarmAt: null, wbtb: false, cue: false });
+  };
+  const hold = p.commitment === 3 ? 10 : 5;
+  return (
+    <div class="night alarm">
+      <div class="clock">{fmt(now)}</div>
+      <h2>Time for your wake-up session</h2>
+      <p class="small">{p.plans.alarm}</p>
+      <div class="stack" style="width:100%;max-width:420px">
+        {p.commitment >= 2 && (
+          <input type="text" autoComplete="off" autoCapitalize="none" aria-label="Type the phrase"
+            placeholder={`Type: ${ALARM_PHRASE}`} value={phrase} onInput={(e) => setPhrase((e.target as HTMLInputElement).value)} />
+        )}
+        {p.commitment === 3 && (
+          <input type="number" inputMode="numeric" aria-label="Solve the sum" placeholder={`${sum.a} + ${sum.b} = ?`} value={answer}
+            onInput={(e) => setAnswer((e.target as HTMLInputElement).value)} />
+        )}
+        <button class="btn big primary" disabled={!ok} onClick={dismiss}>I'm up</button>
+        {p.commitment === 1
+          ? <button class="btn ghost" onClick={skip}>Skip tonight, back to sleep</button>
+          : <HoldButton seconds={hold} onDone={skip}>Hold {hold}s to skip tonight</HoldButton>}
+      </div>
+    </div>
+  );
+}
+
+function NightCapture({ c }: { c: Ctx }) {
+  return (
+    <div class="night" style="justify-content:flex-start">
+      <h2>Capture first</h2>
+      <p class="small">Keep still a moment and replay the dream. Then record it — a voice note is fine.</p>
+      <div style="width:100%;max-width:560px;text-align:left">
+        <DreamForm compact afterWbtb={false} onDone={() => c.update({ stage: 'wake' })} />
+        <button class="btn block" style="margin-top:8px" onClick={() => c.update({ stage: 'wake' })}>No dream to record</button>
+      </div>
+    </div>
+  );
+}
+
+function WakePeriod({ c }: { c: Ctx }) {
+  const { s, p, data } = c;
+  const now = useClock(1000);
+  const started = s.wakeStartedAt ?? now;
+  const left = Math.max(0, Math.round((started + s.wakeMinutes * 60000 - now) / 1000));
+  const signs = dreamsigns(data.dreams).slice(0, 6).map((x) => x.tag);
+  useEffect(() => { if (left === 0) lucidityCue(0.1); }, [left === 0]);
+  return (
+    <div class="night">
+      <div class="clock">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</div>
+      <p>{left > 0 ? 'Stay up, gently. Dim light only.' : 'Time to go back to bed.'}</p>
+      <section class="card small">
+        <b>While you're up</b>
+        <ul>
+          {p.treat && <li>Enjoy your treat: {p.treat}</li>}
+          {signs.length > 0 && <li>Review your dreamsigns: {signs.join(', ')}</li>}
+          <li>Re-read your last dream and look for the odd moments.</li>
+          <li>Decide what you'll do first when you become lucid (start with the eye signal).</li>
+          <li>{s.technique === 'mild' ? 'Tonight: MILD. Pick the dream you will replay.' : 'Tonight: SSILD. Sight, sound, body.'}</li>
+        </ul>
+      </section>
+      <button class={`btn big ${left === 0 ? 'primary' : ''}`} style="max-width:420px" onClick={() => {
+        void c.logNight({ wakeMinutesActual: Math.round((Date.now() - started) / 60000) });
+        c.update({ stage: 'technique' });
+      }}>Back to bed now</button>
+    </div>
+  );
+}
+
+function TechniqueIntro({ c }: { c: Ctx }) {
+  const { s } = c;
+  return (
+    <div class="night">
+      <h2>Lie down, lights off</h2>
+      <p class="small">Put the phone face-down next to you. The guide speaks quietly and the screen stays dim.</p>
+      <p class="small muted">{s.technique === 'mild'
+        ? 'MILD: replay the dream, find the odd moment, set the intention, imagine becoming lucid.'
+        : 'SSILD: move your attention through sight, sound and body. Then let go.'}</p>
+      <button class="btn big primary" style="max-width:420px" onClick={() => {
+        unlockAudio();
+        void c.logNight({ wbtbDone: true });
+        c.update({ stage: 'guiding', backToBedAt: Date.now() });
+      }}>Start guided {s.technique.toUpperCase()}</button>
+      <button class="btn ghost" style="margin-top:8px" onClick={() => {
+        void c.logNight({ wbtbDone: true });
+        c.update({ stage: 'sleeping', backToBedAt: Date.now(), alarmAt: null });
+      }}>I'll do it on my own</button>
+    </div>
+  );
+}
+
+function Guided(gp: { c: Ctx; steps: Step[]; title: string; cueAtChimes?: boolean; onDone: () => void }) {
+  const { p } = gp.c;
+  const [i, setI] = useState(0);
+  const handle = useRef<GuideHandle | null>(null);
+  useEffect(() => {
+    let finished = false;
+    const h = runGuide(gp.steps, {
+      voiceURI: p.voiceURI,
+      volume: 0.8,
+      onStep: (k) => {
+        setI(k);
+        if (gp.cueAtChimes && 'chime' in gp.steps[k]) lucidityCue(p.cue.volume);
+      },
+    });
+    handle.current = h;
+    void h.done.then(() => { if (!finished) { finished = true; gp.onDone(); } });
+    return () => { finished = true; h.stop(); };
+  }, []);
+  // Keep the last spoken line on screen through pauses and chimes.
+  let shown = '…';
+  for (let k = i; k >= 0; k--) { const st = gp.steps[k]; if (st && 'say' in st) { shown = st.say; break; } }
+  return (
+    <div class="night">
+      <p class="muted small">{gp.title}</p>
+      <p style="max-width:420px;opacity:.55">{shown}</p>
+      <div style="width:min(420px,80vw);opacity:.4"><ProgressBar value={i + 1} max={gp.steps.length} /></div>
+      <div style="height:20vh" />
+      <button class="btn ghost" onClick={() => handle.current?.stop()}>Skip the rest</button>
+    </div>
+  );
+}
+
+function Morning({ c }: { c: Ctx }) {
+  return (
+    <div class="night">
+      <h2>Good morning</h2>
+      <p>Before you move: replay your dreams.</p>
+      <button class="btn big primary" style="max-width:420px" onClick={() => c.end(true)}>Record now</button>
+      <button class="btn ghost" style="margin-top:8px" onClick={async () => {
+        // A "no dream" morning still counts towards the habit chain.
+        const today = dateKey(new Date());
+        if (!captureDays(c.data).has(today)) await c.store.saveMorning({ date: today, noRecall: true, sleepQuality: 0, energy: 0, mood: 0 });
+        c.end(false);
+      }}>Nothing to record</button>
+    </div>
+  );
+}
