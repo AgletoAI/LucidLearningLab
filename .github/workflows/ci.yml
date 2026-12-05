@@ -5,7 +5,7 @@ name: CI
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -53,6 +53,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            app/android/*.gradle*
+            app/android/**/gradle-wrapper.properties
       # ubuntu-latest ships the Android SDK (ANDROID_HOME); Gradle fetches the platform it needs.
       - name: Build web assets and sync into the Android project
         working-directory: app

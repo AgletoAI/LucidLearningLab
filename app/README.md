@@ -47,10 +47,12 @@ These come from the research. The evidence grades are in the [research notes](..
 
 ### Android (recommended: alarms work with the app closed)
 
-Download `lucid-learning-lab.apk` from the latest
-[release](https://github.com/AgletoAI/LucidLearningLab/releases), or from the
-`lucid-learning-lab-apk` artifact of a recent [CI run](https://github.com/AgletoAI/LucidLearningLab/actions/workflows/ci.yml).
-Open it on your phone and allow installing from that source.
+Download `lucid-learning-lab.apk` from the `lucid-learning-lab-apk` artifact of
+the latest successful [CI run on main](https://github.com/AgletoAI/LucidLearningLab/actions/workflows/ci.yml?query=branch%3Amain)
+(you need to be signed in to GitHub). Open it on your phone and allow installing from that source.
+
+Releases: pushing a `v*` tag publishes the APK on the
+[Releases](https://github.com/AgletoAI/LucidLearningLab/releases) page automatically.
 
 On first launch, allow notifications. If your phone has battery optimisation
 ("sleeping apps"), exclude Lucid Learning Lab from it so the alarm fires on time.
@@ -58,6 +60,9 @@ On first launch, allow notifications. If your phone has battery optimisation
 ### Web / iPhone
 
 Open the web app in Safari, Chrome or Firefox, then choose **Add to Home Screen**.
+Once GitHub Pages is enabled for the repository (Settings → Pages → Source: *GitHub Actions*),
+the app is published at `https://agletoai.github.io/LucidLearningLab/`. You can also host
+the `app/dist` folder on any static host; it makes no server calls.
 After the first visit it works offline.
 
 What a browser can't do:
