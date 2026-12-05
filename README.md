@@ -14,6 +14,7 @@ long enough for it to work.
 | [`research/`](research/README.md) | The evidence backbone: induction techniques, dream recall, sleep timing, cue technology, pharmacology, individual differences, safety, behaviour change, measurement, open questions, references, research log. |
 | [`protocol/`](protocol/core-protocol.md) | The Lucid Learning Lab Protocol (v0.1): the evidence turned into a phased, adaptive daily/nightly plan. |
 | [`product/`](product/app-concept.md) | App concept: each feature mapped to the evidence, MVP scope, metrics, open product questions. |
+| [`app/`](app/README.md) | **The app**: free, open-source and local-only, as a web app and an Android APK. It runs the protocol for you. |
 
 ## The short version
 
@@ -28,6 +29,26 @@ See [`research/README.md`](research/README.md) for the evidence grades and
 [`research/open-questions.md`](research/open-questions.md) for what still needs
 verifying.
 
+## The app
+
+[`app/`](app/README.md) is a free, open-source (MIT) app that runs the protocol for you.
+It has no accounts, no servers and no trackers, and every entry stays on your device.
+The Android version doesn't even have permission to use the internet.
+
+It does the hard parts:
+
+- decides which nights to wake up;
+- sets the alarm from when you actually went to bed;
+- guides SSILD or MILD by voice in the dark;
+- adapts to how fast you fall back asleep;
+- works out which technique suits you;
+- keeps you safe with built-in checks.
+
+See [app/README.md](app/README.md) for install instructions.
+
 ## Status
 
-Research phase. Not medical advice.
+- Research: v0.1, with an evidence backlog in `research/open-questions.md`.
+- App: v0.1, web plus Android.
+
+Not medical advice.

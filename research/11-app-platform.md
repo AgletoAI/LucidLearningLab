@@ -1,0 +1,61 @@
+# 11 — App Platform Constraints
+
+Requirements from the project owner: **free, open source, no trackers, no
+data hosted outside the user's device.** This file records the technical
+research behind the platform choices.
+
+## Decision
+
+- **Core:** a local-first Progressive Web App (TypeScript + Preact + Vite).
+  Runs offline; data lives in the browser's IndexedDB on the device; no
+  network requests at all after install. A Content-Security-Policy blocks
+  outbound connections (`connect-src 'self'`).
+- **Android:** the same web app wrapped with Capacitor, adding native exact
+  alarms and notifications (needed for reliable WBTB alarms and reminders when
+  the app is closed). Built by CI; installable APK; F-Droid-friendly (no Google
+  services).
+- **iOS:** use the PWA ("Add to Home Screen"). Native iOS distribution needs a
+  paid Apple developer account; out of scope for now.
+
+## Constraints found
+
+| Area | Finding | Design response |
+|------|---------|-----------------|
+| Screen Wake Lock | Supported in all major browsers since 2025; works in iOS home-screen apps only from iOS 18.4; released when the page is hidden | Night mode requests the lock, re-acquires it on `visibilitychange`, and tells the user to keep the app open and the phone charging |
+| Background audio (iOS PWA) | Audio stops when a standalone web app leaves the foreground or the screen locks | Night mode keeps the screen on (black, minimal brightness). iOS users are told to set a backup system alarm |
+| Background audio (Android Chrome) | Reports suggest Web Audio continues with the screen off, but evidence is thin | Android users get the native wrapper's exact alarms |
+| Exact alarms (Android 12+/14) | `SCHEDULE_EXACT_ALARM` is denied by default for new installs on Android 14; `USE_EXACT_ALARM` is granted at install but reserved for alarm-clock/calendar apps; Doze can delay non-exact alarms | WBTB is an alarm-clock function, so the wrapper declares `USE_EXACT_ALARM` and falls back gracefully |
+| Text-to-speech | `speechSynthesis` voices carry a `localService` flag; some browsers expose cloud voices that send text over the network; Android Chrome's voice list is unreliable | Guided scripts use **local voices only**; if none are flagged local, show the script as text with a timer |
+| Speech recognition | Chrome's Web Speech recognition streams audio to Google servers | **Not used.** Voice notes are recorded and stored locally, never transcribed |
+| MediaRecorder | iOS 14.3+ (MP4/AAC); iOS 18.4+ adds WebM; an iOS 26.1 bug truncated MP4 recordings to ~20–30 s | Feature-detect MIME types; check the recorded duration; always offer text capture too |
+| Network isolation (Android) | Capacitor serves the bundled files from `https://localhost` through a request interceptor, so no socket is needed. **Verified in CI**: an API 34 emulator launches the APK without the INTERNET permission, and Capacitor logs local requests only | The manifest removes `INTERNET`, and CI fails if the APK ever requests it. Cloud backup is off |
+| Screen on (Android app) | WebView support for the Screen Wake Lock API is unconfirmed (see the open questions) | A small native plugin sets `FLAG_KEEP_SCREEN_ON` during Night mode |
+| Offline (web) | Service workers must match cached assets despite `Vary` headers on the server's responses (found in testing) | Precache all built files; match with `ignoreVary` |
+
+## Content sources for guided techniques
+
+- **MILD** (LaBerge, Lucidity Institute): after waking from a dream, recall
+  it, then set the prospective-memory intention "Next time I'm dreaming, I will
+  remember I'm dreaming", visualise becoming lucid in the remembered dream,
+  repeat until asleep. Wording varies across sources; ours follows the ILDIS
+  description.
+- **SSILD** (Gary Zhang, 2013; tested in ILDIS 2020): after ~5 h of sleep, cycle
+  attention through sight → sound → touch. ~4–6 quick cycles, then ~3–4 slow
+  cycles (~30 s+ per sense), then sleep normally; drifting off mid-cycle is
+  fine. Exact counts vary between sources.
+
+## Topics with no academic evidence found
+
+- **Lucid dream stabilisation** (spinning, hand-rubbing, looking at hands,
+  verbal commands): only practitioner sources and unverified surveys. Taught
+  as optional tips, marked Grade D.
+- **Sleep paralysis coping** (move a finger or toe, slow breathing, remind
+  yourself it is harmless and brief): expert advice, no controlled trials found
+  (a 2022 systematic review by Denis et al. exists but was not read). Taught
+  as psychoeducation, marked Grade C/D.
+
+## Existing open-source apps
+
+- **Midnight** (GPL-3.0, F-Droid): a simple dream journal. No induction
+  protocol. Our app differs by being protocol-driven (scheduling, adaptive
+  rules, guided techniques, safety throttling).

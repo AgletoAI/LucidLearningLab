@@ -74,3 +74,22 @@ methodology (StudyMe/StudyU); Konkoly 2024 app study.
 5. Safety: dissociation monitoring added as a requirement, not a nice-to-have.
 6. Adherence is the dominant failure mode (~78% loss in ILDIS) → behaviour
    design is co-equal with induction science.
+
+## App build pass (2026-12)
+Searched: platform constraints for a local-only app (Screen Wake Lock support,
+iOS PWA audio when locked, Android exact-alarm permissions, on-device speech
+synthesis vs cloud speech recognition, MediaRecorder formats) → recorded in
+[`11-app-platform.md`](11-app-platform.md).
+
+Changed:
+- Platform decision: local-first PWA plus a Capacitor Android wrapper for
+  exact alarms. iOS native is out of scope; iPhone users get explicit backup-alarm guidance.
+- Implementation detail backed by protocol rules: the alarm is computed from
+  the actual lights-out time (same 6 h / 4.5 h cycle rule as `04-sleep-timing`),
+  not the planned bedtime.
+- Found and fixed during testing: the 7-day alarm projection treated each
+  future night independently and could schedule back-to-back wake-ups. Planned
+  nights are now fed forward, and a unit test enforces the Finan 2015 rule
+  across the projection.
+- No new research claims were introduced in the app. Lesson texts carry the
+  evidence label of the research note they summarise.

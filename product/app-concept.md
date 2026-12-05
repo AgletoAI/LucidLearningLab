@@ -1,4 +1,7 @@
-# App Concept — v0.1 (draft)
+# App Concept — v0.1
+
+> **Status (2026-12):** built. See [`app/`](../app/README.md) and the section
+> [Decisions and build status](#decisions-and-build-status) at the end.
 
 Goal: turn the [protocol](../protocol/core-protocol.md) into something a
 person will actually follow for months. This is a starting point for the
@@ -68,3 +71,35 @@ Later: buddy system, N-of-1 lab, TLR-lite, wearables, cohorts, LRLR verification
    could give early wins.)
 5. Monetisation that doesn't create perverse incentives (no paywalled safety
    features; no dark-pattern subscriptions).
+
+## Decisions and build status
+
+Decided by the founder: completely free and open source, no trackers, and no
+user information hosted anywhere but the user's device.
+
+Answers to the open questions above:
+
+1. **Platform:** a local-first web app (works on any phone, including iPhone via
+   Add to Home Screen) plus an Android app for exact alarms. iOS native is
+   deferred because it needs a paid developer account. The iOS limits are in
+   [`research/11-app-platform.md`](../research/11-app-platform.md).
+2. **Ulysses mode:** friction only (longer holds, a typed reason, an alarm phrase plus a sum).
+   No money stakes, because they need a payment server and fall in the coercive zone of
+   [`08-behaviour-change.md`](../research/08-behaviour-change.md).
+3. **Data:** local-only. No research data collection. Users can export their own data.
+4. **Audience:** everyone. Experienced dreamers with good recall skip straight to Phase 2.
+5. **Monetisation:** none.
+
+| MVP item | Status |
+|---|---|
+| 1. Onboarding, safety screen, if-then plans | ✅ |
+| 2. Fast capture (voice and text), "no recall", tags, dreamsigns | ✅ |
+| 3. Phase progression, WBTB scheduler, guided SSILD/MILD | ✅ voice uses on-device speech only, with chimes as fallback |
+| 4. Morning check (lucidity, markers, sleep onset, sleep and mood) | ✅ |
+| 5. Commitment levels and friction alarm | ✅ all three levels |
+| 6. Milestones and rolling counts | ✅ uses a "never miss twice" chain instead of streak freezes (Silverman & Barasch 2023) |
+| 7. Local-first storage | ✅ IndexedDB on the device · ⏳ encryption at rest not yet; relies on device encryption |
+| Later: N-of-1 lab | ✅ SSILD vs MILD comparison built in |
+| Later: TLR-lite | ✅ opt-in, labelled experimental (Grade C) |
+| Later: buddy | ✅ the user shares a weekly summary themselves; the app contacts no one |
+| Later: wearables, cohorts, LRLR verification | ⏳ not started |

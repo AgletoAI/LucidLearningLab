@@ -1,0 +1,97 @@
+import { useContext, useEffect, useState } from 'preact/hooks';
+import { listenForTaps, startInAppReminders, syncNative, type Planned } from './platform/notify';
+import { StoreContext, useStore } from './store';
+import { Capture } from './screens/Capture';
+import { Journal } from './screens/Journal';
+import { Learn } from './screens/Learn';
+import { Night } from './screens/Night';
+import { Onboarding } from './screens/Onboarding';
+import { Progress } from './screens/Progress';
+import { RealityCheck } from './screens/RealityCheck';
+import { SafetyCheckScreen } from './screens/SafetyCheck';
+import { Settings } from './screens/Settings';
+import { Today } from './screens/Today';
+
+export function useRoute(): string[] {
+  const read = () => (location.hash.replace(/^#\/?/, '') || 'today').split('/');
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const on = () => { setRoute(read()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return route;
+}
+
+export const go = (path: string) => { location.hash = `#/${path}`; };
+
+const NAV = [
+  ['today', '☀', 'Today'],
+  ['journal', '📓', 'Journal'],
+  ['night', '🌙', 'Night'],
+  ['learn', '📖', 'Learn'],
+  ['progress', '📈', 'Progress'],
+] as const;
+
+export function App() {
+  const [data] = useStore();
+  const store = useContext(StoreContext)!;
+  const route = useRoute();
+  const [toast, setToast] = useState<Planned | null>(null);
+
+  useEffect(() => { void syncNative(data); }, [data.profile, data.state, data.nights.length, data.dreams.length]);
+  useEffect(() => startInAppReminders(() => store.data, (p) => setToast(p)), []);
+  useEffect(() => listenForTaps(), []);
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 15000);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  if (!data.profile) return <div class="app"><Onboarding /></div>;
+
+  const [page, arg] = route;
+  let view;
+  switch (page) {
+    case 'journal': view = <Journal />; break;
+    case 'capture': view = <Capture id={arg ?? null} />; break;
+    case 'night': return <Night />;
+    case 'learn': view = <Learn id={arg ?? null} />; break;
+    case 'progress': view = <Progress />; break;
+    case 'settings': view = <Settings />; break;
+    case 'check': view = <RealityCheck />; break;
+    case 'safety-check': view = <SafetyCheckScreen />; break;
+    default: view = <Today />;
+  }
+
+  return (
+    <>
+      <div class="app">{view}</div>
+      {toast && (
+        <a class="toast" href={toast.url} onClick={() => setToast(null)}>
+          <b>{toast.title}</b>
+          <div class="small">{toast.body}</div>
+        </a>
+      )}
+      <nav class="nav" aria-label="Main">
+        {NAV.map(([path, ico, label]) => (
+          <a key={path} href={`#/${path}`} aria-current={page === path || (path === 'today' && !NAV.some((n) => n[0] === page)) ? 'page' : undefined}>
+            <span class="ico" aria-hidden="true">{ico}</span>{label}
+          </a>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+export function TopBar(p: { title: string; back?: string }) {
+  return (
+    <header class="topbar">
+      <div class="row">
+        {p.back && <a class="icon-btn" href={`#/${p.back}`} aria-label="Back">←</a>}
+        <h1>{p.title}</h1>
+      </div>
+      <a class="icon-btn" href="#/settings" aria-label="Settings">⚙</a>
+    </header>
+  );
+}
