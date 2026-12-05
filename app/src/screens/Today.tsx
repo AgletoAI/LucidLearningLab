@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
   alarmFromStart, captureDays, daysSinceCapture, isShortOffset, longWakeDeadline, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
-  backupDue, planNight, RULES, safetyCheckDue, type NightPlan,
+  backupDue, planNight, recallStuck, RULES, safetyCheckDue, type NightPlan,
 } from '../engine/protocol';
 import { addDays, clockOf, dateKey, nightTimeToDate, parseKey, tonightKey } from '../engine/time';
 import { useStore, type Store } from '../store';
@@ -89,6 +89,18 @@ export function Today() {
       {plan.wbtb && health && !healthy(health) && (
         <Card tone="warn" title="Your phone may block tonight's alarm">
           <AlarmHealthChecks health={health} />
+        </Card>
+      )}
+
+      {recallStuck(data, today) && (
+        <Card tone="highlight" title="Recall still low? Try dream-catching wake-ups">
+          <p class="small">Three weeks in, you're logging steadily but remembering fewer than {RULES.recallTargetPerWeek} dreams a week. That's common, and there's another way in.</p>
+          <p class="small">When people in sleep labs are woken from REM sleep they recall a dream about 4 times in 5, and REM is richest late in the night — exactly when the wake-up alarm goes. So wake-ups double as dream-catching: you record whatever you were dreaming, then practise the technique.</p>
+          <p class="small muted">2–3 nights a week at most, never two in a row. You can skip any night.</p>
+          <div class="row">
+            <button class="btn primary" onClick={() => store.setState({ phase: 'induction', phaseSince: today })}>Start wake-ups</button>
+            <button class="btn ghost" onClick={() => store.setState({ recallOfferSnoozedUntil: addDays(today, 14) })}>Keep building recall</button>
+          </div>
         </Card>
       )}
 

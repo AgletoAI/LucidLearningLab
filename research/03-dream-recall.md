@@ -19,6 +19,22 @@ be mined from a journal.
   RCT, without changing vividness (see [06-pharmacology.md](06-pharmacology.md)).
   **Grade C.**
 
+- **Waking from REM gives the best recall.** Across 35 lab studies (1953–2000),
+  Nielsen's review found a mean recall rate of 81.9% after REM awakenings vs
+  43% after NREM (quoted in Stucky 2025). Stucky's own pooled analysis of 69
+  awakening studies points the same way. It also found lower recall when woken
+  by an alarm than by having one's name called, and higher recall at home than
+  in the lab. **Grade A for REM > NREM (🔍 via a secondary source); method and
+  setting effects 🔍, from the abstract.**
+- **High recallers wake up more during the night.** In a lab study (van Wyk,
+  Solms & Lipinska 2019; 19 high vs 17 low recallers) high recallers had more
+  awakenings (25.3 vs 18.6 per night) and more time awake after sleep onset.
+  The extra awakenings came from NREM stage 2; REM awakenings were similar. This
+  fits the *arousal-retrieval model*: a dream is remembered only if the sleeper
+  wakes up enough to store it. **Grade B (correlational).**
+- **Gap:** no study found tests whether *adding* awakenings at home raises
+  recall in low recallers (see `open-questions.md`).
+
 ## Practical recall techniques (mostly Grade C/D, near-zero cost)
 
 | Technique | Rationale |
@@ -52,3 +68,9 @@ each user's **personal dreamsign list**, which then drives:
 3. Capturing "no dream recalled" is valuable data and should be one tap too —
    it keeps the habit chain intact on bad mornings.
 4. Structured tags are added later (morning, with coffee), not at 5 a.m.
+5. **Low recall after 3 weeks of steady logging:** offer (never force) an early
+   start to the wake-up phase. The WBTB alarm lands in the REM-rich last part of
+   the night, where lab recall is highest, so it doubles as a dream-catching
+   awakening, and the capture step comes before the technique. **Grade C
+   (inference from the lab data above, untested as an intervention).** Not
+   offered on the gentle track; never two nights in a row.

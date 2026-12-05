@@ -127,3 +127,15 @@ Changed:
   easy to sleep through, so the wake-up now rings until the app is opened (see
   `11`). Found and fixed: after the first alarm time passed, any data change
   rescheduled notifications and silently dropped the +3/+6 min repeats.
+
+## Recall-gate pass (2026-12)
+Searched: arousal-retrieval model; awakenings and recall in high vs low
+recallers; REM vs NREM recall rates; interventions for low recallers.
+- ➕ van Wyk et al. 2019 (high recallers have more awakenings, mostly from NREM2).
+- ➕ Stucky 2025 review (REM 81.9% vs NREM 43% via Nielsen; alarm < name-calling;
+  home > lab; 🔍 pooled figures).
+- No intervention study found that adds awakenings to raise low recallers'
+  recall → backlog.
+- Changed: protocol Phase 1 now has an opt-in exit for people stuck below the
+  recall target after 3 weeks of steady logging (Grade C).
+

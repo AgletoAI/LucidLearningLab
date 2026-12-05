@@ -11,6 +11,8 @@ export const RULES = {
   /** 03-dream-recall: induction is gated on recall. */
   recallTargetPerWeek: 3,
   minFoundationDays: 7,
+  /** Still below the recall target after this long: offer wake-ups as a recall tool (research/03). */
+  stuckFoundationDays: 21,
   /** 04-sleep-timing: WBTB 4.5 h or 6 h after sleep onset (cycle aligned). */
   wbtbOffsetsMin: [360, 270],
   /** Leave at least this long between the end of the WBTB wake and the final wake (REM-rich cycles). */
@@ -113,6 +115,25 @@ export function recallReady(dreams: Dream[], baseline: number, today: DateKey): 
   const twoGoodWeeks = thisWeek >= RULES.recallTargetPerWeek && lastWeek >= RULES.recallTargetPerWeek;
   const doubled = baseline > 0 && thisWeek >= Math.max(2, baseline * 2);
   return twoGoodWeeks || doubled;
+}
+
+/**
+ * Recall is still below target after three weeks of steady practice. Lab
+ * awakenings from REM sleep give the highest recall of any sleep stage
+ * (research/03), so a late-night wake-up is itself a good dream-catching
+ * chance. The app offers, never forces, an early start to Phase 2.
+ */
+export function recallStuck(data: Pick<Data, 'profile' | 'state' | 'dreams' | 'mornings'>, today: DateKey): boolean {
+  const { profile, state } = data;
+  if (!profile || state.phase !== 'foundation' || isGentleTrack(profile)) return false;
+  if (daysBetween(state.phaseSince, today) < RULES.stuckFoundationDays) return false;
+  if (state.recallOfferSnoozedUntil && today < state.recallOfferSnoozedUntil) return false;
+  if (recallReady(data.dreams, profile.baselineRecallPerWeek, today)) return false;
+  // Only for people who are logging: wake-ups don't fix a lapsed habit.
+  const days = captureDays(data);
+  let logged = 0;
+  for (let i = 0; i < 14; i++) if (days.has(addDays(today, -i))) logged++;
+  return logged >= 7;
 }
 
 /** Phases only move forward automatically. Returns the phase that should apply today. */

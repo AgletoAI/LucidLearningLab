@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Dream, Morning, NightLog } from '../types';
+import type { Data, Dream, Morning, NightLog } from '../types';
 import {
-  backupDue,
+  backupDue, recallStuck,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -284,5 +284,25 @@ describe('backup reminder', () => {
     const d = data({ dreams: five, state: { ...data().state, backupSnoozedUntil: '2026-02-17' } });
     expect(backupDue(d, '2026-02-16')).toBe(false);
     expect(backupDue(d, '2026-02-17')).toBe(true);
+  });
+});
+
+describe('low-recall offer', () => {
+  const today = '2026-02-01';
+  const mornings = (n: number) => Array.from({ length: n }, (_, i) => ({ date: addDays(today, -i), noRecall: true, sleepQuality: 3, energy: 3, mood: 3 }));
+  const base = (over: Partial<Data['state']> = {}, logged = 10) =>
+    data({ state: { ...data().state, phase: 'foundation', phaseSince: '2026-01-05', ...over }, mornings: mornings(logged) });
+  it('offers after 3 weeks of steady logging with low recall', () => {
+    expect(recallStuck(base(), today)).toBe(true);
+  });
+  it('waits for 3 weeks, steady logging, and respects "Not now"', () => {
+    expect(recallStuck(base({ phaseSince: '2026-01-20' }), today)).toBe(false);
+    expect(recallStuck(base({}, 5), today)).toBe(false);
+    expect(recallStuck(base({ recallOfferSnoozedUntil: '2026-02-10' }), today)).toBe(false);
+  });
+  it('is never offered on the gentle track', () => {
+    const d = base();
+    d.profile!.safety = { ...d.profile!.safety, flags: ['insomnia'], overridden: false };
+    expect(recallStuck(d, today)).toBe(false);
   });
 });

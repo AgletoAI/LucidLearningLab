@@ -56,6 +56,9 @@ check the full text before quoting numbers to users.
 
 - 🔍 Schredl, M., & Erlacher, D. (2004). Lucid dreaming frequency and personality. *Personality and Individual Differences, 37*, 1463–1473.
 - 🔍 Schredl's diary-effect work ("logbook enhancement"); Zunker et al. (2015).
+- ✅ van Wyk, M., Solms, M., & Lipinska, G. (2019). Increased awakenings from non-rapid eye movement sleep explain differences in dream recall frequency in healthy individuals. *Frontiers in Human Neuroscience, 13*, 370. doi:10.3389/fnhum.2019.00370
+- ✅ Stucky, B. (2025). We are the sensors of consciousness! A review and analysis on how awakenings during sleep influence dream recall. *Nature and Science of Sleep, 17*, 709–729. doi:10.2147/NSS.S506461 (pooled numbers from its results 🔍, not read verbatim).
+- 🔍 Nielsen, T. A. (2000). A review of mentation in REM and NREM sleep: "covert" REM sleep as a possible reconciliation of two opposing models. *Behavioral and Brain Sciences, 23*(6), 851–866. Figures quoted via Stucky 2025.
 - 🔍 Cohen, D. B., & Wolfe, G. (1973). Dream recall and repression: Evidence for an alternative hypothesis. *Journal of Consulting and Clinical Psychology, 41*(3), 349–355. The interference hypothesis; the "information line vs lying quietly" comparison was found only as a snippet.
 
 ## Safety

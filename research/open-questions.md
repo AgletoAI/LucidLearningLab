@@ -41,6 +41,9 @@ check against the paper:
       journal, and whether WBTB was used.
 - [ ] Erlacher et al. 2022: wake times and per-condition rates.
 - [ ] "Information line vs lying quietly" recall comparison: find the source.
+- [ ] Does adding a late-night awakening at home raise recall in low recallers?
+      (No intervention study found; the app's 3-week offer is an inference.)
+      Check Stucky 2025's pooled REM/NREM figures against the full text.
 
 App platform (check on real devices; see `11-app-platform.md`):
 
