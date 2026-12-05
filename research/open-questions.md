@@ -37,7 +37,26 @@ check against the paper:
 - [ ] Tan & Fan 2023 — technique-level detail.
 - [ ] Bukhari 2020 thesis — methods and whether a published version exists.
 
+- [ ] SSILD null study (80 young adults, 3 nights): identify authors and
+      journal, and whether WBTB was used.
+- [ ] Erlacher et al. 2022: wake times and per-condition rates.
+- [ ] "Information line vs lying quietly" recall comparison: find the source.
+- [ ] Does adding a late-night awakening at home raise recall in low recallers?
+      (No intervention study found; the app's 3-week offer is an inference.)
+      Check Stucky 2025's pooled REM/NREM figures against the full text.
+
 App platform (check on real devices; see `11-app-platform.md`):
+
+- [ ] Does the `setAlarmClock()` companion make the notification alarm fire on
+      time in deep Doze, including the 3- and 6-minute repeats? Test with
+      `adb shell dumpsys deviceidle force-idle`, and on at least one Samsung and
+      one Xiaomi/OnePlus phone with default battery settings.
+- [ ] Would a full-screen alarm (shown over the lock screen, like clock apps)
+      wake people more reliably than a ringing heads-up notification? Not used
+      for now: it needs lock-screen handling in MainActivity and, on Android 14+,
+      a permission that may not be granted by default (unverified).
+- [ ] Does the alarm sound in Do Not Disturb when the user's DND allows alarms
+      (the channel uses the alarm audio stream)?
 
 - [ ] Does Android System WebView expose `navigator.wakeLock`? The Android app
       uses the native keep-screen-on flag either way.
@@ -51,9 +70,15 @@ App platform (check on real devices; see `11-app-platform.md`):
 
 - Lucid dream **stabilisation and control** techniques (spinning, hand-rubbing,
   "increase clarity" commands) — only practitioner sources found so far.
+  Dec 2026 pass: still no peer-reviewed test. A widely repeated "858
+  reports, 88% hand rubbing" figure traces only to a commercial blog, so it is
+  **not used**.
 - False awakenings and how to use them.
 - Chronotype, shift work and custom scheduling.
 - Children/adolescents.
-- Nightmare-focused lucid-dreaming therapy as a product branch.
+- Nightmare-focused lucid-dreaming therapy as a product branch. Dec 2026 pass:
+  lucid dreaming therapy rated **Level C** in a PTSD nightmare-treatment
+  guideline summary. Imagery rehearsal therapy has stronger evidence. Not a
+  product branch for now.
 - Competitive landscape: existing lucid-dream apps and what they get wrong.
 - Data privacy for dream content (highly sensitive personal data).

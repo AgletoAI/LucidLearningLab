@@ -93,3 +93,49 @@ Changed:
   across the projection.
 - No new research claims were introduced in the app. Lesson texts carry the
   evidence label of the research note they summarise.
+
+## App improvement pass (2026-12, after v0.1.0)
+Searched: SSILD replications; timing of the WBTB awakening; dream-recall
+interference after waking; habit lapses and fresh starts; Safari storage
+eviction and `navigator.storage.persist()`; Android Doze, exact alarms and
+battery optimisation; lucid-dream stabilisation techniques; lucid dreaming
+therapy for nightmares.
+
+Changed:
+- ➕ SSILD null study (80 young adults, 3 nights; 🔍 authors unidentified) →
+  `02`: SSILD stays a co-default but less settled; the per-user SSILD vs MILD
+  comparison stays.
+- ➕ Erlacher et al. 2022: an earlier WBTB awakening did worse (🔍) → `04`.
+  App: when a night must use the 4.5 h wake-up, it says what lights-out time
+  would unlock the 6 h one.
+- ➕ Interference hypothesis (Cohen & Wolfe 1973; 43% vs 18% contentless 🔍) →
+  `03`. App: "No dream today" first runs a short cue probe (people, place,
+  feeling), and a logged "nothing" still counts for the chain.
+- Applied existing `09` findings (Lally 2010, Dai 2014): after more than 3 days
+  without a morning log, Today shows a no-blame "Welcome back" card with the next
+  fresh-start date, and wake-ups wait until one morning is logged again.
+- ➕ Platform (`11`): Safari storage eviction → persistent storage is requested
+  at start-up and its status shown, with a backup reminder once there are 5 dreams
+  and then monthly; backups use the share sheet on Android/iPhone. Android Doze →
+  wake-ups are also registered with `setAlarmClock()`, and alarm health checks
+  (notifications, exact alarms, battery optimisation) appear in Settings and on
+  Today before a wake-up night.
+- Not adopted: stabilisation techniques (no peer-reviewed test; the "858 reports"
+  figure traces to a blog) and a nightmare-therapy branch (LDT rated Level C).
+- Settings cue text corrected to match `05`: mixed evidence.
+- Android alarm made into a real alarm clock: a one-shot notification sound is
+  easy to sleep through, so the wake-up now rings until the app is opened (see
+  `11`). Found and fixed: after the first alarm time passed, any data change
+  rescheduled notifications and silently dropped the +3/+6 min repeats.
+
+## Recall-gate pass (2026-12)
+Searched: arousal-retrieval model; awakenings and recall in high vs low
+recallers; REM vs NREM recall rates; interventions for low recallers.
+- ➕ van Wyk et al. 2019 (high recallers have more awakenings, mostly from NREM2).
+- ➕ Stucky 2025 review (REM 81.9% vs NREM 43% via Nielsen; alarm < name-calling;
+  home > lab; 🔍 pooled figures).
+- No intervention study found that adds awakenings to raise low recallers'
+  recall → backlog.
+- Changed: protocol Phase 1 now has an opt-in exit for people stuck below the
+  recall target after 3 weeks of steady logging (Grade C).
+

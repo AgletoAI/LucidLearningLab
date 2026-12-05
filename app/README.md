@@ -13,7 +13,8 @@ Everything you enter stays on your device:
   it reaching the network. Cloud backup is switched off too.
 - Voice guidance uses on-device voices only. There is no speech recognition,
   because browsers send that audio to remote servers.
-- To move your data, use **Settings → Export**. It's a file you keep.
+- To move or back up your data, use **Settings → Export**. It's a file you keep; on phones it
+  opens the share sheet so you choose where it goes. The app reminds you once a month.
 
 ## What it does
 
@@ -45,13 +46,14 @@ These come from the research. The evidence grades are in the [research notes](..
 
 ## Install
 
-### Android (recommended: alarms work with the app closed)
+### Android (recommended: the alarm rings like a clock app, even with the app closed)
 
 **[Download the latest APK](https://github.com/AgletoAI/LucidLearningLab/releases/latest/download/lucid-learning-lab.apk)**
 and open it on your phone. Android asks you to allow installing from your browser the first time.
 
-When you first open the app, allow notifications. If your phone has battery optimisation
-("sleeping apps"), exclude Lucid Learning Lab so the alarm fires on time.
+When you first open the app, allow notifications. **Settings → Notifications** shows three
+checks (notifications, exact alarms, battery optimisation) with a button to fix each one, and
+the Today screen warns you before a wake-up night if one of them would stop the alarm.
 
 New versions are published on the [Releases](https://github.com/AgletoAI/LucidLearningLab/releases)
 page automatically when the app's version number goes up. Install the new APK over the old one;
@@ -117,7 +119,8 @@ CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the tests, b
 | `src/content/` | Guided scripts and lessons, each lesson with its evidence label. |
 | `src/audio/` | Synthesised tones (no audio files) and on-device speech. |
 | `src/db.ts`, `src/store.ts` | IndexedDB storage, export and import. |
-| `android/` | Capacitor Android project: exact alarms, keep-awake plugin, no network permission. |
+| `src/platform/backup.ts`, `reliability.ts` | Backup files and storage persistence; Android alarm health checks. |
+| `android/` | Capacitor Android project: a wake-up alarm that uses `setAlarmClock()` and rings until opened (survives reboots), keep-awake and alarm-reliability plugins, no network permission. |
 
 Every rule in the engine points to a file in `research/`. Changing a rule? Update the
 research note and its evidence grade first (see [`CLAUDE.md`](../CLAUDE.md)).

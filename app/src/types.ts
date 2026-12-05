@@ -66,6 +66,12 @@ export interface AppState {
   /** Forced WBTB nights (user asked for one; still subject to safety rules). */
   extraNights: DateKey[];
   lastSafetyCheck: DateKey | null;
+  /** Last time the user exported a backup (the data exists only on this device). */
+  lastBackup: DateKey | null;
+  /** "Not now" on the backup reminder: don't ask again before this date. */
+  backupSnoozedUntil?: DateKey | null;
+  /** "Not now" on the early wake-up offer for low recall. */
+  recallOfferSnoozedUntil?: DateKey | null;
 }
 
 export interface Dream {

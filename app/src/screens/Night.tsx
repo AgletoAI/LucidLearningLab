@@ -10,9 +10,10 @@ import { go } from '../app';
 import { runGuide, type GuideHandle, type Step } from '../audio/speech';
 import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
 import { cueTrainingScript, mildScript, ssildScript } from '../content/scripts';
-import { alarmFromStart, captureDays, dreamsigns, planNight } from '../engine/protocol';
+import { alarmFromStart, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
-import { isNativeApp, syncNative } from '../platform/notify';
+import { isNativeApp, ringingAlarm, syncNative } from '../platform/notify';
+import { releaseRinging, stopRinging } from '../platform/reliability';
 import { keepAwake, wakeLockSupported } from '../platform/wakelock';
 import { useStore, type Store } from '../store';
 import type { Data, NightLog, Profile, Technique } from '../types';
@@ -67,8 +68,21 @@ export function Night() {
   const tonight = tonightKey(new Date(), p.waketime);
   const plan = planNight(data, tonight);
   const [s, setS] = useState<Session>(() => {
-    const existing = loadSession();
-    return existing && Date.now() - existing.startedAt < 16 * 3600_000 ? existing : {
+    const loaded = loadSession();
+    const existing = loaded && Date.now() - loaded.startedAt < 16 * 3600_000 ? loaded : null;
+    // Android: opened at alarm time without Night mode running (from the system
+    // alarm): go straight to the alarm screen. In a browser no alarm rang, so
+    // there's nothing to hand over to.
+    const ringing = isNativeApp() && (!existing || existing.stage === 'evening') ? ringingAlarm(data, new Date(), existing) : null;
+    if (ringing) {
+      const n: Session = {
+        night: tonight, stage: 'alarm', wbtb: true, technique: plan.technique, cue: false, alarmAt: ringing.getTime(),
+        startedAt: existing?.startedAt ?? Date.now(), wakeStartedAt: null, backToBedAt: null, wakeMinutes: plan.wakeMinutes,
+      };
+      saveSession(n);
+      return n;
+    }
+    return existing ?? {
       night: tonight, stage: 'evening', wbtb: plan.wbtb, technique: plan.technique, cue: plan.wbtb && plan.cue,
       alarmAt: null, startedAt: Date.now(), wakeStartedAt: null, backToBedAt: null, wakeMinutes: plan.wakeMinutes,
     };
@@ -148,6 +162,13 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
               : <>It's now too late for a full wake-up session before your wake time. Night mode will let you sleep through.</>}
           </p>
         )}
+        {alarmPreview && isShortOffset(p, new Date(), alarmPreview) && (() => {
+          const by = longWakeDeadline(p, s.night, s.wakeMinutes);
+          return (
+            <p class="small">💡 {by.getTime() > Date.now() ? 'Lights out by' : 'Next time, lights out by'} <b>{fmt(by.getTime())}</b> to get
+              the later (6 h) wake-up. An earlier wake-up did worse in a sleep-lab comparison.</p>
+          );
+        })()}
       </section>
       <section class="card">
         <h2>1 · Set your intention</h2>
@@ -227,7 +248,16 @@ function Alarm({ c }: { c: Ctx }) {
   const [phrase, setPhrase] = useState('');
   const [answer, setAnswer] = useState('');
   const sum = useMemo(() => ({ a: 12 + Math.floor(Math.random() * 40), b: 11 + Math.floor(Math.random() * 40) }), []);
-  useEffect(() => { stop.current = startAlarm(); return () => stop.current(); }, []);
+  useEffect(() => {
+    stop.current = startAlarm();
+    // Android: the ringing notification hands over to this screen, but only
+    // while it is really on screen. If it's hidden (screen off, app in the
+    // background) the in-app sound may not play, so the system alarm keeps going.
+    const onVis = () => { void (document.visibilityState === 'visible' ? stopRinging() : releaseRinging()); };
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { document.removeEventListener('visibilitychange', onVis); stop.current(); };
+  }, []);
 
   const ok = p.commitment === 1
     || (phrase.trim().toLowerCase() === ALARM_PHRASE && (p.commitment === 2 || Number(answer) === sum.a + sum.b));
@@ -281,6 +311,16 @@ function WakePeriod({ c }: { c: Ctx }) {
   const left = Math.max(0, Math.round((started + s.wakeMinutes * 60000 - now) / 1000));
   const signs = dreamsigns(data.dreams).slice(0, 6).map((x) => x.tag);
   useEffect(() => { if (left === 0) lucidityCue(0.1); }, [left === 0]);
+  // Journal highlights to enjoy while up (temptation bundling, research/09):
+  // tonight's and recent dreams first, then lucid ones.
+  const highlights = useMemo(() => {
+    const withText = data.dreams.filter((d) => d.text.trim().length > 0);
+    const recent = [...withText].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+    const lucid = withText.filter((d) => d.lucidity >= 1 && !recent.includes(d)).sort(() => Math.random() - 0.5);
+    return [...recent, ...lucid];
+  }, [data.dreams.length]);
+  const [pick, setPick] = useState(0);
+  const shown = highlights[pick % Math.max(1, highlights.length)];
   return (
     <div class="night">
       <div class="clock">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</div>
@@ -290,11 +330,19 @@ function WakePeriod({ c }: { c: Ctx }) {
         <ul>
           {p.treat && <li>Enjoy your treat: {p.treat}</li>}
           {signs.length > 0 && <li>Review your dreamsigns: {signs.join(', ')}</li>}
-          <li>Re-read your last dream and look for the odd moments.</li>
+          {!shown && <li>Re-read your last dream and look for the odd moments.</li>}
           <li>Decide what you'll do first when you become lucid (start with the eye signal).</li>
           <li>{s.technique === 'mild' ? 'Tonight: MILD. Pick the dream you will replay.' : 'Tonight: SSILD. Sight, sound, body.'}</li>
         </ul>
       </section>
+      {shown && (
+        <section class="card small" style="max-width:420px;text-align:left">
+          <b>{shown.lucidity >= 1 ? '✨ A lucid dream of yours' : 'From your journal'} · {shown.date}</b>
+          <p style="white-space:pre-wrap;max-height:30vh;overflow:auto">{shown.text}</p>
+          <p class="muted">Look for the odd moments: where could you have noticed it was a dream?</p>
+          {highlights.length > 1 && <button class="btn" onClick={() => setPick(pick + 1)}>Another dream</button>}
+        </section>
+      )}
       <button class={`btn big ${left === 0 ? 'primary' : ''}`} style="max-width:420px" onClick={() => {
         void c.logNight({ wakeMinutesActual: Math.round((Date.now() - started) / 60000) });
         c.update({ stage: 'technique' });

@@ -9,6 +9,7 @@
  *   open overnight.
  */
 import { Capacitor } from '@capacitor/core';
+import { setWakeAlarms } from './reliability';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { planNight, realityPrompt } from '../engine/protocol';
 import { addDays, dateKey, minutesOf, nightTimeToDate, tonightKey } from '../engine/time';
@@ -36,7 +37,38 @@ const ALARM_REPEATS_MIN = [0, 3, 6];
 
 export const isNativeApp = () => native() !== null;
 
-export interface Planned { id: number; at: Date; title: string; body: string; url: string; alarm?: boolean }
+export interface Planned { id: number; at: Date; title: string; body: string; url: string; alarm?: boolean; repeat?: number }
+
+/**
+ * The wake-up alarm for the night ending on `morning`, or null if there is none
+ * (not a wake-up night, already handled or skipped, or Night mode has no alarm).
+ */
+export function nightAlarm(data: Data, morning: DateKey, override: NightOverride | null): { at: Date; technique: string } | null {
+  const p = data.profile;
+  if (!p) return null;
+  const log = data.nights.find((n) => n.date === morning);
+  if (log?.wbtbDone || log?.skippedReason) return null;
+  if (override && override.night === morning && override.stage !== 'evening') {
+    // Night mode is running for this night: it knows the real lights-out time.
+    return override.wbtb && override.stage === 'sleeping' && override.alarmAt ? { at: new Date(override.alarmAt), technique: 'wake-up' } : null;
+  }
+  const plan = planNight(data, morning);
+  if (!plan.wbtb || plan.alarmOffsetMin === null) return null;
+  return { at: nightTimeToDate(morning, p.bedtime, plan.alarmOffsetMin), technique: plan.technique.toUpperCase() };
+}
+
+/** How long after the alarm time opening the app still lands on the alarm screen. */
+export const RINGING_WINDOW_MIN = 30;
+
+/** If a wake-up alarm is due right now and not yet dealt with, its time. */
+export function ringingAlarm(data: Data, now: Date, override: NightOverride | null = null): Date | null {
+  const today = dateKey(now);
+  for (const morning of [today, addDays(today, 1)]) {
+    const a = nightAlarm(data, morning, override);
+    if (a && a.at <= now && now.getTime() - a.at.getTime() < RINGING_WINDOW_MIN * 60_000) return a.at;
+  }
+  return null;
+}
 
 /** Everything that should fire over the next 7 days. Pure — easy to inspect. */
 export function upcoming(data: Data, now: Date, override: NightOverride | null = null): Planned[] {
@@ -72,28 +104,17 @@ export function upcoming(data: Data, now: Date, override: NightOverride | null =
   let sim: Data = data;
   for (let i = 0; i <= 7; i++) {
     const morning = addDays(today, i);
-    const log = data.nights.find((n) => n.date === morning);
-    if (log?.wbtbDone || log?.skippedReason) continue;
-    let alarmAt: Date | null = null;
-    let technique = 'wake-up';
-    if (override && override.night === morning) {
-      // Night mode is running for this night: it knows the real lights-out time.
-      if (override.wbtb && override.stage === 'sleeping' && override.alarmAt) alarmAt = new Date(override.alarmAt);
-    } else {
-      const plan = planNight(sim, morning);
-      if (plan.wbtb && plan.alarmOffsetMin !== null) {
-        alarmAt = nightTimeToDate(morning, p.bedtime, plan.alarmOffsetMin);
-        technique = plan.technique.toUpperCase();
-      }
-    }
-    if (!alarmAt || alarmAt <= now) continue;
+    const a = nightAlarm(sim, morning, override);
+    // Keep the night while any repeat is still ahead: syncNative replaces every
+    // pending notification, so dropping it here would cancel the repeats.
+    if (!a || a.at.getTime() + ALARM_REPEATS_MIN[ALARM_REPEATS_MIN.length - 1] * 60_000 <= now.getTime()) continue;
     sim = { ...sim, nights: [...sim.nights, {
       date: morning, wbtbPlanned: true, wbtbDone: true, skippedReason: null, alarmAt: null, wakeMinutesPlanned: null,
       wakeMinutesActual: null, technique: null, cue: false, fellAsleepMin: null,
     }] };
     ALARM_REPEATS_MIN.forEach((plus, k) => {
-      out.push({ id: 4000 + i * 10 + k, at: new Date(alarmAt.getTime() + plus * 60_000), title: k ? 'Still time to wake up' : 'Wake-up time',
-        body: k ? 'Sit up and open the app — or skip tonight from there.' : `Time for your ${technique} session. Open the app.`, url: '#/night', alarm: true });
+      out.push({ id: 4000 + i * 10 + k, at: new Date(a.at.getTime() + plus * 60_000), title: k ? 'Still time to wake up' : 'Wake-up time',
+        body: k ? 'Sit up and open the app — or skip tonight from there.' : `Time for your ${a.technique} session. Open the app.`, url: '#/night', alarm: true, repeat: k });
     });
   }
   return out.filter((x) => x.at > now).sort((a, b) => a.at.getTime() - b.at.getTime());
@@ -108,6 +129,16 @@ export async function requestPermission(): Promise<boolean> {
 }
 
 /** Re-plan all native notifications. Call on launch and after changes. */
+/**
+ * Which notifications to schedule, given how many native alarm clocks were set.
+ * If every alarm became a native alarm clock, the plain notification alarms are
+ * dropped (they would ring twice); otherwise they stay as the fallback.
+ */
+export function toSchedule(all: Planned[], nativeSet: number): Planned[] {
+  const alarms = all.filter((x) => x.alarm).length;
+  return nativeSet >= 0 && nativeSet === alarms ? all.filter((x) => !x.alarm) : all;
+}
+
 export async function syncNative(data: Data): Promise<void> {
   const n = native();
   if (!n) return;
@@ -116,7 +147,12 @@ export async function syncNative(data: Data): Promise<void> {
     await n.createChannel({ id: 'reminders', name: 'Reminders', importance: 3, vibration: true });
     const pending = await n.getPending();
     if (pending.notifications.length) await n.cancel({ notifications: pending.notifications.map((x) => ({ id: x.id })) });
-    const list = upcoming(data, new Date(), readNightOverride());
+    const all = upcoming(data, new Date(), readNightOverride());
+    // The native alarm (setAlarmClock + a ringing notification) replaces the
+    // plain notification alarms. Keep those only as a fallback if it failed.
+    const alarms = all.filter((x) => x.alarm);
+    const nativeSet = await setWakeAlarms(alarms.map((x) => ({ at: x.at, repeat: x.repeat ?? 0 })));
+    const list = toSchedule(all, nativeSet);
     await n.schedule({
       notifications: list.map((x) => ({
         id: x.id,

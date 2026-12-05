@@ -19,17 +19,34 @@ be mined from a journal.
   RCT, without changing vividness (see [06-pharmacology.md](06-pharmacology.md)).
   **Grade C.**
 
+- **Waking from REM gives the best recall.** Across 35 lab studies (1953–2000),
+  Nielsen's review found a mean recall rate of 81.9% after REM awakenings vs
+  43% after NREM (quoted in Stucky 2025). Stucky's own pooled analysis of 69
+  awakening studies points the same way. It also found lower recall when woken
+  by an alarm than by having one's name called, and higher recall at home than
+  in the lab. **Grade A for REM > NREM (🔍 via a secondary source); method and
+  setting effects 🔍, from the abstract.**
+- **High recallers wake up more during the night.** In a lab study (van Wyk,
+  Solms & Lipinska 2019; 19 high vs 17 low recallers) high recallers had more
+  awakenings (25.3 vs 18.6 per night) and more time awake after sleep onset.
+  The extra awakenings came from NREM stage 2; REM awakenings were similar. This
+  fits the *arousal-retrieval model*: a dream is remembered only if the sleeper
+  wakes up enough to store it. **Grade B (correlational).**
+- **Gap:** no study found tests whether *adding* awakenings at home raises
+  recall in low recallers (see `open-questions.md`).
+
 ## Practical recall techniques (mostly Grade C/D, near-zero cost)
 
 | Technique | Rationale |
 |-----------|-----------|
 | Set a recall intention at bedtime | Prospective memory primes attention to dream content on waking. |
-| **Don't move** on waking; keep eyes closed, re-trace the dream first | Dream memory is fragile and displaced quickly by new sensory input and movement. |
+| **Don't move** on waking; keep eyes closed, re-trace the dream first | Dream memory is fragile and displaced quickly by new sensory input and movement (the *interference hypothesis*, Cohen & Wolfe 1973). In one comparison, calling a phone information line right after waking yielded 43% "contentless" dream reports vs 18% after lying quietly for the same time (reported in a Schredl-coauthored paper; 🔍 snippet only). **Grade C.** |
 | Record **immediately**, even fragments or a feeling | Fragments act as retrieval cues; something beats nothing. |
 | Voice capture (speak, transcribe later) | Lowest-friction capture in the dark, half asleep. |
 | Write on every awakening, including WBTB and the middle of the night | Recall is best straight after REM. |
 | Sufficient sleep, natural waking when possible | More late-night REM, waking from REM. |
 | Review the journal weekly | Builds dream familiarity; surfaces dreamsigns. |
+| On a "nothing" morning, probe with cues (people? place? feeling? the last thing before waking?) before giving up | Retrieval cues can bring back a dream that seemed gone; a feeling or fragment still counts. **Grade D** (practitioner advice consistent with the cue-dependent forgetting literature). |
 
 ## Dreamsigns
 
@@ -51,3 +68,9 @@ each user's **personal dreamsign list**, which then drives:
 3. Capturing "no dream recalled" is valuable data and should be one tap too —
    it keeps the habit chain intact on bad mornings.
 4. Structured tags are added later (morning, with coffee), not at 5 a.m.
+5. **Low recall after 3 weeks of steady logging:** offer (never force) an early
+   start to the wake-up phase. The WBTB alarm lands in the REM-rich last part of
+   the night, where lab recall is highest, so it doubles as a dream-catching
+   awakening, and the capture step comes before the technique. **Grade C
+   (inference from the lab data above, untested as an intervention).** Not
+   offered on the gentle track; never two nights in a row.

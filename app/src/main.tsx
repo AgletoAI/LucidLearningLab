@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { render } from 'preact';
 import { App } from './app';
+import { requestPersistence } from './platform/backup';
 import { Store, StoreContext } from './store';
 import './styles.css';
 
@@ -16,6 +17,8 @@ async function boot() {
   if ('serviceWorker' in navigator && import.meta.env.PROD && !Capacitor.isNativePlatform()) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
+  // Ask the browser not to evict the journal under storage pressure.
+  void requestPersistence();
 }
 
 boot().catch((e) => {

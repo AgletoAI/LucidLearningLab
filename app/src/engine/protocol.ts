@@ -5,12 +5,14 @@
  * Everything here is a pure function of the stored data, so it is easy to test.
  */
 import type { AppState, Data, DateKey, Dream, Morning, NightLog, Phase, Profile, Technique } from '../types';
-import { addDays, daysBetween, minutesOf, sleepWindow, weekday } from './time';
+import { addDays, daysBetween, minutesOf, parseKey, sleepWindow, weekday } from './time';
 
 export const RULES = {
   /** 03-dream-recall: induction is gated on recall. */
   recallTargetPerWeek: 3,
   minFoundationDays: 7,
+  /** Still below the recall target after this long: offer wake-ups as a recall tool (research/03). */
+  stuckFoundationDays: 21,
   /** 04-sleep-timing: WBTB 4.5 h or 6 h after sleep onset (cycle aligned). */
   wbtbOffsetsMin: [360, 270],
   /** Leave at least this long between the end of the WBTB wake and the final wake (REM-rich cycles). */
@@ -32,6 +34,12 @@ export const RULES = {
   /** Optimise phase starts after this many WBTB nights in induction. */
   optimiseAfterWbtbNights: 10,
   safetyCheckEveryDays: 30,
+  /**
+   * 03-dream-recall + 09-behaviour-change: after a lapse (no morning logged in
+   * this many days), rebuild recall with a logged morning before the next
+   * wake-up. A wake-up only pays off if the dream is remembered and recorded.
+   */
+  lapseDays: 3,
 } as const;
 
 export const defaultState = (today: DateKey): AppState => ({
@@ -44,6 +52,7 @@ export const defaultState = (today: DateKey): AppState => ({
   skipNights: [],
   extraNights: [],
   lastSafetyCheck: today,
+  lastBackup: null,
 });
 
 // ---------------------------------------------------------------- recall ---
@@ -106,6 +115,25 @@ export function recallReady(dreams: Dream[], baseline: number, today: DateKey): 
   const twoGoodWeeks = thisWeek >= RULES.recallTargetPerWeek && lastWeek >= RULES.recallTargetPerWeek;
   const doubled = baseline > 0 && thisWeek >= Math.max(2, baseline * 2);
   return twoGoodWeeks || doubled;
+}
+
+/**
+ * Recall is still below target after three weeks of steady practice. Lab
+ * awakenings from REM sleep give the highest recall of any sleep stage
+ * (research/03), so a late-night wake-up is itself a good dream-catching
+ * chance. The app offers, never forces, an early start to Phase 2.
+ */
+export function recallStuck(data: Pick<Data, 'profile' | 'state' | 'dreams' | 'mornings'>, today: DateKey): boolean {
+  const { profile, state } = data;
+  if (!profile || state.phase !== 'foundation' || isGentleTrack(profile)) return false;
+  if (daysBetween(state.phaseSince, today) < RULES.stuckFoundationDays) return false;
+  if (state.recallOfferSnoozedUntil && today < state.recallOfferSnoozedUntil) return false;
+  if (recallReady(data.dreams, profile.baselineRecallPerWeek, today)) return false;
+  // Only for people who are logging: wake-ups don't fix a lapsed habit.
+  const days = captureDays(data);
+  let logged = 0;
+  for (let i = 0; i < 14; i++) if (days.has(addDays(today, -i))) logged++;
+  return logged >= 7;
 }
 
 /** Phases only move forward automatically. Returns the phase that should apply today. */
@@ -180,6 +208,14 @@ export function safetyCheckConcern(answers: number[]): boolean {
   const dissociation = answers.slice(0, 3);
   const total = answers.reduce((a, b) => a + b, 0);
   return dissociation.some((a) => a >= 3) || total >= 10;
+}
+
+/** Remind about backups once there's something worth losing, then monthly. */
+export function backupDue(data: Pick<Data, 'dreams' | 'state'>, today: DateKey): boolean {
+  if (data.dreams.length < 5) return false;
+  const snooze = data.state.backupSnoozedUntil;
+  if (snooze && today < snooze) return false;
+  return !data.state.lastBackup || daysBetween(data.state.lastBackup, today) >= 30;
 }
 
 export function safetyCheckDue(state: AppState, today: DateKey): boolean {
@@ -261,6 +297,10 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
   const yes = (reason: string): NightPlan => ({ ...base, wbtb: true, alarmOffsetMin: offset, reason });
   if (state.extraNights.includes(morning)) return yes('You asked for a wake-up tonight.');
 
+  if (lapsed(data, morning)) {
+    return no('Welcome back. Log one morning first — wake-ups only pay off once you are remembering dreams again.');
+  }
+
   const throttled = !!state.throttleUntil && morning <= state.throttleUntil;
   const quota = throttled ? 1 : profile.wbtbPerWeek;
   const used = wbtbNightsBefore(data.nights, morning);
@@ -280,6 +320,40 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
     return yes('Spacing your wake-ups evenly through the week.');
   }
   return no('Saving your wake-up for a morning when you can sleep in.');
+}
+
+/**
+ * True when the user has logged mornings before but none in the last
+ * RULES.lapseDays days before `morning`. New users with no history are not lapsed.
+ */
+export function lapsed(data: Pick<Data, 'dreams' | 'mornings'>, morning: DateKey): boolean {
+  const days = [...captureDays(data)].filter((d) => d < morning);
+  if (!days.length) return false;
+  const last = days.sort().pop()!;
+  return daysBetween(last, morning) > RULES.lapseDays;
+}
+
+/** Days since the last logged morning (null if never). For the fresh-start card. */
+export function daysSinceCapture(data: Pick<Data, 'dreams' | 'mornings'>, today: DateKey): number | null {
+  const days = [...captureDays(data)].filter((d) => d <= today).sort();
+  return days.length ? daysBetween(days[days.length - 1], today) : null;
+}
+
+/**
+ * Latest lights-out that still allows the later (6 h) wake-up before the usual
+ * wake time on `morning`. An earlier interruption seems to cost lucidity
+ * (Erlacher et al. 2022; 04-sleep-timing).
+ */
+export function longWakeDeadline(profile: Profile, morning: DateKey, wakeMinutes: number): Date {
+  const wake = parseKey(morning);
+  wake.setMinutes(minutesOf(profile.waketime));
+  const need = profile.sleepOnsetMin + RULES.wbtbOffsetsMin[0] + wakeMinutes + RULES.minSleepAfterWbtbMin;
+  return new Date(wake.getTime() - need * 60_000);
+}
+
+/** Is this alarm the earlier (4.5 h) fallback rather than the preferred 6 h? */
+export function isShortOffset(profile: Profile, start: Date, alarm: Date): boolean {
+  return Math.round((alarm.getTime() - start.getTime()) / 60_000) < profile.sleepOnsetMin + RULES.wbtbOffsetsMin[0];
 }
 
 // ------------------------------------------------------------- technique ---

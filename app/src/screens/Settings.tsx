@@ -3,6 +3,8 @@ import { TopBar } from '../app';
 import { lucidityCue, unlockAudio } from '../audio/tones';
 import { localVoices, runGuide, voicesReady } from '../audio/speech';
 import { exportAll, importAll, wipeEverything, type ExportFile } from '../db';
+import { requestPersistence, saveBackupFile } from '../platform/backup';
+import { alarmHealth, fixBattery, fixExactAlarms, fixNotifications, type AlarmHealth } from '../platform/reliability';
 import { captureDays, captureRate, isGentleTrack, lucidInWindow } from '../engine/protocol';
 import { addDays, dateKey } from '../engine/time';
 import { isNativeApp, requestPermission } from '../platform/notify';
@@ -12,15 +14,6 @@ import { Card, Check, Field, HoldButton, Segmented } from '../ui/kit';
 import { SAFETY_FLAGS } from './Onboarding';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export function Settings() {
   const [data, store] = useStore();
@@ -32,7 +25,18 @@ export function Settings() {
   const [notif, setNotif] = useState(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { voicesReady().then(setVoices).catch(() => undefined); }, []);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [health, setHealth] = useState<AlarmHealth | null>(null);
+  const refreshHealth = () => { void alarmHealth().then(setHealth); };
+  useEffect(() => {
+    voicesReady().then(setVoices).catch(() => undefined);
+    void requestPersistence().then(setPersisted);
+    refreshHealth();
+    // Re-check after the user comes back from a system settings screen.
+    const onVis = () => { if (document.visibilityState === 'visible') refreshHealth(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   const set = (patch: Partial<Profile>) => store.setProfile({ ...p, ...patch });
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3000); };
@@ -51,8 +55,15 @@ export function Settings() {
   };
 
   const doExport = async (audio: boolean) => {
-    const file = await exportAll(data, audio);
-    download(`lucid-learning-lab-${today}.json`, JSON.stringify(file));
+    try {
+      const file = await exportAll(data, audio);
+      await saveBackupFile(`lucid-learning-lab-${today}.json`, JSON.stringify(file));
+      await store.setState({ lastBackup: today });
+      flash('Backup saved.');
+    } catch (e) {
+      const err = e as Error;
+      if (err.name !== 'AbortError' && !/cancel/i.test(err.message)) flash(`Backup failed: ${err.message}`);
+    }
   };
   const doImport = async (f: File) => {
     try {
@@ -150,7 +161,7 @@ export function Settings() {
         <Check checked={p.cue.enabled} onChange={(enabled) => set({ cue: { ...p.cue, enabled } })}>
           Play a soft cue during sleep after the wake-up
         </Check>
-        <p class="small muted">Targeted lucidity reactivation: evidence is mixed (Grade C). Keep it quiet enough not to wake you.</p>
+        <p class="small muted">Targeted lucidity reactivation. Evidence is mixed: it helped in a home phone-app study (Konkoly 2024) but added nothing on top of SSILD in another. Keep it quiet enough not to wake you.</p>
         <Field label={`Volume: ${Math.round(p.cue.volume * 100)}%`}>
           <input type="range" min="0.05" max="1" step="0.05" value={p.cue.volume}
             onChange={(e) => set({ cue: { ...p.cue, volume: Number((e.target as HTMLInputElement).value) } })} />
@@ -183,7 +194,7 @@ export function Settings() {
 
       <Card title="Notifications">
         {isNativeApp() ? (
-          <p class="small muted">The Android app schedules exact alarms and reminders on your device.</p>
+          health && <AlarmHealthChecks health={health} />
         ) : (
           <p class="small muted">
             Status: <b>{notif}</b>. In a browser, reminders only fire reliably while the app is open. For the night alarm, keep the
@@ -223,7 +234,8 @@ export function Settings() {
       </Card>
 
       <Card title="Your data">
-        <p class="small muted">Everything lives on this device only. No accounts, no servers, no analytics. Back up regularly — if you clear your browser data, it's gone.</p>
+        <p class="small muted">Everything lives on this device only. No accounts, no servers, no analytics. Back up regularly — if you clear your browser data or uninstall the app, it's gone.</p>
+        <p class="small">Last backup: <b>{data.state.lastBackup ?? 'never'}</b>{persisted !== null && <> · Storage protected from automatic clean-up: <b>{persisted ? 'yes' : 'no'}</b>{!persisted && ' (add the app to your Home Screen to improve this)'}</>}</p>
         <div class="row">
           <button class="btn" onClick={() => doExport(false)}>Export (text)</button>
           <button class="btn" onClick={() => doExport(true)}>Export with voice notes</button>
@@ -242,6 +254,25 @@ export function Settings() {
         <p class="small">Lucid Learning Lab is free, open-source software (MIT licence). It contains no trackers, ads or analytics and makes no network requests with your data. Techniques and evidence grades come from the project's research notes.</p>
         <p class="small muted">Not medical advice. If sleep or mood suffers, stop and talk to a professional.</p>
       </Card>
+    </div>
+  );
+}
+
+/** Android: the three settings that decide whether the wake-up alarm really fires. */
+export function AlarmHealthChecks({ health }: { health: AlarmHealth }) {
+  const row = (ok: boolean, label: string, fix: () => unknown, fixLabel: string) => (
+    <div class="row spread" style="margin:6px 0">
+      <span class="small">{ok ? '✅' : '⚠️'} {label}</span>
+      {!ok && <button class="btn" onClick={() => void fix()}>{fixLabel}</button>}
+    </div>
+  );
+  return (
+    <div>
+      <p class="small muted">For the wake-up alarm to fire on time with the app closed:</p>
+      {row(health.notifications, 'Notifications allowed', fixNotifications, 'Allow')}
+      {row(health.exact, 'Exact alarms allowed', fixExactAlarms, 'Open settings')}
+      {row(health.battery, 'Battery optimisation off for this app', fixBattery, 'Open settings')}
+      {!health.battery && <p class="small muted">In the list, find Lucid Learning Lab and choose "Don't optimise" or "Unrestricted".</p>}
     </div>
   );
 }

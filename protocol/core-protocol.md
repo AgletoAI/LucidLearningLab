@@ -34,6 +34,10 @@ rule is a product judgement rather than evidence, it says so.
 Exit criterion: ≥ 3 dreams recalled per week for 2 consecutive weeks, *or*
 a doubling of baseline recall (judgement call; tune with data). Users who
 already recall ≥ 3/week and have had lucid dreams skip to Phase 2.
+Still below target after 3 weeks of steady logging? The app **offers** an early
+start to Phase 2: the wake-up lands in the REM-rich end of the night, where lab
+recall is highest, so it doubles as dream-catching (Grade C;
+[03](../research/03-dream-recall.md)).
 
 | When | Action | Time |
 |------|--------|------|
