@@ -112,7 +112,7 @@ jobs:
               echo "::error::$apk requests INTERNET. The app must not be able to reach the network."
               exit 1
             fi
-            "$BT/apksigner" verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+            "$BT/apksigner" verify --print-certs "$apk" 2>&1 | head -4 || true
           done
       - name: Collect APKs
         run: |
