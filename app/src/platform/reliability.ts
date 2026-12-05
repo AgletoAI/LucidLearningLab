@@ -29,10 +29,16 @@ export async function setWakeAlarms(alarms: { at: Date; repeat: number }[]): Pro
   }
 }
 
-/** The in-app alarm screen has taken over: silence the ringing notification for a while. */
+/** The in-app alarm screen is on screen and ringing: silence the notification for a while. */
 export async function stopRinging(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   await Native.stopRinging({ suppressMinutes: 10 }).catch(() => undefined);
+}
+
+/** The alarm screen was left (hidden) without dealing with the alarm: let the repeats ring again. */
+export async function releaseRinging(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  await Native.stopRinging({ suppressMinutes: 0 }).catch(() => undefined);
 }
 
 export interface AlarmHealth { notifications: boolean; exact: boolean; battery: boolean }

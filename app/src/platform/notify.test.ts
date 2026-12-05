@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { data, night } from '../engine/fixtures.test-helpers';
-import { ringingAlarm, upcoming } from './notify';
+import { ringingAlarm, toSchedule, upcoming } from './notify';
 
 // Friday 2026-01-02, 23:30. Tonight's morning is Saturday 2026-01-03 (a sleep-in day).
 const FRI_NIGHT = new Date(2026, 0, 2, 23, 30);
@@ -65,5 +65,20 @@ describe('ringing alarm (opening the app lands on the alarm screen)', () => {
     const planned = alarms(upcoming(data(), FRI_NIGHT))[0].at;
     expect(ringingAlarm(data(), new Date(planned.getTime() + 60_000))?.getTime()).toBe(planned.getTime());
     expect(ringingAlarm(data(), new Date(planned.getTime() + 60_000), { night: '2026-01-03', stage: 'evening', wbtb: true, alarmAt: null })?.getTime()).toBe(planned.getTime());
+  });
+});
+
+describe('native alarm clocks vs notification fallback', () => {
+  const all = upcoming(data(), FRI_NIGHT);
+  const n = all.filter((x) => x.alarm).length;
+  it('drops notification alarms only when every alarm clock was set', () => {
+    expect(n).toBeGreaterThan(0);
+    expect(toSchedule(all, n).some((x) => x.alarm)).toBe(false);
+    expect(toSchedule(all, n).length).toBe(all.length - n);
+  });
+  it('keeps them as the fallback when some or none were set, or off Android', () => {
+    expect(toSchedule(all, n - 1)).toEqual(all);
+    expect(toSchedule(all, 0)).toEqual(all);
+    expect(toSchedule(all, -1)).toEqual(all);
   });
 });

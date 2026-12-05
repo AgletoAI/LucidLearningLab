@@ -120,14 +120,18 @@ public class AlarmReliabilityPlugin extends Plugin {
         schedule(ctx, t, r);
     }
 
-    /** Night mode's alarm screen is showing: stop the ringing notification and hold repeats briefly. */
+    /**
+     * Night mode's alarm screen is on screen: stop the ringing notification and
+     * hold repeats briefly. suppressMinutes 0 releases the hold (the screen was
+     * left without dealing with the alarm) and leaves any notification alone.
+     */
     @PluginMethod
     public void stopRinging(PluginCall call) {
         Context ctx = getContext();
         long minutes = call.getInt("suppressMinutes", 10);
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putLong("suppressUntil", System.currentTimeMillis() + minutes * 60_000L).apply();
-        androidx.core.app.NotificationManagerCompat.from(ctx).cancel(WakeAlarmReceiver.NOTIFICATION_ID);
+                .putLong("suppressUntil", minutes > 0 ? System.currentTimeMillis() + minutes * 60_000L : 0).apply();
+        if (minutes > 0) androidx.core.app.NotificationManagerCompat.from(ctx).cancel(WakeAlarmReceiver.NOTIFICATION_ID);
         call.resolve();
     }
 

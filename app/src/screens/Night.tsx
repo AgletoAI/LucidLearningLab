@@ -13,7 +13,7 @@ import { cueTrainingScript, mildScript, ssildScript } from '../content/scripts';
 import { alarmFromStart, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
 import { isNativeApp, ringingAlarm, syncNative } from '../platform/notify';
-import { stopRinging } from '../platform/reliability';
+import { releaseRinging, stopRinging } from '../platform/reliability';
 import { keepAwake, wakeLockSupported } from '../platform/wakelock';
 import { useStore, type Store } from '../store';
 import type { Data, NightLog, Profile, Technique } from '../types';
@@ -70,9 +70,10 @@ export function Night() {
   const [s, setS] = useState<Session>(() => {
     const loaded = loadSession();
     const existing = loaded && Date.now() - loaded.startedAt < 16 * 3600_000 ? loaded : null;
-    // Opened at alarm time without Night mode running (e.g. from the Android
-    // alarm): go straight to the alarm screen.
-    const ringing = (!existing || existing.stage === 'evening') ? ringingAlarm(data, new Date(), existing) : null;
+    // Android: opened at alarm time without Night mode running (from the system
+    // alarm): go straight to the alarm screen. In a browser no alarm rang, so
+    // there's nothing to hand over to.
+    const ringing = isNativeApp() && (!existing || existing.stage === 'evening') ? ringingAlarm(data, new Date(), existing) : null;
     if (ringing) {
       const n: Session = {
         night: tonight, stage: 'alarm', wbtb: true, technique: plan.technique, cue: false, alarmAt: ringing.getTime(),
@@ -249,8 +250,13 @@ function Alarm({ c }: { c: Ctx }) {
   const sum = useMemo(() => ({ a: 12 + Math.floor(Math.random() * 40), b: 11 + Math.floor(Math.random() * 40) }), []);
   useEffect(() => {
     stop.current = startAlarm();
-    void stopRinging(); // the Android alarm notification hands over to this screen
-    return () => stop.current();
+    // Android: the ringing notification hands over to this screen, but only
+    // while it is really on screen. If it's hidden (screen off, app in the
+    // background) the in-app sound may not play, so the system alarm keeps going.
+    const onVis = () => { void (document.visibilityState === 'visible' ? stopRinging() : releaseRinging()); };
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { document.removeEventListener('visibilitychange', onVis); stop.current(); };
   }, []);
 
   const ok = p.commitment === 1

@@ -35,11 +35,20 @@ export async function saveBackupFile(name: string, json: string): Promise<void> 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Ask the browser not to evict our storage. Granted by heuristics (e.g. installed to Home Screen). */
+const ASKED = 'lll-persist-asked';
+
+/**
+ * Ask the browser not to evict our storage. Granted by heuristics (e.g.
+ * installed to Home Screen). Firefox may show a prompt, so ask only once;
+ * after that, just report the current status.
+ */
 export async function requestPersistence(): Promise<boolean | null> {
   if (Capacitor.isNativePlatform() || !navigator.storage?.persist) return null;
   try {
-    return (await navigator.storage.persisted()) || (await navigator.storage.persist());
+    if (await navigator.storage.persisted()) return true;
+    if (localStorage.getItem(ASKED)) return false;
+    localStorage.setItem(ASKED, '1');
+    return await navigator.storage.persist();
   } catch {
     return null;
   }

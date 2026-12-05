@@ -22,7 +22,11 @@ import androidx.core.app.NotificationManagerCompat;
  * that keeps ringing (FLAG_INSISTENT) on the alarm audio stream until the user
  * opens the app or dismisses it, and stops by itself after 10 minutes. Opening
  * the app hands over to Night mode's own alarm screen, which calls
- * AlarmReliability.stopRinging(). Nothing here leaves the phone.
+ * AlarmReliability.stopRinging() once it is actually on screen.
+ *
+ * No full-screen intent: Android would launch the app by itself, possibly
+ * behind the lock screen, where it could silence the ring unseen.
+ * Nothing here leaves the phone.
  */
 public class WakeAlarmReceiver extends BroadcastReceiver {
     static final String CHANNEL = "wake_alarm_v1";
@@ -51,8 +55,6 @@ public class WakeAlarmReceiver extends BroadcastReceiver {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setContentIntent(content)
-                // Shows the app over the lock screen where Android allows it; otherwise a heads-up alert.
-                .setFullScreenIntent(content, true)
                 .setAutoCancel(true)
                 .setTimeoutAfter(10 * 60_000L)
                 .setSound(soundUri(context), android.media.AudioManager.STREAM_ALARM)

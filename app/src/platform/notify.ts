@@ -129,6 +129,16 @@ export async function requestPermission(): Promise<boolean> {
 }
 
 /** Re-plan all native notifications. Call on launch and after changes. */
+/**
+ * Which notifications to schedule, given how many native alarm clocks were set.
+ * If every alarm became a native alarm clock, the plain notification alarms are
+ * dropped (they would ring twice); otherwise they stay as the fallback.
+ */
+export function toSchedule(all: Planned[], nativeSet: number): Planned[] {
+  const alarms = all.filter((x) => x.alarm).length;
+  return nativeSet >= 0 && nativeSet === alarms ? all.filter((x) => !x.alarm) : all;
+}
+
 export async function syncNative(data: Data): Promise<void> {
   const n = native();
   if (!n) return;
@@ -142,7 +152,7 @@ export async function syncNative(data: Data): Promise<void> {
     // plain notification alarms. Keep those only as a fallback if it failed.
     const alarms = all.filter((x) => x.alarm);
     const nativeSet = await setWakeAlarms(alarms.map((x) => ({ at: x.at, repeat: x.repeat ?? 0 })));
-    const list = nativeSet === alarms.length ? all.filter((x) => !x.alarm) : all;
+    const list = toSchedule(all, nativeSet);
     await n.schedule({
       notifications: list.map((x) => ({
         id: x.id,

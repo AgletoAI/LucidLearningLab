@@ -66,8 +66,6 @@
     <!-- Re-schedule reminders after the phone restarts -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Lets the wake-up alarm show over the lock screen, like a clock app's alarm. -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Optional voice notes for dreams (recorded and stored on the device only) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
