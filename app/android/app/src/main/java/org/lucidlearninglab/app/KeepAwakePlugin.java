@@ -8,7 +8,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
  * Keeps the screen on during Night mode so the in-app alarm and sound cues work.
- * (Android's WebView does not implement the web Screen Wake Lock API.)
+ * Android WebView support for the web Screen Wake Lock API is unconfirmed, and the
+ * window flag is the platform-native way to keep the screen on.
  */
 @CapacitorPlugin(name = "KeepAwake")
 public class KeepAwakePlugin extends Plugin {

@@ -28,6 +28,9 @@ research behind the platform choices.
 | Text-to-speech | `speechSynthesis` voices carry a `localService` flag; some browsers expose cloud voices that send text over the network; Android Chrome's voice list is unreliable | Guided scripts use **local voices only**; if none are flagged local, show the script as text with a timer |
 | Speech recognition | Chrome's Web Speech recognition streams audio to Google servers | **Not used.** Voice notes are recorded and stored locally, never transcribed |
 | MediaRecorder | iOS 14.3+ (MP4/AAC); iOS 18.4+ adds WebM; an iOS 26.1 bug truncated MP4 recordings to ~20–30 s | Feature-detect MIME types; check the recorded duration; always offer text capture too |
+| Network isolation (Android) | Capacitor serves the bundled files from `https://localhost` through a request interceptor, so no socket is needed. **Verified in CI**: an API 34 emulator launches the APK without the INTERNET permission, and Capacitor logs local requests only | The manifest removes `INTERNET`, and CI fails if the APK ever requests it. Cloud backup is off |
+| Screen on (Android app) | WebView support for the Screen Wake Lock API is unconfirmed (see the open questions) | A small native plugin sets `FLAG_KEEP_SCREEN_ON` during Night mode |
+| Offline (web) | Service workers must match cached assets despite `Vary` headers on the server's responses (found in testing) | Precache all built files; match with `ignoreVary` |
 
 ## Content sources for guided techniques
 

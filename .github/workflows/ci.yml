@@ -97,22 +97,25 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
+          # WebView text isn't visible to uiautomator, so check Capacitor's log instead:
+          # the app started, served its own bundled files, and logged no JS errors.
           script: |
             adb install -r lucid-learning-lab.apk
+            adb shell pm grant org.lucidlearninglab.app android.permission.POST_NOTIFICATIONS
+            adb logcat -c
             adb shell am start -W -n org.lucidlearninglab.app/.MainActivity
             sleep 20
             adb exec-out screencap -p > smoke.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml ui.xml
             adb logcat -d > logcat.txt
-            grep -q "Welcome to Lucid Learning Lab" ui.xml
+            grep -q "Capacitor: App started" logcat.txt
+            grep -q "Handling local request: https://localhost/assets/index-" logcat.txt
+            sh -c '! grep -E "Capacitor/Console.* E |Uncaught" logcat.txt'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-smoke-test
           path: |
             smoke.png
-            ui.xml
             logcat.txt
 
   release:

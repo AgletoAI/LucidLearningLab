@@ -37,6 +37,16 @@ check against the paper:
 - [ ] Tan & Fan 2023 — technique-level detail.
 - [ ] Bukhari 2020 thesis — methods and whether a published version exists.
 
+App platform (check on real devices; see `11-app-platform.md`):
+
+- [ ] Does Android System WebView expose `navigator.wakeLock`? The Android app
+      uses the native keep-screen-on flag either way.
+- [ ] Do Capacitor local notifications fire on time under aggressive OEM
+      battery savers (Samsung, Xiaomi), and does the alarm channel sound play
+      in Do Not Disturb?
+- [ ] Does the Android app (no INTERNET permission) work on all WebView
+      versions? Verified only on an API 34 emulator in CI.
+
 ## Not yet researched (next rounds)
 
 - Lucid dream **stabilisation and control** techniques (spinning, hand-rubbing,
