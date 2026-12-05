@@ -1,0 +1,87 @@
+# References
+
+Status key: ✅ existence, authors and the key finding we rely on were confirmed
+in the Dec 2026 review (volume/page details may still need checking) ·
+🔍 confirmed from a single abstract/secondary source, or partly from memory;
+check the full text before quoting numbers to users.
+
+## Lucid dreaming — reviews & prevalence
+
+- ✅ Stumbrys, T., Erlacher, D., Schädlich, M., & Schredl, M. (2012). Induction of lucid dreams: A systematic review of evidence. *Consciousness and Cognition, 21*(3), 1456–1475.
+- ✅ Tan, S., & Fan, J. (2023). A systematic review of new empirical data on lucid dream induction techniques. *Journal of Sleep Research, 32*(3), e13786.
+- ✅ Saunders, D. T., Roe, C. A., Smith, G., & Clegg, H. (2016). Lucid dreaming incidence: A quality effects meta-analysis of 50 years of research. *Consciousness and Cognition, 43*, 197–215.
+- 🔍 Baird, B., Mota-Rolim, S. A., & Dresler, M. (2019). The cognitive neuroscience of lucid dreaming. *Neuroscience & Biobehavioral Reviews, 100*, 305–323.
+
+## Induction studies
+
+- ✅ Aspy, D. J., Delfabbro, P., Proeve, M., & Mohr, P. (2017). Reality testing and the mnemonic induction of lucid dreams: Findings from the national Australian lucid dream induction study. *Dreaming, 27*(3), 206–231. doi:10.1037/drm0000059
+- ✅ Adventure-Heart (Aspy), D. J. (2020). Findings from the International Lucid Dream Induction Study. *Frontiers in Psychology, 11*, 1746. doi:10.3389/fpsyg.2020.01746
+- ✅ Erlacher, D., & Stumbrys, T. (2020). Wake up, work on dreams, back to bed and lucid dream: A sleep laboratory study. *Frontiers in Psychology, 11*, 1383. doi:10.3389/fpsyg.2020.01383
+- 🔍 LaBerge, S., Phillips, L., & Levitan, L. (1994). An hour of wakefulness before morning naps makes lucidity more likely. *NightLight, 6*(3).
+- 🔍 Levitan, L. (1989, 1990). Reports in *NightLight* (Lucidity Institute) on reality testing vs autosuggestion and wake duration before naps.
+- ✅ Schredl, M. (2025). Testing the effectiveness of two lucid dream induction methods: A four-week diary study. *International Journal of Dream Research, 18*(2), 201–206. doi:10.11588/ijodr.2025.2.110523
+- ✅ Schredl, M., & Göritz, A. S. (2025). Stability of lucid dream frequency and lucid dreaming skills over a 7-year period. *Imagination, Cognition and Personality, 45*(1).
+- 🔍 Taitz, I. (2011); Dyck, S., et al. (2017) — short reality-testing trainings, null (cited via Schredl 2025).
+- 🔍 Baird, B., Riedner, B. A., Boly, M., Davidson, R. J., & Tononi, G. (2019). Increased lucid dream frequency in long-term meditators but not following mindfulness-based stress reduction training. *Psychology of Consciousness, 6*(1), 40–54.
+
+## Cues, technology, verification
+
+- ✅ Konkoly, K. R., et al. (2021). Real-time dialogue between experimenters and dreamers during REM sleep. *Current Biology, 31*(7), 1417–1427.
+- ✅ Carr, M., Konkoly, K., Mallett, R., Edwards, C., Appel, K., & Blagrove, M. (2023). Combining presleep cognitive training and REM-sleep stimulation in a laboratory morning nap for lucid dream induction. *Psychology of Consciousness: Theory, Research, and Practice, 10*(4), 413–430. doi:10.1037/cns0000227
+- ✅ Konkoly, K. R., Whitmore, N. W., Mallett, R., Mazurek, C. Y., & Paller, K. A. (2024). Provoking lucid dreams at home with sensory cues paired with pre-sleep cognitive training. *Consciousness and Cognition*.
+- 🔍 Jafarzadeh Esfahani, M., Salvesen, L., Picard-Deland, C., … Dresler, M. (2024, rev. 2025). Highly effective verified lucid dream induction using combined cognitive-sensory training and wearable EEG: A multi-centre study. *bioRxiv*. doi:10.1101/2024.06.21.600133 (preprint)
+- ✅ Mallela, R., & Mallett, R. (2024). Targeted lucidity reactivation implemented in an open-source watchOS app. *International Journal of Dream Research, 17*(2), 143–147. doi:10.11588/ijodr.2024.2.100797
+- 🔍 Bukhari, S. (2020). Master's thesis, Radboud University — non-replication of the TLR nap protocol (N=29, no verified lucid dreams).
+- ✅ Voss, U., et al. (2014). Induction of self awareness in dreams through frontal low current stimulation of gamma activity. *Nature Neuroscience, 17*, 810–812.
+- 🔍 Montreal Dream & Nightmare Lab replication of 40 Hz tACS (null; reported via secondary source).
+- 🔍 Haar Horowitz, A., Esfahany, K., … Stickgold, R., Maes, P. (2023). Targeted dream incubation at sleep onset increases post-sleep creative performance. *Scientific Reports*.
+- 🔍 2024 consumer wearable sleep-staging validations vs PSG (e.g., *Sensors* 24:6532; JMIR mHealth 2024 systematic review; *Sleep Advances* 2025).
+
+## Neuroscience
+
+- 🔍 Dresler, M., et al. (2012). Neural correlates of dream lucidity obtained from contrasting lucid versus non-lucid REM sleep: A combined EEG/fMRI case study. *Sleep, 35*(7), 1017–1020.
+- ✅ Baird, B., Castelnovo, A., Gosseries, O., & Tononi, G. (2018). Frequent lucid dreaming associated with increased functional connectivity between frontopolar cortex and temporoparietal association areas. *Scientific Reports, 8*, 17798.
+- 🔍 Demirel, Ç., et al. (2025). Electrophysiological correlates of lucid dreaming. *Journal of Neuroscience*.
+
+## Pharmacology
+
+- ✅ LaBerge, S., LaMarca, K., & Baird, B. (2018). Pre-sleep treatment with galantamine stimulates lucid dreaming: A double-blind, placebo-controlled, crossover study. *PLOS ONE, 13*(8), e0201246.
+- 🔍 Sparrow, G., Hurd, R., & Carlson, R. — retrospective survey of galantamine-preceded lucid dreams, *International Journal of Dream Research*.
+- 🔍 Oldoni et al. (2024). Review of pharmacological lucid-dream induction. *Brain Sciences*.
+- ✅ Aspy, D. J., Madden, N. A., & Delfabbro, P. (2018). Effects of vitamin B6 (pyridoxine) and a B complex preparation on dreaming and sleep. *Perceptual and Motor Skills, 125*(3), 451–462.
+
+## Dream recall
+
+- 🔍 Schredl, M., & Erlacher, D. (2004). Lucid dreaming frequency and personality. *Personality and Individual Differences, 37*, 1463–1473.
+- 🔍 Schredl's diary-effect work ("logbook enhancement"); Zunker et al. (2015).
+
+## Safety
+
+- ✅ Aviram, L., & Soffer-Dudek, N. (2018). Lucid dreaming: Intensity, but not frequency, is inversely related to psychopathology. *Frontiers in Psychology, 9*, 384.
+- ✅ Soffer-Dudek, N. (2020). Are lucid dreams good for us? Are we asking the right question? A call for caution in lucid dream research. *Frontiers in Neuroscience, 13*, 1423.
+- ✅ Finan, P. H., Quartana, P. J., & Smith, M. T. (2015). The effects of sleep continuity disruption on positive mood and sleep architecture in healthy adults. *Sleep, 38*(11), 1735–1742.
+- ✅ Denis, D., & Poerio, G. L. (2017). Terror and bliss? Commonalities and distinctions between sleep paralysis, lucid dreaming, and their associations with waking life experiences. *Journal of Sleep Research, 26*(1), 38–47.
+- ✅ Yount, G., Wahbeh, H., Delorme, A., et al. (2025). Decreased PTSD symptoms following a lucid dreaming workshop: A randomized controlled study. *European Journal of Trauma & Dissociation*.
+
+## Behaviour change & engagement
+
+- ✅ Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., & Wardle, J. (2010). How are habits formed: Modelling habit formation in the real world. *European Journal of Social Psychology, 40*(6), 998–1009.
+- ✅ Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. *Advances in Experimental Social Psychology, 38*, 69–119.
+- ✅ Wood, W., & Neal, D. T. (2007). A new look at habits and the habit–goal interface. *Psychological Review, 114*(4), 843–863.
+- 🔍 Wood, W., Quinn, J. M., & Kashy, D. A. (2002). Habits in everyday life. *JPSP, 83*(6), 1281–1297.
+- 🔍 Wood, W., Tam, L., & Guerrero Witt, M. (2005). Changing circumstances, disrupting habits. *JPSP, 88*(6), 918–933.
+- ✅ Giné, X., Karlan, D., & Zinman, J. (2010). Put your money where your butt is: A commitment contract for smoking cessation. *AEJ: Applied Economics, 2*(4), 213–235.
+- ✅ Milkman, K. L., Minson, J. A., & Volpp, K. G. M. (2014). Holding the Hunger Games hostage at the gym: An evaluation of temptation bundling. *Management Science, 60*(2), 283–299.
+- ✅ Dai, H., Milkman, K. L., & Riis, J. (2014). The fresh start effect. *Management Science, 60*(10), 2563–2582.
+- ✅ Kivetz, R., Urminsky, O., & Zheng, Y. (2006). The goal-gradient hypothesis resurrected. *Journal of Marketing Research, 43*(1), 39–58.
+- ✅ Silverman, J., & Barasch, A. (2023). On or off track: How (broken) streaks affect consumer decisions. *Journal of Consumer Research, 49*(6), 1095–1117. doi:10.1093/jcr/ucac029
+- ✅ Deci, E. L., Koestner, R., & Ryan, R. M. (1999). A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation. *Psychological Bulletin, 125*(6), 627–668.
+- ✅ Meyerowitz-Katz, G., et al. (2020). Rates of attrition and dropout in app-based interventions for chronic disease: Systematic review and meta-analysis. *JMIR, 22*(9), e20283.
+- 🔍 Amagai, S., et al. (2022). Challenges in participant engagement and retention using mobile health apps. *JMIR*.
+- 🔍 NICE (2022). Sleepio for insomnia (HTG624 / MTG70) — dropout discussion.
+- ✅ US Federal Trade Commission (2022). *Bringing Dark Patterns to Light* (staff report).
+
+## Measurement
+
+- ✅ Voss, U., Schermelleh-Engel, K., Windt, J., Frenzel, C., & Hobson, A. (2013). Measuring consciousness in dreams: The Lucidity and Consciousness in Dreams Scale. *Consciousness and Cognition, 22*(1), 8–21.
+- 🔍 StudyMe / StudyU N-of-1 platforms (Hasso Plattner Institute; arXiv 2108.00320; JMIR 2022).

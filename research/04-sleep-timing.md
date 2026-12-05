@@ -1,0 +1,68 @@
+# 04 — Sleep Timing and Sleep Cost
+
+## Why timing dominates
+
+- Sleep runs in ~90-minute cycles. Early cycles are dominated by deep (N3)
+  sleep; **REM periods lengthen across the night**, and the final cycles before
+  natural waking are the most REM-dense.
+- Nearly every successful induction protocol — WBTB, the lab nap studies, TLR —
+  targets this **early-morning REM window**. Lucid dreams after an
+  early-morning awakening are far more likely than earlier in the night
+  (Erlacher & Stumbrys 2020, citing LaBerge's work). **Grade A.**
+
+## WBTB parameters
+
+| Parameter | Evidence-informed default | Range to tune | Grade |
+|-----------|---------------------------|---------------|-------|
+| Alarm time | ~4.5–6 h after sleep onset, i.e. ~1.5–3 h before normal wake | Aligned to end of a 90-min cycle (4.5 h or 6 h) to avoid waking from deep sleep | B |
+| Wake duration | 20–30 min to start | 10–60 min; lab data favour ~60 min over 30, field data show short wakes also work | A/B |
+| Wake activity | Journal last dream → read about lucid dreaming / review dreamsigns → technique in bed | — | B/C |
+| Return to sleep | **ASAP** — technique done *in bed*, lights off | — | B |
+| Light | Dim / red light during wake; avoid bright screens | — | C (circadian reasoning) |
+
+### The central trade-off
+
+Longer/more alerting wake periods raise metacognition but delay sleep onset;
+**falling asleep within ~5–10 minutes of finishing the technique** is the
+strongest predictor of success in field studies. The protocol therefore
+treats "time to fall back asleep" as a key measured variable and adapts the
+wake duration per person (longer if they fall asleep instantly but don't get
+lucid; shorter if they lie awake).
+
+## Sleep cost — do not over-optimise
+
+Interrupting sleep every night is the **obvious hyper-optimisation and the wrong
+one**:
+
+- Chronic sleep fragmentation/restriction harms mood, cognition and health, and
+  makes users quit. Specifically, **forced night awakenings depress positive
+  mood more than the same amount of plain sleep restriction**, and the effect
+  appears after the **second consecutive night** (Finan et al., 2015, *Sleep*).
+  A lucid-dream app that makes people feel flat and joyless will be abandoned.
+- ILDIS reported no sleep-quality harm *over one week*. Long-term nightly WBTB is
+  unstudied.
+- Some practitioners report that occasional mild sleep restriction produces
+  REM rebound and more vivid dreams; this is not something the app should
+  prescribe.
+
+Proposed rules (to be refined with data):
+- Default **2–3 WBTB nights per week, never on consecutive nights**, scheduled
+  on mornings where the user can sleep in (weekends, days off).
+- Never schedule WBTB when the user reports < 6 h planned sleep, illness, an
+  early important commitment, or poor sleep 2+ nights running.
+- Track daily sleepiness (1–5) and sleep quality; auto-throttle WBTB frequency if
+  they decline.
+
+## Naps
+
+Lab protocols commonly use early-morning naps after sleep restriction, and
+lucid dreams in daytime naps are relatively common for some people. A
+**weekend morning nap** (after early waking) is a legitimate alternative slot for
+users who can't tolerate night wakes. **Grade B (lab), C (home).**
+
+## Sleep hygiene baseline
+
+Regular sleep/wake times, sufficient total sleep, limited late caffeine and
+alcohol (alcohol suppresses REM early in the night and fragments sleep later).
+These are general sleep-medicine recommendations, not lucid-dream-specific
+findings, but they protect the REM supply the protocol depends on.
