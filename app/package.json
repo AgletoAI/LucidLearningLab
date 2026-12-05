@@ -10,12 +10,17 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "android:sync": "npm run build && cap sync android"
   },
   "dependencies": {
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/local-notifications": "^7.0.7",
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
     "@preact/preset-vite": "^2.10.6",
     "fake-indexeddb": "^6.2.9",
     "typescript": "^5.9.3",

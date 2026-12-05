@@ -12,7 +12,7 @@ import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
 import { cueTrainingScript, mildScript, ssildScript } from '../content/scripts';
 import { alarmFromStart, captureDays, dreamsigns, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
-import { isNativeApp } from '../platform/notify';
+import { isNativeApp, syncNative } from '../platform/notify';
 import { keepAwake, wakeLockSupported } from '../platform/wakelock';
 import { useStore, type Store } from '../store';
 import type { Data, NightLog, Profile, Technique } from '../types';
@@ -75,6 +75,10 @@ export function Night() {
   });
   const update = (patch: Partial<Session>) => setS((prev) => { const n = { ...prev, ...patch }; saveSession(n); return n; });
 
+  // Native app: move the system alarm to the real lights-out time, and cancel
+  // the repeat nags once the alarm has been dealt with.
+  useEffect(() => { void syncNative(store.data); }, [s.stage, s.alarmAt, s.wbtb]);
+
   // Keep the screen on for every stage after the evening routine.
   const awake = s.stage !== 'evening';
   useEffect(() => (awake ? keepAwake() : undefined), [awake]);
@@ -102,7 +106,7 @@ export function Night() {
     update({ stage: 'sleeping', alarmAt: alarm.getTime(), startedAt: start.getTime() });
   };
 
-  const end = (toCapture: boolean) => { saveSession(null); go(toCapture ? 'capture' : 'today'); };
+  const end = (toCapture: boolean) => { saveSession(null); void syncNative(store.data); go(toCapture ? 'capture' : 'today'); };
   const c: Ctx = { s, update, logNight, startSleeping, end, data, p, reason: plan.reason, store };
 
   switch (s.stage) {

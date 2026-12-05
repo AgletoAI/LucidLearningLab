@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'preact/hooks';
-import { startInAppReminders, syncNative, type Planned } from './platform/notify';
+import { listenForTaps, startInAppReminders, syncNative, type Planned } from './platform/notify';
 import { StoreContext, useStore } from './store';
 import { Capture } from './screens/Capture';
 import { Journal } from './screens/Journal';
@@ -41,6 +41,7 @@ export function App() {
 
   useEffect(() => { void syncNative(data); }, [data.profile, data.state, data.nights.length, data.dreams.length]);
   useEffect(() => startInAppReminders(() => store.data, (p) => setToast(p)), []);
+  useEffect(() => listenForTaps(), []);
   useEffect(() => {
     if (!toast) return;
     const id = window.setTimeout(() => setToast(null), 15000);

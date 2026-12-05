@@ -1,5 +1,14 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+/** Native screen-on switch in the Android app (android/.../KeepAwakePlugin.java). */
+const NativeKeepAwake = registerPlugin<{ keepAwake(): Promise<void>; allowSleep(): Promise<void> }>('KeepAwake');
+
 /** Keeps the screen on during Night mode; re-acquired when the page becomes visible again. */
 export function keepAwake(): () => void {
+  if (Capacitor.isNativePlatform()) {
+    void NativeKeepAwake.keepAwake().catch(() => undefined);
+    return () => { void NativeKeepAwake.allowSleep().catch(() => undefined); };
+  }
   let lock: { release: () => Promise<void> } | null = null;
   let active = true;
   const acquire = async () => {
@@ -20,4 +29,4 @@ export function keepAwake(): () => void {
   };
 }
 
-export const wakeLockSupported = () => 'wakeLock' in navigator;
+export const wakeLockSupported = () => Capacitor.isNativePlatform() || 'wakeLock' in navigator;

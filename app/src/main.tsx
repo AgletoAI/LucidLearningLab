@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { render } from 'preact';
 import { App } from './app';
 import { Store, StoreContext } from './store';
@@ -11,7 +12,8 @@ async function boot() {
     </StoreContext.Provider>,
     document.getElementById('app')!,
   );
-  if ('serviceWorker' in navigator && import.meta.env.PROD && location.protocol !== 'capacitor:') {
+  // The Android app ships its files inside the APK, so only the web version needs the offline worker.
+  if ('serviceWorker' in navigator && import.meta.env.PROD && !Capacitor.isNativePlatform()) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }

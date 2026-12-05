@@ -1,0 +1,16 @@
+{
+  "appId": "org.lucidlearninglab.app",
+  "appName": "Lucid Learning Lab",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_moon",
+      "iconColor": "#7c6cff"
+    }
+  }
+}

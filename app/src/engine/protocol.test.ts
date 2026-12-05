@@ -1,52 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Data, Dream, Morning, NightLog, Profile } from '../types';
+import type { Dream, Morning, NightLog } from '../types';
 import {
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, initialPhase, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
 import { addDays, clockOf, nightTimeToDate, sleepWindow, tonightKey, weekday } from './time';
 
-const profile = (over: Partial<Profile> = {}): Profile => ({
-  createdAt: '2026-01-01T00:00:00Z',
-  bedtime: '23:00',
-  waketime: '07:30',
-  sleepOnsetMin: 15,
-  sleepInDays: [0, 6],
-  baselineRecallPerWeek: 1,
-  priorLucid: 'never',
-  safety: { flags: [], overridden: false },
-  plans: { morning: '', evening: '', alarm: '' },
-  commitment: 2,
-  wbtbPerWeek: 3,
-  rc: { start: '09:00', end: '21:00', perDay: 4 },
-  techniquePref: 'auto',
-  cue: { enabled: false, volume: 0.3 },
-  voiceURI: null,
-  treat: '',
-  buddy: '',
-  ...over,
-});
-
-const data = (over: Partial<Data> = {}): Data => ({
-  profile: profile(),
-  state: { ...defaultState('2026-01-01'), phase: 'induction' },
-  dreams: [],
-  mornings: [],
-  nights: [],
-  checks: [],
-  safety: [],
-  ...over,
-});
-
-let id = 0;
-const dream = (date: string, over: Partial<Dream> = {}): Dream => ({
-  id: String(id++), date, createdAt: date, title: '', text: 'x', audioId: null,
-  lucidity: 0, markers: [], tags: [], afterWbtb: false, ...over,
-});
-const night = (date: string, over: Partial<NightLog> = {}): NightLog => ({
-  date, wbtbPlanned: true, wbtbDone: true, skippedReason: null, alarmAt: null,
-  wakeMinutesPlanned: 20, wakeMinutesActual: 20, technique: 'ssild', cue: false, fellAsleepMin: 10, ...over,
-});
+import { data, dream, night, profile } from './fixtures.test-helpers';
 
 // 2026-01-03 is a Saturday, 2026-01-05 a Monday.
 const SAT = '2026-01-03';
