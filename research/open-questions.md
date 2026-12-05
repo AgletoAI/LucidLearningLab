@@ -48,6 +48,11 @@ App platform (check on real devices; see `11-app-platform.md`):
       time in deep Doze, including the 3- and 6-minute repeats? Test with
       `adb shell dumpsys deviceidle force-idle`, and on at least one Samsung and
       one Xiaomi/OnePlus phone with default battery settings.
+- [ ] Does the ringing alarm show full-screen over the lock screen on Android
+      14+? `USE_FULL_SCREEN_INTENT` may not be granted by default (unverified);
+      without it the alarm is a heads-up notification that still rings.
+- [ ] Does the alarm sound in Do Not Disturb when the user's DND allows alarms
+      (the channel uses the alarm audio stream)?
 
 - [ ] Does Android System WebView expose `navigator.wakeLock`? The Android app
       uses the native keep-screen-on flag either way.

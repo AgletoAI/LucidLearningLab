@@ -20,11 +20,11 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *
  * - Checks whether battery optimisation could delay the alarm, and opens the
  *   system screen where the user can exempt the app (no special permission).
- * - Registers each wake-up time with AlarmManager.setAlarmClock(). Android's
- *   docs say the system leaves Doze shortly before an alarm clock fires, so the
- *   notification alarm scheduled for the same moment is delivered on time. It
- *   also shows the alarm icon in the status bar and the time on the lock screen,
- *   so the user can see the alarm is set. (research/11-app-platform.md)
+ * - Registers each wake-up time with AlarmManager.setAlarmClock(), the API clock
+ *   apps use. Android's docs say the system leaves Doze shortly before an alarm
+ *   clock fires. It also shows the alarm icon in the status bar, so the user can
+ *   see the alarm is set. WakeAlarmReceiver then rings until the user opens the
+ *   app. (research/11-app-platform.md)
  */
 @CapacitorPlugin(name = "AlarmReliability")
 public class AlarmReliabilityPlugin extends Plugin {
@@ -54,44 +54,86 @@ public class AlarmReliabilityPlugin extends Plugin {
         call.resolve();
     }
 
-    private static final String PREFS = "wake_alarms";
+    private static final String PREFS = WakeAlarmReceiver.PREFS;
     private static final int BASE_REQUEST = 7000;
 
     /** Replace all registered alarm clocks with these times (epoch ms). */
     @PluginMethod
     public void setWakeAlarms(PluginCall call) {
-        Context ctx = getContext();
+        JSArray times = call.getArray("times", new JSArray());
+        JSArray repeats = call.getArray("repeats", new JSArray());
+        long[] t = new long[times.length()];
+        int[] r = new int[times.length()];
+        for (int i = 0; i < t.length; i++) {
+            t[i] = times.optLong(i, 0);
+            r[i] = repeats.optInt(i, 0);
+        }
+        JSObject ret = new JSObject();
+        ret.put("set", schedule(getContext(), t, r));
+        call.resolve(ret);
+    }
+
+    /** Also called after a reboot (BootReceiver), because Android clears alarms on restart. */
+    static int schedule(Context ctx, long[] times, int[] repeats) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int previous = prefs.getInt("count", 0);
-        for (int i = 0; i < previous; i++) am.cancel(operation(ctx, i));
-        JSArray times = call.getArray("times", new JSArray());
+        for (int i = 0; i < previous; i++) am.cancel(operation(ctx, i, 0));
         int set = 0;
+        StringBuilder saved = new StringBuilder();
         boolean allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms();
         if (allowed) {
             long now = System.currentTimeMillis();
-            for (int i = 0; i < times.length(); i++) {
-                long at = times.optLong(i, 0);
-                if (at <= now) continue;
+            for (int i = 0; i < times.length; i++) {
+                if (times[i] <= now) continue;
                 Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 PendingIntent show = PendingIntent.getActivity(ctx, BASE_REQUEST + 500 + set, open,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 try {
-                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), operation(ctx, set));
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(times[i], show), operation(ctx, set, repeats[i]));
                     set++;
+                    saved.append(times[i]).append(':').append(repeats[i]).append(',');
                 } catch (SecurityException e) {
                     break;
                 }
             }
         }
-        prefs.edit().putInt("count", set).apply();
-        JSObject ret = new JSObject();
-        ret.put("set", set);
-        call.resolve(ret);
+        prefs.edit().putInt("count", set).putString("alarms", saved.toString()).apply();
+        return set;
     }
 
-    private static PendingIntent operation(Context ctx, int i) {
-        Intent intent = new Intent(ctx, WakeAlarmReceiver.class);
+    /** Re-register the saved alarms (after a reboot or an app update). */
+    static void restore(Context ctx) {
+        String saved = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("alarms", "");
+        String[] parts = saved.isEmpty() ? new String[0] : saved.split(",");
+        long[] t = new long[parts.length];
+        int[] r = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            String[] kv = parts[i].split(":");
+            try {
+                t[i] = Long.parseLong(kv[0]);
+                r[i] = kv.length > 1 ? Integer.parseInt(kv[1]) : 0;
+            } catch (NumberFormatException e) {
+                t[i] = 0;
+            }
+        }
+        schedule(ctx, t, r);
+    }
+
+    /** Night mode's alarm screen is showing: stop the ringing notification and hold repeats briefly. */
+    @PluginMethod
+    public void stopRinging(PluginCall call) {
+        Context ctx = getContext();
+        long minutes = call.getInt("suppressMinutes", 10);
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong("suppressUntil", System.currentTimeMillis() + minutes * 60_000L).apply();
+        androidx.core.app.NotificationManagerCompat.from(ctx).cancel(WakeAlarmReceiver.NOTIFICATION_ID);
+        call.resolve();
+    }
+
+    /** PendingIntents match on request code (extras are ignored), so cancelling by index works. */
+    private static PendingIntent operation(Context ctx, int i, int repeat) {
+        Intent intent = new Intent(ctx, WakeAlarmReceiver.class).putExtra("repeat", repeat);
         return PendingIntent.getBroadcast(ctx, BASE_REQUEST + i, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

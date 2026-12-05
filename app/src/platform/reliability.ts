@@ -10,13 +10,29 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 const Native = registerPlugin<{
   batteryStatus(): Promise<{ unrestricted: boolean }>;
   openBatterySettings(): Promise<void>;
-  setWakeAlarms(o: { times: number[] }): Promise<{ set: number }>;
+  setWakeAlarms(o: { times: number[]; repeats: number[] }): Promise<{ set: number }>;
+  stopRinging(o: { suppressMinutes: number }): Promise<void>;
 }>('AlarmReliability');
 
-/** Register wake-up times as system alarm clocks (Android). See AlarmReliabilityPlugin.java. */
-export async function setWakeAlarms(times: Date[]): Promise<void> {
+/**
+ * Android: register wake-up alarms as system alarm clocks that ring until the
+ * user opens the app (AlarmReliabilityPlugin.java, WakeAlarmReceiver.java).
+ * Returns how many were set; -1 off Android or on failure.
+ */
+export async function setWakeAlarms(alarms: { at: Date; repeat: number }[]): Promise<number> {
+  if (!Capacitor.isNativePlatform()) return -1;
+  try {
+    return (await Native.setWakeAlarms({ times: alarms.map((a) => a.at.getTime()), repeats: alarms.map((a) => a.repeat) })).set;
+  } catch (e) {
+    console.warn('Could not set alarm clocks', e);
+    return -1;
+  }
+}
+
+/** The in-app alarm screen has taken over: silence the ringing notification for a while. */
+export async function stopRinging(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
-  await Native.setWakeAlarms({ times: times.map((t) => t.getTime()) }).catch((e) => console.warn('setAlarmClock failed', e));
+  await Native.stopRinging({ suppressMinutes: 10 }).catch(() => undefined);
 }
 
 export interface AlarmHealth { notifications: boolean; exact: boolean; battery: boolean }

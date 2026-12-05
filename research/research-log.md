@@ -123,4 +123,7 @@ Changed:
 - Not adopted: stabilisation techniques (no peer-reviewed test; the "858 reports"
   figure traces to a blog) and a nightmare-therapy branch (LDT rated Level C).
 - Settings cue text corrected to match `05`: mixed evidence.
-
+- Android alarm made into a real alarm clock: a one-shot notification sound is
+  easy to sleep through, so the wake-up now rings until the app is opened (see
+  `11`). Found and fixed: after the first alarm time passed, any data change
+  rescheduled notifications and silently dropped the +3/+6 min repeats.

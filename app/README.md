@@ -46,7 +46,7 @@ These come from the research. The evidence grades are in the [research notes](..
 
 ## Install
 
-### Android (recommended: alarms work with the app closed)
+### Android (recommended: the alarm rings like a clock app, even with the app closed)
 
 **[Download the latest APK](https://github.com/AgletoAI/LucidLearningLab/releases/latest/download/lucid-learning-lab.apk)**
 and open it on your phone. Android asks you to allow installing from your browser the first time.
@@ -120,7 +120,7 @@ CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the tests, b
 | `src/audio/` | Synthesised tones (no audio files) and on-device speech. |
 | `src/db.ts`, `src/store.ts` | IndexedDB storage, export and import. |
 | `src/platform/backup.ts`, `reliability.ts` | Backup files and storage persistence; Android alarm health checks. |
-| `android/` | Capacitor Android project: exact alarms plus `setAlarmClock()`, keep-awake and alarm-reliability plugins, no network permission. |
+| `android/` | Capacitor Android project: a wake-up alarm that uses `setAlarmClock()` and rings until opened (survives reboots), keep-awake and alarm-reliability plugins, no network permission. |
 
 Every rule in the engine points to a file in `research/`. Changing a rule? Update the
 research note and its evidence grade first (see [`CLAUDE.md`](../CLAUDE.md)).

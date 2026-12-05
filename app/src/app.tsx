@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'preact/hooks';
-import { listenForTaps, startInAppReminders, syncNative, type Planned } from './platform/notify';
+import { listenForTaps, readNightOverride, ringingAlarm, startInAppReminders, syncNative, type Planned } from './platform/notify';
 import { StoreContext, useStore } from './store';
 import { Capture } from './screens/Capture';
 import { Journal } from './screens/Journal';
@@ -42,6 +42,16 @@ export function App() {
   useEffect(() => { void syncNative(data); }, [data.profile, data.state, data.nights.length, data.dreams.length]);
   useEffect(() => startInAppReminders(() => store.data, (p) => setToast(p)), []);
   useEffect(() => listenForTaps(), []);
+  // Opened (or brought back) while a wake-up alarm is due: go to the alarm screen.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState !== 'visible' || !store.data.profile) return;
+      if (location.hash !== '#/night' && ringingAlarm(store.data, new Date(), readNightOverride())) location.hash = '#/night';
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, []);
   useEffect(() => {
     if (!toast) return;
     const id = window.setTimeout(() => setToast(null), 15000);

@@ -12,7 +12,8 @@ import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
 import { cueTrainingScript, mildScript, ssildScript } from '../content/scripts';
 import { alarmFromStart, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
-import { isNativeApp, syncNative } from '../platform/notify';
+import { isNativeApp, ringingAlarm, syncNative } from '../platform/notify';
+import { stopRinging } from '../platform/reliability';
 import { keepAwake, wakeLockSupported } from '../platform/wakelock';
 import { useStore, type Store } from '../store';
 import type { Data, NightLog, Profile, Technique } from '../types';
@@ -67,8 +68,20 @@ export function Night() {
   const tonight = tonightKey(new Date(), p.waketime);
   const plan = planNight(data, tonight);
   const [s, setS] = useState<Session>(() => {
-    const existing = loadSession();
-    return existing && Date.now() - existing.startedAt < 16 * 3600_000 ? existing : {
+    const loaded = loadSession();
+    const existing = loaded && Date.now() - loaded.startedAt < 16 * 3600_000 ? loaded : null;
+    // Opened at alarm time without Night mode running (e.g. from the Android
+    // alarm): go straight to the alarm screen.
+    const ringing = (!existing || existing.stage === 'evening') ? ringingAlarm(data, new Date(), existing) : null;
+    if (ringing) {
+      const n: Session = {
+        night: tonight, stage: 'alarm', wbtb: true, technique: plan.technique, cue: false, alarmAt: ringing.getTime(),
+        startedAt: existing?.startedAt ?? Date.now(), wakeStartedAt: null, backToBedAt: null, wakeMinutes: plan.wakeMinutes,
+      };
+      saveSession(n);
+      return n;
+    }
+    return existing ?? {
       night: tonight, stage: 'evening', wbtb: plan.wbtb, technique: plan.technique, cue: plan.wbtb && plan.cue,
       alarmAt: null, startedAt: Date.now(), wakeStartedAt: null, backToBedAt: null, wakeMinutes: plan.wakeMinutes,
     };
@@ -234,7 +247,11 @@ function Alarm({ c }: { c: Ctx }) {
   const [phrase, setPhrase] = useState('');
   const [answer, setAnswer] = useState('');
   const sum = useMemo(() => ({ a: 12 + Math.floor(Math.random() * 40), b: 11 + Math.floor(Math.random() * 40) }), []);
-  useEffect(() => { stop.current = startAlarm(); return () => stop.current(); }, []);
+  useEffect(() => {
+    stop.current = startAlarm();
+    void stopRinging(); // the Android alarm notification hands over to this screen
+    return () => stop.current();
+  }, []);
 
   const ok = p.commitment === 1
     || (phrase.trim().toLowerCase() === ALARM_PHRASE && (p.commitment === 2 || Number(answer) === sum.a + sum.b));

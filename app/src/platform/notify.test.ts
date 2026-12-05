@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { data, night } from '../engine/fixtures.test-helpers';
-import { upcoming } from './notify';
+import { ringingAlarm, upcoming } from './notify';
 
 // Friday 2026-01-02, 23:30. Tonight's morning is Saturday 2026-01-03 (a sleep-in day).
 const FRI_NIGHT = new Date(2026, 0, 2, 23, 30);
@@ -38,5 +38,32 @@ describe('native alarm planning', () => {
     const dates = alarms(upcoming(data(), FRI_NIGHT)).map((x) => x.at.getDate());
     const nights = [...new Set(dates)].sort((a, b) => a - b);
     for (let k = 1; k < nights.length; k++) expect(nights[k] - nights[k - 1]).toBeGreaterThan(1);
+  });
+
+  it('keeps the repeats after the first alarm has gone off', () => {
+    const real = new Date(2026, 0, 3, 5, 0).getTime();
+    const o = { night: '2026-01-03', stage: 'sleeping', wbtb: true, alarmAt: real };
+    const a = alarms(upcoming(data(), new Date(real + 60_000), o)).filter((x) => x.at.getDate() === 3);
+    expect(a.map((x) => x.repeat)).toEqual([1, 2]);
+  });
+});
+
+describe('ringing alarm (opening the app lands on the alarm screen)', () => {
+  const real = new Date(2026, 0, 3, 5, 0).getTime();
+  const o = (stage: string) => ({ night: '2026-01-03', stage, wbtb: true, alarmAt: real });
+  it('is due from the alarm time for a while', () => {
+    expect(ringingAlarm(data(), new Date(real - 60_000), o('sleeping'))).toBeNull();
+    expect(ringingAlarm(data(), new Date(real + 5 * 60_000), o('sleeping'))?.getTime()).toBe(real);
+    expect(ringingAlarm(data(), new Date(real + 31 * 60_000), o('sleeping'))).toBeNull();
+  });
+  it('is not due once dealt with', () => {
+    expect(ringingAlarm(data(), new Date(real + 60_000), o('capture'))).toBeNull();
+    const skipped = data({ nights: [night('2026-01-03', { wbtbDone: false, skippedReason: 'ill' })] });
+    expect(ringingAlarm(skipped, new Date(real + 60_000))).toBeNull();
+  });
+  it('uses the planned alarm when Night mode was never started', () => {
+    const planned = alarms(upcoming(data(), FRI_NIGHT))[0].at;
+    expect(ringingAlarm(data(), new Date(planned.getTime() + 60_000))?.getTime()).toBe(planned.getTime());
+    expect(ringingAlarm(data(), new Date(planned.getTime() + 60_000), { night: '2026-01-03', stage: 'evening', wbtb: true, alarmAt: null })?.getTime()).toBe(planned.getTime());
   });
 });
