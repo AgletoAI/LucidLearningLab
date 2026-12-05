@@ -47,15 +47,15 @@ These come from the research. The evidence grades are in the [research notes](..
 
 ### Android (recommended: alarms work with the app closed)
 
-Download `lucid-learning-lab.apk` from the `lucid-learning-lab-apk` artifact of
-the latest successful [CI run on main](https://github.com/AgletoAI/LucidLearningLab/actions/workflows/ci.yml?query=branch%3Amain)
-(you need to be signed in to GitHub). Open it on your phone and allow installing from that source.
+**[Download the latest APK](https://github.com/AgletoAI/LucidLearningLab/releases/latest/download/lucid-learning-lab.apk)**
+and open it on your phone. Android asks you to allow installing from your browser the first time.
 
-Releases: pushing a `v*` tag publishes the APK on the
-[Releases](https://github.com/AgletoAI/LucidLearningLab/releases) page automatically.
+When you first open the app, allow notifications. If your phone has battery optimisation
+("sleeping apps"), exclude Lucid Learning Lab so the alarm fires on time.
 
-On first launch, allow notifications. If your phone has battery optimisation
-("sleeping apps"), exclude Lucid Learning Lab from it so the alarm fires on time.
+New versions are published on the [Releases](https://github.com/AgletoAI/LucidLearningLab/releases)
+page automatically when the app's version number goes up. Install the new APK over the old one;
+your data stays on the phone.
 
 ### Web / iPhone
 
@@ -95,6 +95,16 @@ cd android && ./gradlew assembleDebug
 
 CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the tests, builds the APK,
 **fails if the APK requests the internet permission**, and launches it on an emulator.
+
+### Releases and signing
+
+- The version lives in `app/package.json`. Bump it on main and CI publishes release
+  `v<version>` with the signed APK. It also sets Android's `versionCode`, so updates install over old versions.
+- Android only installs an update if it's signed with **the same key** as the installed app.
+  Releases are signed with a key stored in four repository secrets (`LLL_KEYSTORE_BASE64`,
+  `LLL_KEYSTORE_PASSWORD`, `LLL_KEY_ALIAS`, `LLL_KEY_PASSWORD`). The key is never in the repo.
+  If the secrets are missing, CI still builds and tests a debug APK but refuses to publish a release.
+- Pull requests build a debug APK only.
 
 ### Layout
 
