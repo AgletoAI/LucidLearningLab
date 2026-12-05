@@ -1,46 +1,70 @@
 // End-to-end check of the Android wake-up alarm, run by CI on the emulator.
-// Connects to the app's WebView over Chrome DevTools (debug builds only),
-// finishes onboarding, plants a Night-mode session whose alarm is ALARM_IN_S
-// seconds ahead, and makes the app reschedule. The CI script then checks that
-// Android registered the alarm clock and posted the ringing notification.
+// Talks to the app's WebView over the Chrome DevTools Protocol (debug builds
+// only), finishes onboarding, plants a Night-mode session whose alarm is
+// ALARM_IN_S seconds ahead, and reloads so the app reschedules. The CI script
+// then checks that Android posted the ringing alarm notification.
 //
-// Usage: node alarm-e2e.cjs <cdp-url>   (e.g. http://127.0.0.1:9222)
-const { chromium } = require('playwright-core');
-
+// Usage: node alarm-e2e.cjs [http://127.0.0.1:9222]   (Node 22+: built-in fetch and WebSocket)
+const base = process.argv[2] || 'http://127.0.0.1:9222';
 const ALARM_IN_S = Number(process.env.ALARM_IN_S || 90);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function connect() {
+  const targets = await (await fetch(`${base}/json`)).json();
+  const page = targets.find((t) => t.type === 'page' && /localhost/.test(t.url)) || targets.find((t) => t.type === 'page');
+  if (!page) throw new Error('No WebView page found: ' + JSON.stringify(targets));
+  console.log('Connected to', page.url);
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
+  let id = 0;
+  const waiting = new Map();
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && waiting.has(msg.id)) { waiting.get(msg.id)(msg); waiting.delete(msg.id); }
+  };
+  const evaluate = (expression) => new Promise((ok, fail) => {
+    const n = ++id;
+    waiting.set(n, (msg) => {
+      const r = msg.result;
+      if (msg.error || r?.exceptionDetails) fail(new Error(JSON.stringify(msg.error || r.exceptionDetails)));
+      else ok(r?.result?.value);
+    });
+    ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+  });
+  return { evaluate, close: () => ws.close() };
+}
+
+const clickText = (label) => `(() => {
+  const b = [...document.querySelectorAll('button, a')].find((e) => e.textContent.trim().startsWith(${JSON.stringify(label)}));
+  if (b) b.click();
+  return !!b;
+})()`;
 
 (async () => {
-  const browser = await chromium.connectOverCDP(process.argv[2] || 'http://127.0.0.1:9222');
-  const ctx = browser.contexts()[0];
-  const page = ctx.pages().find((p) => p.url().startsWith('https://localhost')) || ctx.pages()[0];
-  if (!page) throw new Error('No WebView page found');
-  console.log('Connected to', page.url());
+  let page = await connect();
+  // Onboarding with the defaults, as a user would.
+  for (let i = 0; i < 12 && (await page.evaluate(clickText('Continue'))); i++) await sleep(300);
+  await page.evaluate(clickText('Start'));
+  await sleep(1500);
 
-  // Onboarding: the same steps a user takes with the defaults.
-  for (let i = 0; i < 12; i++) {
-    const cont = page.locator('text=Continue');
-    if (await cont.count()) { await cont.first().click(); await page.waitForTimeout(250); continue; }
-    break;
-  }
-  const start = page.locator('text=Start');
-  if (await start.count()) { await start.first().click(); await page.waitForTimeout(800); }
-
-  // Night mode with lights out and an alarm shortly ahead (as if the user tapped "Lights out").
-  const alarmAt = await page.evaluate((secs) => {
+  const alarmAt = await page.evaluate(`(() => {
     const d = new Date();
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const at = Date.now() + secs * 1000;
+    const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const at = Date.now() + ${ALARM_IN_S} * 1000;
     localStorage.setItem('lll-night-session', JSON.stringify({
       night: key, stage: 'sleeping', wbtb: true, technique: 'ssild', cue: false, alarmAt: at,
       startedAt: Date.now(), wakeStartedAt: null, backToBedAt: null, wakeMinutes: 20,
     }));
     return at;
-  }, ALARM_IN_S);
+  })()`);
   // Reload on the Today screen: the app reschedules on start (syncNative).
-  await page.evaluate(() => { location.hash = '#/'; location.reload(); });
-  await page.waitForTimeout(5000);
-  const text = await page.evaluate(() => document.body.innerText);
-  if (!/Today/.test(text)) throw new Error('App did not reach the Today screen:\n' + text.slice(0, 500));
+  await page.evaluate(`setTimeout(() => { location.hash = '#/'; location.reload(); }, 50), true`);
+  page.close();
+  await sleep(6000);
+  page = await connect();
+  const text = await page.evaluate('document.body.innerText');
+  page.close();
+  if (!/Today/.test(text)) throw new Error('App did not reach the Today screen:\n' + String(text).slice(0, 500));
   console.log('Alarm planted for', new Date(alarmAt).toISOString());
-  await browser.close();
+  process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
