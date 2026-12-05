@@ -1,13 +1,17 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
-  alarmFromStart, captureDays, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
-  planNight, RULES, safetyCheckDue, type NightPlan,
+  alarmFromStart, captureDays, daysSinceCapture, isShortOffset, longWakeDeadline, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
+  backupDue, planNight, RULES, safetyCheckDue, type NightPlan,
 } from '../engine/protocol';
-import { addDays, clockOf, dateKey, nightTimeToDate, tonightKey } from '../engine/time';
+import { addDays, clockOf, dateKey, nightTimeToDate, parseKey, tonightKey } from '../engine/time';
 import { useStore, type Store } from '../store';
 import type { Data, DateKey, Morning, Phase } from '../types';
 import { Card, HoldButton, ProgressBar, Rating, Segmented } from '../ui/kit';
+import { alarmHealth, healthy, type AlarmHealth } from '../platform/reliability';
+import { AlarmHealthChecks } from './Settings';
+import { exportAll } from '../db';
+import { saveBackupFile } from '../platform/backup';
 
 export const PHASE_LABEL: Record<Phase, string> = {
   foundation: 'Phase 1 · Dream recall',
@@ -33,6 +37,15 @@ export function Today() {
   const ms = milestones(data);
   const next = ms.find((m) => !m.done);
   const dreamsWeek = dreamsInWeek(data.dreams, today);
+  const away = daysSinceCapture(data, today);
+  const [health, setHealth] = useState<AlarmHealth | null>(null);
+  useEffect(() => {
+    const check = () => { void alarmHealth().then(setHealth); };
+    check();
+    const onVis = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   return (
     <div>
@@ -54,15 +67,15 @@ export function Today() {
         </Card>
       )}
 
+      {!capturedToday && away !== null && away > RULES.lapseDays && <FreshStart away={away} today={today} wakeUps={data.state.phase !== 'foundation' && !isGentleTrack(p)} />}
+
       {(isMorning || !capturedToday) && (
         <Card tone={capturedToday ? undefined : 'highlight'} title={capturedToday ? 'Morning ✓' : 'Good morning — capture first'}>
           {!capturedToday && <p class="small muted">{p.plans.morning}</p>}
           <div class="stack">
             <a class="btn big primary" href="#/capture">✍ Record a dream</a>
             {!capturedToday && (
-              <button class="btn block" onClick={() => store.saveMorning({ date: today, noRecall: true, sleepQuality: 0, energy: 0, mood: 0 })}>
-                No dream today (still counts)
-              </button>
+              <NoDreamButton onLog={() => store.saveMorning({ date: today, noRecall: true, sleepQuality: 0, energy: 0, mood: 0 })} />
             )}
           </div>
           {capturedToday && <MorningCheckIn existing={morning} wbtbLastNight={!!lastNight?.wbtbDone} needsSleepOnset={!!lastNight?.wbtbDone && lastNight.fellAsleepMin === null}
@@ -73,7 +86,28 @@ export function Today() {
         </Card>
       )}
 
+      {plan.wbtb && health && !healthy(health) && (
+        <Card tone="warn" title="Your phone may block tonight's alarm">
+          <AlarmHealthChecks health={health} />
+        </Card>
+      )}
+
       <TonightCard data={data} store={store} plan={plan} tonight={tonight} />
+
+      {backupDue(data, today) && (
+        <Card title="Back up your dream journal">
+          <p class="small">Your {data.dreams.length} dreams exist only on this phone. {data.state.lastBackup ? `Last backup: ${data.state.lastBackup}.` : 'You have no backup yet.'} Save a copy somewhere safe — it takes a few seconds.</p>
+          <div class="row">
+            <button class="btn primary" onClick={async () => {
+              try {
+                await saveBackupFile(`lucid-learning-lab-${today}.json`, JSON.stringify(await exportAll(data, false)));
+                await store.setState({ lastBackup: today });
+              } catch { /* cancelled: the reminder stays */ }
+            }}>Back up now</button>
+            <button class="btn ghost" onClick={() => store.setState({ backupSnoozedUntil: addDays(today, 7) })}>Not now</button>
+          </div>
+        </Card>
+      )}
 
       <Card title="Your progress">
         <div class="stats">
@@ -108,12 +142,18 @@ function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store;
   const bed = nightTimeToDate(tonight, p.bedtime, 0);
   const at = alarmFromStart(p, new Date(Math.max(Date.now(), bed.getTime())), plan.wakeMinutes);
   const alarm = at ? clockOf(at.getHours() * 60 + at.getMinutes()) : null;
+  const startAt = new Date(Math.max(Date.now(), bed.getTime()));
+  const deadline = longWakeDeadline(p, tonight, plan.wakeMinutes);
+  const shortOnly = plan.wbtb && at && isShortOffset(p, startAt, at) && deadline.getTime() > Date.now();
   const canAdd = !plan.wbtb && data.state.phase !== 'foundation' && !isGentleTrack(p) && !isPaused(data.state, tonight)
     && !data.nights.some((n) => n.date === addDays(tonight, -1) && n.wbtbDone);
   const skip = () => store.setState({ skipNights: [...data.state.skipNights, tonight] });
   return (
     <Card title={plan.wbtb ? alarm ? `Tonight: wake-up at about ${alarm}` : 'Tonight: wake-up session' : 'Tonight'}>
       <p class="small">{plan.reason}</p>
+      {shortOnly && (
+        <p class="small">💡 Lights out by <b>{clockOf(deadline.getHours() * 60 + deadline.getMinutes())}</b> and the app can use the later (6 h) wake-up. An earlier wake-up did worse in a sleep-lab comparison.</p>
+      )}
       {plan.wbtb && (
         <p class="small muted">Technique: <b>{plan.technique.toUpperCase()}</b> · awake for about {plan.wakeMinutes} min{plan.cue ? ' · sound cues on' : ''}</p>
       )}
@@ -136,6 +176,49 @@ function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store;
           <button class="btn block ghost" onClick={() => store.setState({ extraNights: [...data.state.extraNights, tonight] })}>Add a wake-up tonight anyway</button>
         )}
       </div>
+    </Card>
+  );
+}
+
+/**
+ * Cue-based retrieval before logging "nothing" (03-dream-recall, Grade D).
+ * One extra tap; often a fragment comes back, and fragments count.
+ */
+function NoDreamButton(p: { onLog: () => void }) {
+  const [probing, setProbing] = useState(false);
+  if (!probing) return <button class="btn block" onClick={() => setProbing(true)}>No dream today (still counts)</button>;
+  return (
+    <div class="card" style="margin:0">
+      <p><b>Before you log nothing — stay still for ten seconds.</b></p>
+      <ul class="small">
+        <li>Was anyone there? A place?</li>
+        <li>Any feeling — worried, happy, rushed?</li>
+        <li>What was on your mind the moment you woke?</li>
+      </ul>
+      <p class="small muted">A single image or feeling counts as a dream. Recording fragments trains recall.</p>
+      <div class="stack">
+        <a class="btn primary block" href="#/capture">Something came back — record it</a>
+        <button class="btn block" onClick={p.onLog}>Still nothing — log the morning</button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Welcome back after a lapse: no guilt, a clear way back in (Lally et al. 2010:
+ * a missed day barely dents a forming habit; Dai, Milkman & Riis 2014: fresh starts).
+ */
+function FreshStart(p: { away: number; today: DateKey; wakeUps: boolean }) {
+  const d = parseKey(p.today);
+  const toMonday = (8 - d.getDay()) % 7 || 7;
+  const toFirst = Math.round((new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime() - d.getTime()) / 86_400_000);
+  const [name, days] = toFirst < toMonday ? ['the 1st of the month', toFirst] : ['Monday', toMonday];
+  const landmark = days === 1 ? `${name}, tomorrow` : `${name}, in ${days} days`;
+  return (
+    <Card tone="highlight" title="Welcome back">
+      <p>It's been {p.away} days. That's completely normal — everyone has gaps, and a few missed days don't undo what you've built.</p>
+      <p class="small">The quickest way back is one small step: log this morning, even if it's "nothing".{p.wakeUps && ' Wake-ups resume after that.'}</p>
+      <p class="small muted">Prefer a clean slate? Lots of people restart best on a fresh start, like {landmark}. Your progress is still here either way.</p>
     </Card>
   );
 }

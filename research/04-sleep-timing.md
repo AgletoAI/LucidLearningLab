@@ -20,6 +20,17 @@
 | Return to sleep | **ASAP** — technique done *in bed*, lights off | — | B |
 | Light | Dim / red light during wake; avoid bright screens | — | C (circadian reasoning) |
 
+### Earlier interruption seems to cost lucidity
+Erlacher, Furrer, Ineichen, Braillard & Schmid (2022, *Clocks & Sleep* 4(2), 21)
+moved the WBTB awakening **earlier** in the night in a sleep-lab replication of
+WBTB + MILD. Induction rates fell from the ~50% of the original protocol to
+0/20 and 3/15 in two conditions. Samples are small, and the authors note that
+small method changes move rates a lot. **Grade B, 🔍 per-condition details
+unverified.**
+→ The engine already tries the **6 h** option first and falls back to 4.5 h only
+when the night is too short. New: when a night has to use the 4.5 h option, tell
+the user how much earlier a bedtime would unlock the 6 h wake-up.
+
 ### The central trade-off
 
 Longer/more alerting wake periods raise metacognition but delay sleep onset;

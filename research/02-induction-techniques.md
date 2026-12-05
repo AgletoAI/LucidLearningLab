@@ -74,6 +74,15 @@ and fall asleep without trying.
   🔍 preprint.**
 - Practical advantage: SSILD is simpler to learn than MILD, needs no dream
   recall at the moment of waking, and is easy to guide with audio.
+- ⚠ **A null result:** a study of 80 young adults (mean age 18.9; three
+  baseline nights with single-channel EEG, then three nights of SSILD) found
+  **no significant increase** in lucid dream frequency or REM duration, and no
+  change in mood or sleep quality. The abstract excerpt doesn't say whether
+  SSILD was paired with a WBTB awakening, and three nights is short. Authors
+  and journal are unverified (found via a 2025 review). **🔍**
+  → SSILD stays a co-default (Grade B) but is less settled than MILD. This is
+  one more reason to keep the app's per-user SSILD vs MILD comparison rather
+  than assuming either technique works for everyone.
 
 ### WBTB — Wake Back To Bed — **Grade A (as an amplifier)**
 

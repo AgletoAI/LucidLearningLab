@@ -21,6 +21,8 @@ check the full text before quoting numbers to users.
 - 🔍 Levitan, L. (1989, 1990). Reports in *NightLight* (Lucidity Institute) on reality testing vs autosuggestion and wake duration before naps.
 - ✅ Schredl, M. (2025). Testing the effectiveness of two lucid dream induction methods: A four-week diary study. *International Journal of Dream Research, 18*(2), 201–206. doi:10.11588/ijodr.2025.2.110523
 - ✅ Schredl, M., & Göritz, A. S. (2025). Stability of lucid dream frequency and lucid dreaming skills over a 7-year period. *Imagination, Cognition and Personality, 45*(1).
+- 🔍 Erlacher, D., Furrer, S., Ineichen, S., Braillard, L., & Schmid, M. (2022). Combining wake-up-back-to-bed with cognitive induction techniques: Does earlier sleep interruption reduce lucid dream induction rate? *Clocks & Sleep, 4*(2), 21. doi:10.3390/clockssleep4020021
+- 🔍 Unidentified (≤2025). SSILD induction in 80 young adults over three EEG-monitored nights: no increase in lucid dream frequency or REM duration. Abstract quoted in a 2025 review ("The Clinical Neuroscience of Lucid Dreaming"). Authors and journal not yet identified.
 - 🔍 Taitz, I. (2011); Dyck, S., et al. (2017) — short reality-testing trainings, null (cited via Schredl 2025).
 - 🔍 Baird, B., Riedner, B. A., Boly, M., Davidson, R. J., & Tononi, G. (2019). Increased lucid dream frequency in long-term meditators but not following mindfulness-based stress reduction training. *Psychology of Consciousness, 6*(1), 40–54.
 
@@ -54,6 +56,7 @@ check the full text before quoting numbers to users.
 
 - 🔍 Schredl, M., & Erlacher, D. (2004). Lucid dreaming frequency and personality. *Personality and Individual Differences, 37*, 1463–1473.
 - 🔍 Schredl's diary-effect work ("logbook enhancement"); Zunker et al. (2015).
+- 🔍 Cohen, D. B., & Wolfe, G. (1973). Dream recall and repression: Evidence for an alternative hypothesis. *Journal of Consulting and Clinical Psychology, 41*(3), 349–355. The interference hypothesis; the "information line vs lying quietly" comparison was found only as a snippet.
 
 ## Safety
 
@@ -85,3 +88,10 @@ check the full text before quoting numbers to users.
 
 - ✅ Voss, U., Schermelleh-Engel, K., Windt, J., Frenzel, C., & Hobson, A. (2013). Measuring consciousness in dreams: The Lucidity and Consciousness in Dreams Scale. *Consciousness and Cognition, 22*(1), 8–21.
 - 🔍 StudyMe / StudyU N-of-1 platforms (Hasso Plattner Institute; arXiv 2108.00320; JMIR 2022).
+
+## Platform
+
+- 🔍 WebKit (2023). Updates to Storage Policy. webkit.org blog. Covers persistent storage, eviction and Home Screen web apps.
+- 🔍 MDN. Storage quotas and eviction criteria; Screen Wake Lock API.
+- ✅ Android Developers. Schedule alarms (developer.android.com/training/scheduling/alarms) and Optimize for Doze and App Standby (developer.android.com/training/monitoring-device-state/doze-standby).
+- 🔍 DontKillMyApp (dontkillmyapp.com). Crowd-sourced guide to manufacturer background restrictions.

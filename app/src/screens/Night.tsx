@@ -10,7 +10,7 @@ import { go } from '../app';
 import { runGuide, type GuideHandle, type Step } from '../audio/speech';
 import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
 import { cueTrainingScript, mildScript, ssildScript } from '../content/scripts';
-import { alarmFromStart, captureDays, dreamsigns, planNight } from '../engine/protocol';
+import { alarmFromStart, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
 import { isNativeApp, syncNative } from '../platform/notify';
 import { keepAwake, wakeLockSupported } from '../platform/wakelock';
@@ -148,6 +148,13 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
               : <>It's now too late for a full wake-up session before your wake time. Night mode will let you sleep through.</>}
           </p>
         )}
+        {alarmPreview && isShortOffset(p, new Date(), alarmPreview) && (() => {
+          const by = longWakeDeadline(p, s.night, s.wakeMinutes);
+          return (
+            <p class="small">💡 {by.getTime() > Date.now() ? 'Lights out by' : 'Next time, lights out by'} <b>{fmt(by.getTime())}</b> to get
+              the later (6 h) wake-up. An earlier wake-up did worse in a sleep-lab comparison.</p>
+          );
+        })()}
       </section>
       <section class="card">
         <h2>1 · Set your intention</h2>

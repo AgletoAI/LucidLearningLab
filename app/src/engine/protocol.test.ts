@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Dream, Morning, NightLog } from '../types';
 import {
+  backupDue,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
-  alarmFromStart, initialPhase, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
+  alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
 import { addDays, clockOf, nightTimeToDate, sleepWindow, tonightKey, weekday } from './time';
 
@@ -225,5 +226,63 @@ describe('alarm from actual lights-out', () => {
     const a = alarmFromStart(profile(), new Date(2026, 0, 6, 0, 45), 20)!;
     expect(a.getHours() * 60 + a.getMinutes()).toBe(5 * 60 + 30); // 00:45 + 15 + 270
     expect(alarmFromStart(profile(), new Date(2026, 0, 6, 2, 0), 20)).toBeNull();
+  });
+});
+
+describe('lapse re-entry (03-dream-recall, 09-behaviour-change)', () => {
+  const morningLog = (date: string): Morning => ({ date, noRecall: true, sleepQuality: 0, energy: 0, mood: 0 });
+
+  it('does not treat a new user with no history as lapsed', () => {
+    expect(lapsed(data(), SAT)).toBe(false);
+    expect(planNight(data(), SAT).wbtb).toBe(true);
+  });
+
+  it('holds wake-ups after several days without a logged morning, until one is logged', () => {
+    const away = data({ mornings: [morningLog(addDays(SAT, -6))] });
+    expect(lapsed(away, SAT)).toBe(true);
+    expect(planNight(away, SAT).wbtb).toBe(false);
+    expect(planNight(away, SAT).reason).toMatch(/Welcome back/);
+    const back = data({ mornings: [morningLog(addDays(SAT, -6)), morningLog(addDays(SAT, -1))] });
+    expect(planNight(back, SAT).wbtb).toBe(true);
+  });
+
+  it('counts the days since the last capture', () => {
+    expect(daysSinceCapture(data(), SAT)).toBeNull();
+    expect(daysSinceCapture(data({ dreams: [dream(addDays(SAT, -4))] }), SAT)).toBe(4);
+  });
+});
+
+describe('6 h wake-up deadline (Erlacher et al. 2022)', () => {
+  it('gives the latest lights-out that still allows the 6 h option', () => {
+    // waketime 07:30, onset 15 + offset 360 + wake 20 + 90 after = 485 min before 07:30 = 23:25
+    const d = longWakeDeadline(profile(), SAT, 20);
+    expect([d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2, 23, 25]);
+  });
+
+  it('flags the 4.5 h fallback', () => {
+    const p = profile();
+    const start = new Date(2026, 0, 2, 23, 40);
+    const alarm = alarmFromStart(p, start, 20)!;
+    expect(isShortOffset(p, start, alarm)).toBe(true);
+    const early = new Date(2026, 0, 2, 23, 25);
+    expect(isShortOffset(p, early, alarmFromStart(p, early, 20)!)).toBe(false);
+  });
+});
+
+describe('backup reminder', () => {
+  const five = ['2026-02-01', '2026-02-02', '2026-02-03', '2026-02-04', '2026-02-05'].map((d) => dream(d));
+  it('waits until there are 5 dreams worth losing', () => {
+    expect(backupDue(data({ dreams: five.slice(0, 4) }), '2026-02-10')).toBe(false);
+    expect(backupDue(data({ dreams: five }), '2026-02-10')).toBe(true);
+  });
+  it('asks again 30 days after the last backup', () => {
+    const d = (lastBackup: string) => data({ dreams: five, state: { ...data().state, lastBackup } });
+    expect(backupDue(d('2026-02-01'), '2026-03-02')).toBe(false);
+    expect(backupDue(d('2026-02-01'), '2026-03-03')).toBe(true);
+  });
+  it('respects "Not now" for a week', () => {
+    const d = data({ dreams: five, state: { ...data().state, backupSnoozedUntil: '2026-02-17' } });
+    expect(backupDue(d, '2026-02-16')).toBe(false);
+    expect(backupDue(d, '2026-02-17')).toBe(true);
   });
 });

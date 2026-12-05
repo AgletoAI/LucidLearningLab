@@ -9,6 +9,7 @@
  *   open overnight.
  */
 import { Capacitor } from '@capacitor/core';
+import { setWakeAlarms } from './reliability';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { planNight, realityPrompt } from '../engine/protocol';
 import { addDays, dateKey, minutesOf, nightTimeToDate, tonightKey } from '../engine/time';
@@ -129,6 +130,7 @@ export async function syncNative(data: Data): Promise<void> {
         autoCancel: true,
       })),
     });
+    await setWakeAlarms(list.filter((x) => x.alarm).map((x) => x.at));
   } catch (e) {
     console.warn('Could not schedule notifications', e);
   }

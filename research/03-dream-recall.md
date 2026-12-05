@@ -24,12 +24,13 @@ be mined from a journal.
 | Technique | Rationale |
 |-----------|-----------|
 | Set a recall intention at bedtime | Prospective memory primes attention to dream content on waking. |
-| **Don't move** on waking; keep eyes closed, re-trace the dream first | Dream memory is fragile and displaced quickly by new sensory input and movement. |
+| **Don't move** on waking; keep eyes closed, re-trace the dream first | Dream memory is fragile and displaced quickly by new sensory input and movement (the *interference hypothesis*, Cohen & Wolfe 1973). In one comparison, calling a phone information line right after waking yielded 43% "contentless" dream reports vs 18% after lying quietly for the same time (reported in a Schredl-coauthored paper; 🔍 snippet only). **Grade C.** |
 | Record **immediately**, even fragments or a feeling | Fragments act as retrieval cues; something beats nothing. |
 | Voice capture (speak, transcribe later) | Lowest-friction capture in the dark, half asleep. |
 | Write on every awakening, including WBTB and the middle of the night | Recall is best straight after REM. |
 | Sufficient sleep, natural waking when possible | More late-night REM, waking from REM. |
 | Review the journal weekly | Builds dream familiarity; surfaces dreamsigns. |
+| On a "nothing" morning, probe with cues (people? place? feeling? the last thing before waking?) before giving up | Retrieval cues can bring back a dream that seemed gone; a feeling or fragment still counts. **Grade D** (practitioner advice consistent with the cue-dependent forgetting literature). |
 
 ## Dreamsigns
 
