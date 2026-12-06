@@ -292,6 +292,7 @@ export function Settings() {
       <Card title="About">
         <p class="small">Lucid Learning Lab is free, open-source software (MIT licence). It contains no trackers, ads or analytics and makes no network requests with your data. Techniques and evidence grades come from the project's research notes.</p>
         <p class="small muted">Not medical advice. If sleep or mood suffers, stop and talk to a professional.</p>
+        <p class="small muted">Version {__APP_VERSION__}</p>
       </Card>
     </div>
   );

@@ -172,6 +172,8 @@ export function Night() {
 function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: string; update: Ctx['update']; startSleeping: () => void } }) {
   const { s, data, p } = c;
   const [intent, setIntent] = useState(false);
+  // Open if a seed is set, or the user has used seeds before; read once so it never closes while they type.
+  const [seedOpen] = useState(() => !!s.seed || data.nights.some((n) => !!n.seed));
   const alarmPreview = s.wbtb ? alarmFromStart(p, new Date(), s.wakeMinutes) : null;
   const signs = dreamsigns(data.dreams).slice(0, 5).map((x) => x.tag);
   const seedIdeas = useMemo(() => seedSuggestions(data.dreams), [data.dreams.length]);
@@ -203,25 +205,31 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
         <p style="font-size:1.2rem">"Tonight I will remember my dreams{data.state.phase !== 'foundation' ? ', and I will notice when I\'m dreaming' : ''}."</p>
         <p class="small muted">{p.plans.evening}</p>
         {signs.length > 0 && <p class="small">Watch for your dreamsigns: <b>{signs.join(', ')}</b></p>}
-        <p class="small muted">You're safe, and your body knows how to sleep. If you wake, you'll settle back easily. (A recent sleep-science hypothesis: what you think about before bed keeps running quietly in sleep, so choose a calm thought.)</p>
-        <div class="field" style="margin-top:12px">
-          <label class="small"><b>Dream seed (optional)</b>: a theme to expect in tonight's dream</label>
-          <input value={s.seed ?? ''} maxLength={40} placeholder="e.g. my old school" aria-label="Dream seed"
-            onInput={(e) => c.update({ seed: (e.target as HTMLInputElement).value })} />
-          {seedIdeas.length > 0 && (
-            <div class="chips" style="margin-top:6px">
-              {seedIdeas.map((t) => <button type="button" class="chip" key={t} aria-pressed={s.seed === t} onClick={() => c.update({ seed: s.seed === t ? '' : t })}>{t}</button>)}
-            </div>
-          )}
-          {s.seed?.trim() && (
-            <p class="small muted" style="margin-top:6px">
-              {s.wbtb
-                ? `After your wake-up, a soft voice will remind you of it as you fall back asleep. If "${s.seed.trim()}" turns up in a dream, that is your cue to check.`
-                : `Hold ${p.noImagery ? 'the idea' : 'a picture'} of "${s.seed.trim()}" as you fall asleep. If it turns up in a dream, that is your cue to check.`}
-            </p>
-          )}
-        </div>
-        <button class={`btn block ${intent ? '' : 'primary'}`} onClick={() => setIntent(true)}>{intent ? '✓ Intention set' : 'I\'ve said it and meant it'}</button>
+        <p class="small muted">You're safe, and your body knows how to sleep. If you wake, you'll settle back easily.</p>
+        <details class="more">
+          <summary class="small summary">Why a calm thought?</summary>
+          <p class="small muted">A recent sleep-science hypothesis: what you think about before bed keeps running quietly in sleep, so choose a calm thought.</p>
+        </details>
+        <details class="more" open={seedOpen}>
+          <summary class="small summary"><b>Dream seed</b> (optional): a theme to expect in tonight's dream</summary>
+          <div class="field" style="margin-top:12px">
+            <input value={s.seed ?? ''} maxLength={40} placeholder="e.g. my old school" aria-label="Dream seed"
+              onInput={(e) => c.update({ seed: (e.target as HTMLInputElement).value })} />
+            {seedIdeas.length > 0 && (
+              <div class="chips" style="margin-top:6px">
+                {seedIdeas.map((t) => <button type="button" class="chip" key={t} aria-pressed={s.seed === t} onClick={() => c.update({ seed: s.seed === t ? '' : t })}>{t}</button>)}
+              </div>
+            )}
+            {s.seed?.trim() && (
+              <p class="small muted" style="margin-top:6px">
+                {s.wbtb
+                  ? `After your wake-up, a soft voice will remind you of it as you fall back asleep. If "${s.seed.trim()}" turns up in a dream, that is your cue to check.`
+                  : `Hold ${p.noImagery ? 'the idea' : 'a picture'} of "${s.seed.trim()}" as you fall asleep. If it turns up in a dream, that is your cue to check.`}
+              </p>
+            )}
+          </div>
+        </details>
+        <button class={`btn block ${intent ? '' : 'primary'}`} style="margin-top:12px" onClick={() => setIntent(true)}>{intent ? '✓ Intention set' : 'I\'ve said it and meant it'}</button>
       </section>
       <section class="card">
         <h2>2 · Set up your phone</h2>
@@ -417,7 +425,7 @@ function Alarm({ c }: { c: Ctx }) {
         <button class="btn big primary" disabled={!ok} onClick={dismiss}>I'm up</button>
         {p.commitment === 1
           ? <button class="btn ghost" onClick={skip}>Skip tonight, back to sleep</button>
-          : <HoldButton seconds={hold} onDone={skip}>Hold {hold}s to skip tonight</HoldButton>}
+          : <HoldButton seconds={hold} class="block" onDone={skip}>Hold {hold}s to skip tonight</HoldButton>}
       </div>
     </div>
   );

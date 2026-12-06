@@ -103,6 +103,10 @@ check the full text before quoting numbers to users.
 - ✅ Finan, P. H., Quartana, P. J., & Smith, M. T. (2015). The effects of sleep continuity disruption on positive mood and sleep architecture in healthy adults. *Sleep, 38*(11), 1735–1742.
 - ✅ Denis, D., & Poerio, G. L. (2017). Terror and bliss? Commonalities and distinctions between sleep paralysis, lucid dreaming, and their associations with waking life experiences. *Journal of Sleep Research, 26*(1), 38–47.
 - ✅ Yount, G., Wahbeh, H., Delorme, A., et al. (2025). Decreased PTSD symptoms following a lucid dreaming workshop: A randomized controlled study. *European Journal of Trauma & Dissociation*.
+- 🔍 Stumbrys, T. (publication year not confirmed; reported July 2023). Dispelling the shadows of the lucid night: An exploration of potential adverse effects of lucid dreaming. *Psychology of Consciousness: Theory, Research, and Practice*. doi:10.1037/cns0000288 (read through a news summary only; no numbers were printed there).
+- ✅ Vallat, R., & Ruby, P. M. (2019). Is it a good idea to cultivate lucid dreaming? *Frontiers in Psychology, 10*, 2585. doi:10.3389/fpsyg.2019.02585 (an opinion paper; about 70% of the text was read).
+- 🔍 Schadow, et al. (2018). Lucid dream frequency and sleep quality, N = 1824 (cited by Vallat & Ruby 2019; full citation not seen).
+- 🔍 Mota, et al. (2016). Psychosis and the control of lucid dreaming. *Frontiers in Psychology, 7*, 294 (cited by Vallat & Ruby 2019; not read).
 
 ## Behaviour change & engagement
 
@@ -133,3 +137,4 @@ check the full text before quoting numbers to users.
 - 🔍 MDN. Storage quotas and eviction criteria; Screen Wake Lock API.
 - ✅ Android Developers. Schedule alarms (developer.android.com/training/scheduling/alarms) and Optimize for Doze and App Standby (developer.android.com/training/monitoring-device-state/doze-standby).
 - 🔍 DontKillMyApp (dontkillmyapp.com). Crowd-sourced guide to manufacturer background restrictions.
+- ✅ Capacitor documentation (capacitorjs.com/docs/updating/8-0 and /9-0): upgrade guides for Capacitor 8 and 9 (read in full, Dec 2026). Release dates and Node requirements are from the npm registry.

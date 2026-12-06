@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
+import pkg from './package.json' with { type: 'json' };
 
 /**
  * Writes the list of built files into the service worker so the whole app is
@@ -31,6 +32,7 @@ function precacheManifest(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [preact(), precacheManifest()],
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: { target: 'es2020', sourcemap: false },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 } as never);

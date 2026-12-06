@@ -86,9 +86,23 @@ polish. "Checked" says how the fix was verified.
   (a user-added extra night, the planner's forward simulation, naps).
 - `npm audit`: no advisories in the shipped (production) dependencies.
 
-## Not fixed
+## Follow-up (v0.8.0)
 
-See `research/open-questions.md` → "Audit follow-ups": Android 15 layout on a real
-device, translation, hold-to-confirm buttons for switch and screen-reader users,
-third-party Actions pinned by tag, a no-update notice in the web version, and
-dev-only advisories in the test runner.
+Closed after v0.7.0: hold-to-confirm buttons now have a cancellable countdown for switch,
+keyboard and screen-reader users; the web version tells you when a new version is ready;
+CI actions are pinned by commit (the release step uses the `gh` CLI instead of a
+third-party action); the dev-tool advisories are cleared (`npm audit`: 0); the Evening
+routine folds away its optional parts and Today shows at most two gentle suggestions
+with the rest behind one line. The evidence behind the reality-check hold was re-checked
+([`research/08`](../research/08-safety.md)): the rule stays.
+
+## Still open
+
+- Android 15 layout on a real phone (checked on an emulator only), and the later move to
+  Capacitor 8: decision and triggers in [`research/11`](../research/11-app-platform.md).
+- Translation: plan in [`translation-plan.md`](translation-plan.md); it needs a reviewer
+  for the safety wording first.
+- The new countdown alternative has not been tried with a real screen reader.
+- Today and Evening are shorter, not short: a typical Today is still about two screens tall.
+- The release step that uses the `gh` CLI has not run yet, because releases need the
+  signing secrets.

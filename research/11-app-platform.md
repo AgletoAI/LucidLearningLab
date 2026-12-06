@@ -56,6 +56,30 @@ research behind the platform choices.
   (a 2022 systematic review by Denis et al. exists but was not read). Taught
   as psychoeducation, marked Grade C/D.
 
+## Capacitor and the Android target (checked Dec 2026)
+
+Sources: the official upgrade guides for Capacitor 8 and 9 (capacitorjs.com/docs/updating,
+read in full) and the npm release dates. Grade: primary documentation.
+
+| | Capacitor 7 (now) | Capacitor 8 | Capacitor 9 |
+|---|---|---|---|
+| Latest release seen | 7.6.11 (2026-11-25) | 8.6.3 (first 8.0.0 on 2025-12-08) | 9.1.0 (9.0.0 on 2026-11-30) |
+| Node needed | 20 or newer (from the CLI's package data) | 22 or newer | 24 or newer |
+| Android minSdk / compile / target | 23 / 35 / 35 | 24 / 36 / 36 | 26 / 37 / 37 |
+| Edge-to-edge | Our opt-out attribute works while the app targets SDK 35 | `adjustMarginsForEdgeToEdge` removed; the System Bars plugin and CSS `env()` insets replace it | Template enables edge-to-edge itself; System Bars default changed to `native` |
+
+**Decision (v0.8.0): stay on Capacitor 7.** It is still getting releases, so nothing
+forces the move. Moving to 8 would raise the lowest supported Android from 6.0 to 7.0, remove
+the edge-to-edge opt-out (so the layout must be rebuilt on insets, and could be checked
+only on an emulator, not a phone), and change the Android build tooling. Capacitor 9 needs
+Node 24 in CI and Android 8 or newer. None of that is worth it before there is a real-device
+check. The guides do not say how long Capacitor 7 or 8 will keep getting fixes.
+
+**Move to 8 when** any of these happens: Capacitor 7 stops getting releases; Android stops
+installing or running apps that target SDK 35; or a real-device check of the new layout is
+available. `npx cap migrate` automates part of it. The existing `env(safe-area-inset-*)`
+padding in the nav and toast already follows the pattern Capacitor 8 expects.
+
 ## Existing open-source apps
 
 - **Midnight** (GPL-3.0, F-Droid): a simple dream journal. No induction

@@ -5,8 +5,8 @@
 
 | | |
 |---|---|
-| Version | 0.7.0 (versionCode 700) |
-| File SHA-256 | `ec0f16d4ba7e95c9b81bda360407ab7645afc793995d911994920f2a3f11c41c` |
+| Version | 0.8.0 (versionCode 800) |
+| File SHA-256 | `e84c51950f1e016ec88a9453326c4e6d6a5d163f8086fdf9ee32956c6dea81bc` |
 | Signing certificate SHA-256 | `a67e5646809724abd5101dd6a1c207de55948f187e3279e4d11370393468157f` |
 | Permissions | No internet permission. Notifications, exact alarms, restore alarms after a restart, vibrate, keep the screen awake, microphone (voice notes and your own sleep prompt, recorded on the device). |
 
