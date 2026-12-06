@@ -1,5 +1,5 @@
 import { TopBar } from '../app';
-import { captureDays, captureRate, chainLength, experimentResult, milestones, RULES } from '../engine/protocol';
+import { captureDays, captureRate, chainLength, experimentResult, milestones, onsetAssistEffect, RULES, seedStats } from '../engine/protocol';
 import { addDays, dateKey, parseKey } from '../engine/time';
 import { useStore } from '../store';
 import { Card } from '../ui/kit';
@@ -42,6 +42,8 @@ export function Progress() {
     };
   });
   const exp = experimentResult(data);
+  const seeds = seedStats(data.nights);
+  const assist = onsetAssistEffect(data.nights);
   const ms = milestones(data);
   const wbtbDone = data.nights.filter((n) => n.wbtbDone).length;
   const lucidTotal = data.dreams.filter((d) => d.lucidity >= 1).length;
@@ -79,6 +81,20 @@ export function Progress() {
         </table>
         <p class="small"><b>{exp.message}</b></p>
       </Card>
+
+      {seeds.nights > 0 && (
+        <Card title="Dream seeds">
+          <p class="small">Your seed showed up on <b>{seeds.appeared} of {seeds.nights}</b> nights you answered{seeds.nights >= 3 ? ` (${Math.round(seeds.rate * 100)}%)` : ''}.</p>
+          <p class="small muted">Steering what you dream about is studied in sleep labs and is close kin to lucid dreaming: both start from a pre-sleep intention reaching the dream. Each hit is your own evidence that it does. In one small study (25 people, no control group) people reported feeling more in control of their dreams after a nap with this kind of prompting.</p>
+        </Card>
+      )}
+
+      {assist && (
+        <Card title="Slow breathing: your own result">
+          <p class="small">On wake-up nights you took <b>{assist.withAid.mean} min</b> to fall back asleep with the breathing aid ({assist.withAid.nights} nights) and <b>{assist.without.mean} min</b> without ({assist.without.nights} nights).</p>
+          <p class="small muted">Not a trial: you only use it on nights you are struggling, so the comparison is biased against it. If it helps, it will still show.</p>
+        </Card>
+      )}
 
       <Card title="Milestones">
         {ms.map((m) => (

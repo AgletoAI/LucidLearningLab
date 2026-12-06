@@ -218,3 +218,24 @@ sound right before bed, then the same sound a couple of times in REM sleep.
 - Backlog: whether home phone cues land in REM often enough to matter.
 
 - Release: v0.4.0 (APK in `downloads/`).
+
+## Cross-field pass: bridging neighbouring sleep science into the app (2026-12)
+Request: stop only noting techniques that exist in the literature; apply them, and
+look across brain, sleep, dreaming and consciousness research for approaches the
+lucid-dream field has not yet used.
+- Searched (Europe PMC): targeted dream incubation / Dormio; dream self-efficacy;
+  slow-paced breathing and sleep-onset latency; progressive muscle relaxation
+  meta-analyses; mental concept reactivation; lucid-dream motor practice.
+- Added `12-cross-field-bridges.md`: eight bridges with grades after crossing.
+  Read in part: Haar Horowitz 2026, Bellaiche 2024, Youngren 2025 (abstract),
+  Wick & Rasch 2026 (abstract), Alaya 2026 (abstract), Çufalı 2026 preprint
+  (abstract), Schädlich 2017 (abstract). Not used because unread: the two PMR
+  meta-analyses; Castaldo & Holzman 1967 and Lacaux 2021 (secondary only).
+- Applied in the app (v0.5.0): dream seed + sleep-onset prompts (own voice
+  optional), slow-breathing aid, lucid-goal line in MILD, cue-first daytime checks,
+  seed hit-rate and breathing comparisons on Progress.
+- Corrected two UI claims that went beyond the sources: the bedtime line (now
+  framed as a hypothesis) and the dream-seed card (now "one small study, 25 people,
+  no control group").
+- Backlog items added to `open-questions.md`.
+

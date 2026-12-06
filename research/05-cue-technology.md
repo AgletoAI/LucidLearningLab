@@ -127,6 +127,8 @@ incubated naps produced more creative output. A non-contact, web-audio-only
 version was also reported effective at steering content. Relevance: a
 template for **timed audio guidance at sleep onset after WBTB** (e.g., guided
 SSILD that fades into lucidity prompts) without hardware.
+**Applied in the app as the dream seed and sleep-onset prompts (v0.5.0); see
+[12](12-cross-field-bridges.md) for what was read, the grades and the caveats.**
 
 ## Light/sound masks (NovaDreamer-style) — **Grade C**
 

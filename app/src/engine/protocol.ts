@@ -59,6 +59,17 @@ export const RULES = {
   /** A cue that wakes you is too loud: lower it by this factor next time (05: intensity calibration). */
   cueWokeFactor: 0.7,
   cueMinVolume: 0.05,
+  /**
+   * Dream seed prompts (research/12): after the wake-up, a soft prompt at these
+   * minutes after going back to bed, i.e. around sleep onset where incubation
+   * works (Haar Horowitz 2026, Bellaiche 2024). Sparse and then silent, so it
+   * does not delay falling asleep, the strongest success predictor.
+   */
+  seedPromptMinutes: [3, 6, 10, 15],
+  /** A prompt later than this past its time (phone asleep, screen off) is skipped, not played late. */
+  seedPromptStaleMin: 2,
+  /** Compare onset times with and without the breathing aid once there are this many nights of each. */
+  assistMinNights: 3,
 } as const;
 
 export const defaultState = (today: DateKey): AppState => ({
@@ -369,6 +380,53 @@ export function remCueTimes(profile: Profile, lightsOut: Date): Date[] {
 export function nextCueVolume(volume: number, woke: boolean): number {
   if (!woke) return volume;
   return Math.max(RULES.cueMinVolume, Math.round(volume * RULES.cueWokeFactor * 100) / 100);
+}
+
+/**
+ * Which sleep-onset seed prompt to play now. `played` prompts are already done.
+ * Returns whether to play one right now, and the new count (prompts that were
+ * missed by more than RULES.seedPromptStaleMin are skipped, never played late).
+ */
+export function nextSeedPrompt(elapsedMin: number, played: number): { play: boolean; played: number } {
+  const times = RULES.seedPromptMinutes;
+  let k = played;
+  let play = false;
+  while (k < times.length && elapsedMin >= times[k]) {
+    play = elapsedMin - times[k] <= RULES.seedPromptStaleMin;
+    k++;
+  }
+  return { play, played: k };
+}
+
+/** Seeds to suggest for tonight: the user's own dreamsigns (MILD triggers), most frequent first. */
+export function seedSuggestions(dreams: Dream[], limit = 6): string[] {
+  return dreamsigns(dreams, 1).slice(0, limit).map((x) => x.tag);
+}
+
+export interface SeedStats { nights: number; appeared: number; rate: number }
+
+/** How often a chosen dream seed showed up in a remembered dream (a measurable early win, research/12). */
+export function seedStats(nights: NightLog[]): SeedStats {
+  const answered = nights.filter((n) => n.seed && n.seedAppeared !== null && n.seedAppeared !== undefined);
+  const appeared = answered.filter((n) => n.seedAppeared).length;
+  return { nights: answered.length, appeared, rate: answered.length ? appeared / answered.length : 0 };
+}
+
+export interface AssistEffect { withAid: { nights: number; mean: number }; without: { nights: number; mean: number } }
+
+/** Minutes to fall back asleep on wake-up nights, with and without the breathing aid. Null until there is enough of each. */
+export function onsetAssistEffect(nights: NightLog[]): AssistEffect | null {
+  const rated = nights.filter((n) => n.wbtbDone && n.fellAsleepMin !== null && n.fellAsleepMin !== undefined);
+  const stat = (xs: NightLog[]) => ({ nights: xs.length, mean: xs.length ? Math.round(xs.reduce((t, n) => t + (n.fellAsleepMin ?? 0), 0) / xs.length) : 0 });
+  const withAid = stat(rated.filter((n) => n.onsetAssist));
+  const without = stat(rated.filter((n) => !n.onsetAssist));
+  return withAid.nights >= RULES.assistMinNights && without.nights >= RULES.assistMinNights ? { withAid, without } : null;
+}
+
+/** Cue-paired reality checks in the last 7 days (spaced daytime practice of the cue association). */
+export function cuePairingsThisWeek(checks: Data['checks'], today: DateKey): number {
+  const since = addDays(today, -6);
+  return checks.filter((c) => c.cue && c.at.slice(0, 10) >= since).length;
 }
 
 /**

@@ -53,6 +53,12 @@ export interface Profile {
   buddy: string;
   /** Opt-in weekend morning nap sessions (research/04 "Naps"). */
   morningNaps?: boolean;
+  /** What I will do first once I realise I'm dreaming (an implementation intention; research/12). */
+  lucidGoal?: string;
+  /** The user's own recorded voice prompt, played softly while falling back asleep (research/12). Stored on this device only. */
+  ownVoiceId?: string | null;
+  /** False turns the spoken sleep-onset prompts off. Default on, once the user has set a seed or recorded a prompt. */
+  seedPrompts?: boolean;
 }
 
 export interface AppState {
@@ -117,6 +123,11 @@ export interface NightLog {
   cue: boolean;
   /** Morning check-in after a cue night: did a cue wake you? null = not answered. */
   cueWoke?: boolean | null;
+  /** Tonight's dream seed (a theme to incubate), and whether it showed up in a remembered dream. */
+  seed?: string | null;
+  seedAppeared?: boolean | null;
+  /** Used the slow-breathing aid to fall back asleep. */
+  onsetAssist?: boolean;
   /** Self-estimated minutes to fall back asleep after the technique. */
   fellAsleepMin: number | null;
 }
@@ -125,6 +136,8 @@ export interface RealityCheckLog {
   at: string;
   prompt: string;
   completed: boolean;
+  /** The lucidity cue was played at the start of this check (spaced cue pairing; research/12). */
+  cue?: boolean;
 }
 
 export interface SafetyCheck {

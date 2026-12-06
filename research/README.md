@@ -18,6 +18,8 @@ here should trace back to a source in [`references.md`](references.md).
 | 08 | [safety.md](08-safety.md) | What can go wrong, and what guardrails do we need? |
 | 09 | [behaviour-change.md](09-behaviour-change.md) | How do we make a user actually do the work, every day, for months? |
 | 10 | [measurement.md](10-measurement.md) | How do we measure progress honestly and run personal experiments? |
+| 11 | [app-platform.md](11-app-platform.md) | Which platform constraints (storage, alarms, background limits) shape the app? |
+| 12 | [cross-field-bridges.md](12-cross-field-bridges.md) | What did neighbouring fields (incubation, memory, insomnia science) add, and how strong is it once carried across? |
 | -- | [open-questions.md](open-questions.md) | What is unknown, contested or still unverified? |
 | -- | [references.md](references.md) | The bibliography. |
 | -- | [research-log.md](research-log.md) | What each research / cross-reference round found and changed. |

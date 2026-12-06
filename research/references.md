@@ -41,6 +41,14 @@ check the full text before quoting numbers to users.
 - 🔍 Haar Horowitz, A., Esfahany, K., … Stickgold, R., Maes, P. (2023). Targeted dream incubation at sleep onset increases post-sleep creative performance. *Scientific Reports*.
 - 🔍 2024 consumer wearable sleep-staging validations vs PSG (e.g., *Sensors* 24:6532; JMIR mHealth 2024 systematic review; *Sleep Advances* 2025).
 
+- 🔍 Haar Horowitz, A., Konkoly, K. R., Carr, M., Stickgold, R., et al. (2026). Targeted dream incubation at sleep onset can influence later dream content in REM sleep: a pilot study. *Frontiers in Sleep*. doi:10.3389/frsle.2026.1812535 (PMC13341471; abstract and introduction read).
+- ✅ Bellaiche, L., Haar Horowitz, A., McClay, M., Bottary, R., et al. (2024). Targeted dream incubation at a distance: the development of a remote and sensor-free tool for incubating hypnagogic dreams and mind-wandering ("Dormio Light"). *Frontiers in Sleep*. doi:10.3389/frsle.2024.1258345 (PMC12713799; abstract and parts of the methods/discussion read).
+- 🔍 Youngren, W. A., Horowitz, A. H., West Staples, V., Carr, M., et al. (2025). Targeted dream incubation and dream self-efficacy. *Sleep Advances*. doi:10.1093/sleepadvances/zpaf013 (PMC12022959; abstract read).
+- 🔍 Haar Horowitz, A., Cunningham, T. J., Maes, P., & Stickgold, R. (2020). Dormio: A targeted dream incubation device. *Consciousness and Cognition, 83*, 102938. (abstract only)
+- 🔍 Castaldo, V., & Holzman, P. S. (1967). The effects of hearing one's own voice on sleep mentation. Quoted via Bellaiche 2024 only (own-voice audio incubating dream content); not read.
+- 🔍 Lacaux, C., et al. (2021). Sleep onset is a creative sweet spot. *Science Advances*. Quoted via Bellaiche 2024 only (83% / 30% / 14% hidden-rule discovery); not read.
+- 🔍 Schädlich, M., Erlacher, D., & Schredl, M. (2017). Improvement of darts performance following lucid dream practice depends on the number of distractions while rehearsing within the dream: a sleep laboratory pilot study. *Journal of Sports Sciences*. doi:10.1080/02640414.2016.1267387 (abstract read).
+
 ## Neuroscience
 
 - 🔍 Dresler, M., et al. (2012). Neural correlates of dream lucidity obtained from contrasting lucid versus non-lucid REM sleep: A combined EEG/fMRI case study. *Sleep, 35*(7), 1017–1020.
@@ -62,6 +70,14 @@ check the full text before quoting numbers to users.
 - ✅ Stucky, B. (2025). We are the sensors of consciousness! A review and analysis on how awakenings during sleep influence dream recall. *Nature and Science of Sleep, 17*, 709–729. doi:10.2147/NSS.S506461 (PMC12053782; full text read).
 - 🔍 Nielsen, T. A. (2000). A review of mentation in REM and NREM sleep: "covert" REM sleep as a possible reconciliation of two opposing models. *Behavioral and Brain Sciences, 23*(6), 851–866. Figures quoted via Stucky 2025.
 - 🔍 Cohen, D. B., & Wolfe, G. (1973). Dream recall and repression: Evidence for an alternative hypothesis. *Journal of Consulting and Clinical Psychology, 41*(3), 349–355. The interference hypothesis; the "information line vs lying quietly" comparison was found only as a snippet.
+
+## Pre-sleep cognition, sleep onset and relaxation
+
+- ✅ Wick, A. Z., & Rasch, B. (2026). How mental concepts shape sleep: Introducing the Mental Concept Reactivation Hypothesis of Sleep. *Journal of Sleep Research*. doi:10.1111/jsr.70389 (PMC13819725; abstract read; a hypothesis paper).
+- 🔍 Alaya, W. B., Dhahbi, W., Souissi, M. A., Jebabli, N., Ceylan, H. İ., et al. (2026). Progressive smartphone restriction combined with psychoeducational guidance and pre-sleep autonomic regulation improves sleep efficiency and time-of-day cognitive performance in physically active students with nomophobia: a randomized controlled trial. *Life, 16*(2), 212. doi:10.3390/life16020212 (abstract read).
+- 🔍 Çufalı, Ş. A., Tüzel, E. Ş., Çufalı, Ö. F., Cerlet, O., Kum, N. Y., et al. (2026, preprint). A brief pre-test relaxation protocol improves sleep initiation during diagnostic polysomnography: a randomized controlled study. *Research Square*. doi:10.21203/rs.3.rs-10413713/v1 (abstract read; not peer reviewed).
+- 🔍 Li, K., Chen, S., Liu, Y., & Yu, N. (2026). The effects of progressive muscle relaxation on sleep quality in adults: a systematic review and meta-analysis of randomized controlled trials. *Frontiers in Public Health*. doi:10.3389/fpubh.2026.1906525 (results not read; not used).
+- 🔍 Donato, K. O., Falcão, L., Nishizima, A., Oliveira, A. S., et al. (2026). Progressive muscle relaxation technique improves sleep quality and mental health: a systematic review and meta-analysis of randomized controlled trials. *Journal of Psychosomatic Research*. doi:10.1016/j.jpsychores.2026.112563 (results not read; not used).
 
 ## Safety
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Data, Dream, Morning, NightLog } from '../types';
 import {
   backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek, weekSummary, remCueTimes, nextCueVolume,
+  nextSeedPrompt, seedStats, seedSuggestions, onsetAssistEffect, cuePairingsThisWeek,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -402,5 +403,53 @@ describe('sound cues (05-cue-technology)', () => {
   });
   it('stays off unless the user turns cues on', () => {
     expect(planNight(data({ state: { ...defaultState('2026-01-01') } }), SAT).cue).toBe(false);
+  });
+});
+
+describe('cross-field techniques (research/12)', () => {
+  it('plays sleep-onset seed prompts at 3, 6, 10 and 15 minutes, then stays silent', () => {
+    let played = 0;
+    const heard: number[] = [];
+    for (let m = 0; m <= 30; m++) {
+      const r = nextSeedPrompt(m, played);
+      if (r.play) heard.push(m);
+      played = r.played;
+    }
+    expect(heard).toEqual([3, 6, 10, 15]);
+    expect(played).toBe(4);
+  });
+  it('skips a prompt the phone slept through instead of playing it late', () => {
+    expect(nextSeedPrompt(9, 0)).toEqual({ play: false, played: 2 }); // 3 and 6 missed; 6 is 3 min stale
+    expect(nextSeedPrompt(10, 2)).toEqual({ play: true, played: 3 });
+    expect(nextSeedPrompt(40, 3)).toEqual({ play: false, played: 4 });
+  });
+  it('suggests the user\'s own dreamsigns as seeds', () => {
+    const d = [dream('2026-03-01', { tags: ['school', 'flying'] }), dream('2026-03-02', { tags: ['school'] })];
+    expect(seedSuggestions(d)[0]).toBe('school');
+  });
+  it('counts only answered seed nights', () => {
+    const n = [
+      night('2026-03-01', { seed: 'tree', seedAppeared: true }),
+      night('2026-03-02', { seed: 'tree', seedAppeared: false }),
+      night('2026-03-03', { seed: 'tree', seedAppeared: null }),
+      night('2026-03-04', { seed: null, seedAppeared: true }),
+    ];
+    expect(seedStats(n)).toEqual({ nights: 2, appeared: 1, rate: 0.5 });
+    expect(seedStats([])).toEqual({ nights: 0, appeared: 0, rate: 0 });
+  });
+  it('compares sleep onset with and without the breathing aid only once there is enough of each', () => {
+    const mk = (i: number, assist: boolean, onset: number) => night(`2026-03-${String(i).padStart(2, '0')}`, { onsetAssist: assist, fellAsleepMin: onset });
+    expect(onsetAssistEffect([mk(1, true, 10), mk(2, false, 20)])).toBeNull();
+    const nights = [mk(1, true, 10), mk(2, true, 14), mk(3, true, 12), mk(4, false, 25), mk(5, false, 15), mk(6, false, 20)];
+    expect(onsetAssistEffect(nights)).toEqual({ withAid: { nights: 3, mean: 12 }, without: { nights: 3, mean: 20 } });
+  });
+  it('counts cue-paired reality checks in the last 7 days', () => {
+    const checks = [
+      { at: '2026-03-10T10:00:00Z', prompt: 'a', completed: true, cue: true },
+      { at: '2026-03-04T10:00:00Z', prompt: 'a', completed: true, cue: true },
+      { at: '2026-03-03T10:00:00Z', prompt: 'a', completed: true, cue: true },
+      { at: '2026-03-09T10:00:00Z', prompt: 'a', completed: true },
+    ];
+    expect(cuePairingsThisWeek(checks, '2026-03-10')).toBe(2);
   });
 });

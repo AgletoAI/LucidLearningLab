@@ -4,6 +4,8 @@ import { lucidityCue, unlockAudio } from '../audio/tones';
 import { localVoices, runGuide, voicesReady } from '../audio/speech';
 import { exportAll, importAll, wipeEverything, type ExportFile } from '../db';
 import { requestPersistence, saveBackupFile, shareText } from '../platform/backup';
+import { deleteAudio } from '../db';
+import { Recorder } from '../ui/Recorder';
 import { alarmHealth, fixBattery, fixExactAlarms, fixNotifications, type AlarmHealth } from '../platform/reliability';
 import { isGentleTrack, RULES, weekSummary } from '../engine/protocol';
 import { CUE_TRAINING_ROUNDS } from '../content/scripts';
@@ -167,6 +169,22 @@ export function Settings() {
             onChange={(e) => set({ cue: { ...p.cue, volume: Number((e.target as HTMLInputElement).value) } })} />
         </Field>
         <button class="btn" onClick={() => { unlockAudio(); lucidityCue(p.cue.volume); }}>Play cue</button>
+      </Card>
+
+      <Card title="Dream seed and your own voice">
+        <p class="small muted">On a wake-up night you can pick a dream seed (a theme to expect). While you fall back asleep, a few soft prompts remind you of it. In lab and remote studies, prompts like this at sleep onset steered dream content, and your own voice may work best (Haar Horowitz 2026; Bellaiche 2024). Nothing is uploaded: the recording stays on this phone.</p>
+        <Check checked={p.seedPrompts !== false} onChange={(seedPrompts) => set({ seedPrompts })}>
+          Play soft prompts at sleep onset after a wake-up
+        </Check>
+        <Field label="Your own-voice prompt (optional)" hint='Say, in your own voice: "Remember to think of ..., and next time I am dreaming I will remember I am dreaming." It plays instead of the on-device voice, so re-record it when your theme changes. Leave empty to have tonight&apos;s seed read for you.'>
+          <Recorder audioId={p.ownVoiceId ?? null} onChange={(id) => {
+            if (p.ownVoiceId) void deleteAudio(p.ownVoiceId);
+            set({ ownVoiceId: id });
+          }} />
+        </Field>
+        <Field label="When I realise I'm dreaming, I will first…" hint="Pre-deciding your first move (a plan, not a technique) is one of the best-tested ways to follow through. Start with the eye signal, then this.">
+          <input value={p.lucidGoal ?? ''} maxLength={80} placeholder="e.g. fly up and look around" onInput={(e) => set({ lucidGoal: (e.target as HTMLInputElement).value })} />
+        </Field>
       </Card>
 
       <Card title="Voice guide">

@@ -76,6 +76,30 @@ App platform (check on real devices; see `11-app-platform.md`):
 - [ ] Does the Android app (no INTERNET permission) work on all WebView
       versions? Verified only on an API 34 emulator in CI.
 
+### Cross-field features (`12`), to be answered by users' own data and trials
+
+- [ ] Do spoken seed prompts at 3/6/10/15 min after a wake-up delay falling asleep?
+      (The app logs minutes to fall asleep; compare nights with and without prompts.)
+- [ ] Do unattended sleep-onset prompts raise lucid-dream frequency, or only
+      content incorporation? Lab incubation used serial awakenings (Haar Horowitz
+      2026); the home version does not.
+- [ ] Own voice vs on-device voice: Castaldo & Holzman 1967 is cited only via
+      Bellaiche 2024 and was not read; no direct comparison for lucidity.
+- [ ] Does the slow-breathing aid shorten return to sleep? Observational in the app
+      (self-selected bad nights); a proper test would randomise nights.
+- [ ] Verify the "about six breaths a minute" pacing against a sleep-onset source;
+      it is a design choice today.
+- [ ] Read the PMR meta-analyses (Li 2026; Donato 2026) before any relaxation module.
+- [ ] Read Wick & Rasch 2026 in full: which lab studies support the hypothesis, and
+      do they say anything about intention wording at bedtime?
+- [ ] Verify the spacing effect for prospective-memory / cue-pairing tasks before
+      suggesting a dose for daytime cue-paired checks.
+- [ ] Read the full texts of Youngren 2025, Haar Horowitz 2026 and Bellaiche 2024
+      (only abstracts and excerpts so far); confirm the control conditions.
+- [ ] Imagery-rehearsal (nightmare) module as a safety-reviewed branch.
+- [ ] A "spot the impossible" bizarreness-detection practice: any test of whether it
+      transfers to dreams? None found.
+
 ## Not yet researched (next rounds)
 
 - Lucid dream **stabilisation and control** techniques (spinning, hand-rubbing,

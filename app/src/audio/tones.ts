@@ -43,6 +43,12 @@ export function chime(volume = 0.25) {
   note(990, t + 0.02, 1.2, volume * 0.4);
 }
 
+/** A very soft low tick to pace slow breathing with eyes closed. `high` marks the start of the inhale. */
+export function breathTick(high: boolean, volume = 0.05) {
+  const t = audio().currentTime;
+  note(high ? 240 : 180, t, 0.5, volume);
+}
+
 /**
  * The lucidity cue (TLR-lite): a distinctive rising three-note motif that the
  * user learns to associate with "Am I dreaming?" (05-cue-technology).

@@ -36,7 +36,7 @@ export function ssildScript(): Step[] {
  * "Next time I'm dreaming, I will remember I'm dreaming", visualise becoming
  * lucid, repeat until asleep.
  */
-export function mildScript(dreamsign: string | null): Step[] {
+export function mildScript(dreamsign: string | null, goal?: string | null): Step[] {
   const sign = dreamsign
     ? `If you can't recall a dream, picture a dream with ${dreamsign} in it.`
     : 'If you cannot recall one, picture any recent dream, or a dream you would like to have.';
@@ -53,12 +53,37 @@ export function mildScript(dreamsign: string | null): Step[] {
     { pause: 15 },
     { say: 'Imagine looking all the way left, then all the way right, twice. Your signal that you are lucid.' },
     { pause: 10 },
+    ...(goal ? [
+      { say: `Then see yourself doing what you decided: ${goal}. Calm, unhurried, as if you had all night.` } as Step,
+      { pause: 12 } as Step,
+    ] : []),
     { say: 'Next time I am dreaming, I will remember I am dreaming.' },
     { pause: 20 },
     { say: 'See yourself becoming lucid again. Calm, clear, aware.' },
     { pause: 20 },
     { say: 'Keep repeating the intention and the picture, gently, until you drift off. Next time I am dreaming, I will remember I am dreaming.' },
   ];
+}
+
+/**
+ * The end of a guided technique when the user has set a dream seed: a short
+ * sleep-onset incubation (research/12; Haar Horowitz 2026, Bellaiche 2024).
+ * The seed is also the thing to recognise: seeing it is the cue to check.
+ */
+export function seedTail(seed: string | null | undefined): Step[] {
+  const t = seed?.trim();
+  if (!t) return [];
+  return [
+    { pause: 6 },
+    { say: `As you drift off, hold a light picture of ${t}. Expect to meet it in your dream.` },
+    { pause: 8 },
+    { say: `When you see ${t}, that is your cue: this is a dream.` },
+  ];
+}
+
+/** The soft prompt replayed around sleep onset after the wake-up (Dormio Light used "Remember to think of ..."). */
+export function seedPromptText(seed: string): string {
+  return `Remember to think of ${seed.trim()}. When you see it, you will realise: this is a dream.`;
 }
 
 /**

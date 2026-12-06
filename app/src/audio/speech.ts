@@ -79,3 +79,25 @@ export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume:
     },
   };
 }
+
+/** Speak one line quietly with an on-device voice. Returns false when there is no local voice (nothing is sent anywhere). */
+export function speakQuietly(text: string, voiceURI: string | null, volume: number): boolean {
+  const voice = pickVoice(voiceURI);
+  if (!voice) return false;
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice;
+  u.rate = 0.8;
+  u.pitch = 0.9;
+  u.volume = volume;
+  speechSynthesis.speak(u);
+  return true;
+}
+
+/** Play a recording from this device (the user's own voice) at a low volume. */
+export function playBlob(blob: Blob, volume: number): void {
+  const url = URL.createObjectURL(blob);
+  const a = new Audio(url);
+  a.volume = Math.max(0, Math.min(1, volume));
+  a.onended = a.onerror = () => URL.revokeObjectURL(url);
+  void a.play().catch(() => URL.revokeObjectURL(url));
+}
