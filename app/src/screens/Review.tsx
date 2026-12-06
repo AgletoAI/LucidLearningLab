@@ -5,7 +5,8 @@
  */
 import { useMemo, useState } from 'preact/hooks';
 import { go, TopBar } from '../app';
-import { dreamsigns, untaggedThisWeek } from '../engine/protocol';
+import { dreamsigns, untaggedThisWeek, weekSummary } from '../engine/protocol';
+import { shareText } from '../platform/backup';
 import { dateKey } from '../engine/time';
 import { useStore } from '../store';
 import { Card, TagInput } from '../ui/kit';
@@ -17,6 +18,7 @@ export function Review() {
   const queue = useMemo(() => untaggedThisWeek(data.dreams, today), []);
   const [i, setI] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
+  const [sent, setSent] = useState<'shared' | 'copied' | null>(null);
   const suggestions = useMemo(
     () => [...new Set([...dreamsigns(data.dreams, 1).map((x) => x.tag)])].slice(0, 12),
     [data.dreams],
@@ -44,8 +46,18 @@ export function Review() {
           ) : (
             <p class="small">No repeats yet. A tag becomes a dreamsign once it shows up in two dreams. Keep tagging and they'll appear.</p>
           )}
-          <button class="btn block primary" onClick={finish}>Done</button>
         </Card>
+        {data.profile?.buddy.trim() && (
+          <Card title="Tell your buddy">
+            <p class="small">{weekSummary(data, today)}</p>
+            <button class="btn block" onClick={async () => {
+              const r = await shareText(weekSummary(data, today));
+              if (r !== 'cancelled') setSent(r);
+            }}>{sent === 'copied' ? 'Copied — paste it to ' : sent === 'shared' ? 'Sent to ' : 'Send to '}{data.profile.buddy.trim()}</button>
+            <p class="small muted">Optional. The app never contacts anyone; you choose where it goes.</p>
+          </Card>
+        )}
+        <button class="btn block primary" onClick={finish}>Done</button>
       </div>
     );
   }

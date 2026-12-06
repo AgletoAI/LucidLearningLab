@@ -3,9 +3,9 @@ import { TopBar } from '../app';
 import { lucidityCue, unlockAudio } from '../audio/tones';
 import { localVoices, runGuide, voicesReady } from '../audio/speech';
 import { exportAll, importAll, wipeEverything, type ExportFile } from '../db';
-import { requestPersistence, saveBackupFile } from '../platform/backup';
+import { requestPersistence, saveBackupFile, shareText } from '../platform/backup';
 import { alarmHealth, fixBattery, fixExactAlarms, fixNotifications, type AlarmHealth } from '../platform/reliability';
-import { captureDays, captureRate, isGentleTrack, lucidInWindow, RULES } from '../engine/protocol';
+import { isGentleTrack, RULES, weekSummary } from '../engine/protocol';
 import { addDays, dateKey } from '../engine/time';
 import { isNativeApp, requestPermission } from '../platform/notify';
 import { useStore } from '../store';
@@ -41,17 +41,8 @@ export function Settings() {
   const set = (patch: Partial<Profile>) => store.setProfile({ ...p, ...patch });
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3000); };
 
-  const summary = () => {
-    const days = captureDays(data);
-    const dreams = data.dreams.filter((d) => d.date > addDays(today, -7)).length;
-    return `Lucid Learning Lab — my week: ${captureRate(days, today, 7)}/7 mornings logged, ${dreams} dreams recalled, ${lucidInWindow(data.dreams, today, 7)} lucid. Keep me honest!`;
-  };
   const share = async () => {
-    const text = summary();
-    try {
-      if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); flash('Copied — paste it to your buddy.'); }
-    } catch { /* user cancelled */ }
+    if (await shareText(weekSummary(data, today)) === 'copied') flash('Copied — paste it to your buddy.');
   };
 
   const doExport = async (audio: boolean) => {

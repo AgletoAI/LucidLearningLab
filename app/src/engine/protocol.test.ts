@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Data, Dream, Morning, NightLog } from '../types';
 import {
-  backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek,
+  backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek, weekSummary,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -354,5 +354,23 @@ describe('morning nap offer', () => {
     expect(napOffered(f, sat(9))).toBe(false);
     const g = on(); g.profile!.safety = { flags: ['insomnia'], overridden: false };
     expect(napOffered(g, sat(9))).toBe(false);
+  });
+});
+
+describe('buddy summary (09-behaviour-change)', () => {
+  const today = '2026-03-10';
+  it('counts only the last 7 days and names wake-up nights', () => {
+    const d = data({
+      dreams: [dream('2026-03-10', { lucidity: 2 }), dream('2026-03-09'), dream('2026-03-03')],
+      nights: [night('2026-03-09'), night('2026-03-01')],
+    });
+    expect(weekSummary(d, today)).toBe(
+      'Lucid Learning Lab — my week: 2/7 mornings logged, 2 dreams recalled, 1 wake-up night, 1 lucid. Keep me honest!',
+    );
+  });
+  it('leaves out wake-ups when there were none', () => {
+    expect(weekSummary(data({ dreams: [dream('2026-03-10')] }), today)).toBe(
+      'Lucid Learning Lab — my week: 1/7 mornings logged, 1 dream recalled, 0 lucid. Keep me honest!',
+    );
   });
 });

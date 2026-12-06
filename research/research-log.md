@@ -193,3 +193,7 @@ preprint (revised abstract).
   33.3% of naps; cue vs sham 38.3% vs 28.3%, n.s.; cues disrupted sleep in
   23.7% of cued REM periods (🔍 abstract). App: the sound-cue setting now
   mentions the sleep disruption and says to turn it off if it wakes you.
+- Applied `09` (supportive accountability): when a buddy is set, the weekly
+  review ends with a ready-to-send summary (now including wake-up nights). On
+  Android the summary uses the system share sheet; before, the WebView had no
+  `navigator.share`, so the Settings button only copied to the clipboard.
