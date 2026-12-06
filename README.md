@@ -4,12 +4,15 @@ A project focused on maximising the potential of an individual to learn to lucid
 
 ## Get the app
 
-**[⬇ Download for Android (APK)](https://github.com/AgletoAI/LucidLearningLab/releases/latest/download/lucid-learning-lab.apk)**
-· [Use it in your browser / iPhone](https://agletoai.github.io/LucidLearningLab/)
-· [All releases](https://github.com/AgletoAI/LucidLearningLab/releases)
+**[⬇ Download for Android (APK, v0.3.1)](https://github.com/AgletoAI/LucidLearningLab/raw/main/downloads/lucid-learning-lab.apk)**
+· [Older releases](https://github.com/AgletoAI/LucidLearningLab/releases)
 
-Free and open source. No accounts, no trackers, and nothing leaves your device.
+Free and open source. No accounts, no trackers, and nothing leaves your device
+(the Android app has no internet permission at all).
 On Android, open the downloaded file and allow installing from your browser.
+Coming from v0.1.0? Export a backup first (Settings → Your data → Export with voice notes), uninstall, install
+this file, then import: the signing key changed once. See
+[downloads/README.md](downloads/README.md) to check the file is genuine.
 See [app/README.md](app/README.md) for details.
 
 The goal is to make consistent lucid dreaming as close to foolproof as the
