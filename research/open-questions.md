@@ -39,7 +39,7 @@ check against the paper:
 
 - [ ] SSILD null study (80 young adults, 3 nights): identify authors and
       journal, and whether WBTB was used.
-- [ ] Erlacher et al. 2022: wake times and per-condition rates.
+- [x] Erlacher et al. 2022: wake times and per-condition rates (full text, see `04`).
 - [ ] "Information line vs lying quietly" recall comparison: find the source.
 - [ ] Morning nap module: best nap length and latest start time for lucidity
       without hurting night sleep. The app uses a 90 min cap and a noon limit
@@ -47,7 +47,7 @@ check against the paper:
       and rates.
 - [ ] Does adding a late-night awakening at home raise recall in low recallers?
       (No intervention study found; the app's 3-week offer is an inference.)
-      Check Stucky 2025's pooled REM/NREM figures against the full text.
+      Stucky 2025's pooled figures: checked against the full text (see `03`).
 
 App platform (check on real devices; see `11-app-platform.md`):
 
@@ -74,7 +74,9 @@ App platform (check on real devices; see `11-app-platform.md`):
 
 - Lucid dream **stabilisation and control** techniques (spinning, hand-rubbing,
   "increase clarity" commands) — only practitioner sources found so far.
-  Dec 2026 pass: still no peer-reviewed test. A widely repeated "858
+  Dec 2026 pass: still no peer-reviewed test. Bonamino & Peters (2026, *J Sleep
+  Res*) review confirms: "the effectiveness of DC strategies has not been
+  rigorously tested"; they name excitement as a cause of premature awakening. A widely repeated "858
   reports, 88% hand rubbing" figure traces only to a commercial blog, so it is
   **not used**.
 - False awakenings and how to use them.

@@ -21,15 +21,36 @@
 | Light | Dim / red light during wake; avoid bright screens | — | C (circadian reasoning) |
 
 ### Earlier interruption seems to cost lucidity
-Erlacher, Furrer, Ineichen, Braillard & Schmid (2022, *Clocks & Sleep* 4(2), 21)
-moved the WBTB awakening **earlier** in the night in a sleep-lab replication of
-WBTB + MILD. Induction rates fell from the ~50% of the original protocol to
-0/20 and 3/15 in two conditions. Samples are small, and the authors note that
-small method changes move rates a lot. **Grade B, 🔍 per-condition details
-unverified.**
+Erlacher, Furrer, Ineichen, Braillard & Schmid (2022, *Clocks & Sleep* 4(2), 21;
+full text read via Europe PMC, PMC9149976) ran three single-night sleep-lab
+experiments, all with the WBTB awakening after **4.5 h** of sleep instead of the
+6 h used in Erlacher & Stumbrys (2020), and a ~1 h wake intervention:
+
+| Exp | Wake technique | Morning (2nd-half) awakenings | Lucid |
+|-----|----------------|-------------------------------|-------|
+| 1 | MILD | REM-based | 4/15 (26%) |
+| 2 | MILD | Simplified (after every 5-min REM period) | 0/20 (0%) |
+| 3 | Reality testing | REM-based | 3/15 (20%) |
+
+Overall 7/50 (14%) reported a lucid dream, 5 of them LRLR-verified, versus
+53–54% reported (27% PSG-verified) with 60 min awake in the 6 h study
+([02](02-induction-techniques.md)). **Grade B** (small,
+between-study comparison, not randomised against the 6 h condition).
+
+What the paper adds beyond the headline:
+- **Recall gates what gets counted.** In Exp 2, morning dream recall fell to
+  20% of participants (87% and 73% in Exps 1 and 3). The authors suggest lucid
+  dreams may have happened but been forgotten. **Grade C (authors' speculation).**
+- **Lighter sleep after the wake-up may help.** Sleep efficiency after the
+  4.5 h WBTB was >90%, against 66–83% in the 6 h study, and the authors raise
+  lighter post-WBTB sleep as one candidate explanation. **Grade C/D.**
+- Everyone fell back asleep after the ~1 h wake (latency 12.0 ± 7.4 min).
+
 → The engine already tries the **6 h** option first and falls back to 4.5 h only
-when the night is too short. New: when a night has to use the 4.5 h option, tell
-the user how much earlier a bedtime would unlock the 6 h wake-up.
+when the night is too short. When a night has to use the 4.5 h option, the app
+tells the user how much earlier a bedtime would unlock the 6 h wake-up. The
+recall finding backs the existing rule that the final-waking capture is part of
+every wake-up night, not optional.
 
 ### The central trade-off
 

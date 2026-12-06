@@ -154,3 +154,25 @@ recallers; REM vs NREM recall rates; interventions for low recallers.
 - Design choices without direct evidence (90 min cap, noon limit) are stated
   as such in the app and added to the backlog.
 
+## Verification pass: Erlacher et al. 2022 (2026-12)
+Searched: Europe PMC REST API for doi:10.3390/clockssleep4020021 (MDPI and the
+Bern repository blocked automated access); read the full text (PMC9149976).
+- ✅ Per-condition rates: 4/15, 0/20, 3/15; all three used a 4.5 h wake-up and
+  ~1 h awake. The earlier note ("0/20 and 3/15 in two conditions") was
+  incomplete; `04` now has the full table.
+- ✅ Corrected author initials in `references.md` (Furrer V., Ineichen M.,
+  Braillard J., Schmid D.) and added pages 230–239.
+- ➕ Morning recall fell to 20% in the 0/20 condition; the authors suspect lost
+  lucid dreams (Grade C). Supports keeping the final-waking capture on every
+  wake-up night.
+- ➕ Post-WBTB sleep efficiency >90% vs 66–83% in the 6 h study; lighter sleep
+  is a candidate explanation (Grade C/D). No app change: the app should not try
+  to make sleep worse.
+- ✅ Stucky 2025 full text (PMC12053782): Nielsen's 81.9% vs 43% confirmed as
+  quoted; pooled effects (name vs alarm +10.1 points, home vs lab +14.4, single
+  vs multiple days +8.9, question wording none) added to `03` as Grade C.
+- ➕ Bonamino & Peters 2026 (lucid dream control review): control and
+  stabilisation strategies are untested; excitement destabilises dreams. The
+  app's "When you become lucid" lesson already says this and labels tips as
+  untested. No change. SSILD null study: still unidentified (searched Europe PMC).
+

@@ -21,11 +21,19 @@ be mined from a journal.
 
 - **Waking from REM gives the best recall.** Across 35 lab studies (1953–2000),
   Nielsen's review found a mean recall rate of 81.9% after REM awakenings vs
-  43% after NREM (quoted in Stucky 2025). Stucky's own pooled analysis of 69
-  awakening studies points the same way. It also found lower recall when woken
-  by an alarm than by having one's name called, and higher recall at home than
-  in the lab. **Grade A for REM > NREM (🔍 via a secondary source); method and
-  setting effects 🔍, from the abstract.**
+  43% after NREM (quoted in Stucky 2025, full text read). Stucky's own pooled
+  analysis of 69 awakening studies (2000–2024) found REM recall about 28
+  percentage points above NREM. Between studies, recall was about 10 points
+  lower when people were woken by an alarm, buzzer or tone than by having their
+  name called; about 14 points higher at home than in the lab; and about 9 points
+  lower in multi-day than single-day studies. Asking "What went through your
+  mind?" vs "What did you dream?" made no difference. **Grade A for REM > NREM
+  (Nielsen's figures 🔍 via Stucky; Nielsen 2000 not read). Grade C for the
+  method, setting and wording effects (between-study comparisons that may be
+  confounded).**
+  → App: the morning capture question wording does not need changing. A voice
+  or name-based wake-up is a possible future experiment, not a default: an
+  alarm must stay loud and reliable first (`11`).
 - **High recallers wake up more during the night.** In a lab study (van Wyk,
   Solms & Lipinska 2019; 19 high vs 17 low recallers) high recallers had more
   awakenings (25.3 vs 18.6 per night) and more time awake after sleep onset.
