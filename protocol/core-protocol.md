@@ -69,7 +69,9 @@ SSILD once while falling asleep at night (familiarisation; no alarm).
    - **MILD** (once recall is good): replay a recent dream, spot the dreamsign,
      *"Next time I'm dreaming, I will remember I'm dreaming"*, visualise
      becoming lucid; repeat until asleep.
-5. **Fall asleep quickly** — the strongest predictor. If the user lies awake
+5. **Fall asleep quickly** — a success predictor in both big field studies
+   (NALDIS, ILDIS; [02](../research/02-induction-techniques.md)). Drifting off
+   mid-technique is fine. If the user lies awake
    > 20 min, next time shorten the wake period.
 6. Morning: log lucidity rating, near-lucid markers, sleep-onset estimate,
    sleep quality.

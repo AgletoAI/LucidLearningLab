@@ -76,7 +76,7 @@ export const LESSONS: Lesson[] = [
       '- Say and mean: "Next time I\'m dreaming, I will remember I\'m dreaming."',
       '- Imagine being back in the dream, spotting the dreamsign and becoming lucid.',
       '- Repeat until you fall asleep.',
-      'In one large study, when people did MILD and fell asleep within five minutes, they had a lucid dream almost half the time.',
+      'In one large study, when people did MILD and fell asleep within five minutes, they had a lucid dream almost half the time. A follow-up of 355 people found a smaller effect: lucid dreams on 18% of nights when they fell asleep within ten minutes, against 11% when it took longer.',
     ],
   },
   {
@@ -85,7 +85,8 @@ export const LESSONS: Lesson[] = [
     minutes: 2,
     evidence: 'Good',
     body: [
-      'Falling back asleep quickly after the technique was the strongest predictor of success in the big field studies.',
+      'Falling back asleep quickly after the technique predicted success in both big field studies.',
+      '- Drifting off part-way through the technique is fine. In a study of 355 people it made no difference, and neither did getting out of bed or how long the technique took.',
       '- Keep the lights dim or red during the wake period. Avoid bright screens.',
       '- Do the technique lying down, in bed, lights off.',
       '- If you often lie awake for more than 20 minutes, tell the app in the morning. It will shorten the wake period.',

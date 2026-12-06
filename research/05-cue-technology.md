@@ -25,18 +25,33 @@ reactivates the trained mindset.
     trained-cue nights vs ~5% on dummy-cue / no-cue nights.
   - Limitations: cues sometimes woke users; no REM detection.
   **Grade B** (two independent reports of the same numbers).
-- **Multi-centre wearable study (Jafarzadeh Esfahani, Salvesen, Picard-Deland
-  … Dresler; bioRxiv 2024, revised 2025):** SSILD training + cue training +
-  consumer EEG headband for real-time REM detection and cueing in naps.
-  SVLDs in ~52% of 60 participants (65% NL, 45% IT). Crucially, **REM cueing
-  showed no clear benefit over SSILD training alone** in that design. **Grade
-  A/B, preprint 🔍.**
+- **Multi-centre study (Jafarzadeh Esfahani, Salvesen, Picard-Deland
+  … Dresler; bioRxiv 2024, revised; latest title "Inducing lucid dreaming with
+  multisensory stimulation: a preregistered multi-center study"):** 60
+  participants (Netherlands, Italy, Canada), two **morning naps** each in the
+  sleep lab. Pre-sleep SSILD training was paired with visual, auditory and
+  tactile cues, which were replayed in REM; stimulation and sham were
+  counterbalanced. Results:
+  - 31/60 participants (51.7%) had a signal-verified lucid dream (SVLD) across
+    the two naps, including people who rarely have lucid dreams.
+  - SVLDs in 40 of 120 naps (33.3%): 38.3% with stimulation vs 28.3% with sham,
+    **no significant difference**. SVLDs were longer, with more eye signals,
+    when cued.
+  - Cues were perceived in 71.1% of cued REM periods and **disrupted sleep in
+    23.7%** of them.
+
+  Authors' conclusion: "our results do not show clear benefits of REM cueing
+  over SSILD training alone." An earlier version reported a consumer EEG
+  headband for REM detection and per-site rates (65% NL, 45% IT), which are not
+  in the current abstract. **Grade A/B, preprint; figures 🔍 from the
+  abstract.**
 
 ### Interpretation
 
 - Cue-based methods work in combination with training in several studies, but
   the size of the *cue's own* contribution is unclear (null add-on in the
-  multi-centre study; positive vs dummy cues in Konkoly 2024; a failed
+  multi-centre study, where cues also disrupted sleep in about a quarter of cued
+  REM periods; positive vs dummy cues in Konkoly 2024; a failed
   replication in Bukhari 2020). The training (prospective-memory /
   SSILD rehearsal) may be doing much of the work.
 - Mechanism debate: reactivating a lucid mindset vs simply raising arousal in

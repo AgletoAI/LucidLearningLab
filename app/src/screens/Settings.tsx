@@ -168,7 +168,7 @@ export function Settings() {
         <Check checked={p.cue.enabled} onChange={(enabled) => set({ cue: { ...p.cue, enabled } })}>
           Play a soft cue during sleep after the wake-up
         </Check>
-        <p class="small muted">Targeted lucidity reactivation. Evidence is mixed: it helped in a home phone-app study (Konkoly 2024) but added nothing on top of SSILD in another. Keep it quiet enough not to wake you.</p>
+        <p class="small muted">Targeted lucidity reactivation. Evidence is mixed: it helped in a home phone-app study (Konkoly 2024) but added nothing on top of SSILD in a lab study, where cues disturbed sleep in about a quarter of cued periods. Keep it quiet enough not to wake you; if it wakes you, turn it off.</p>
         <Field label={`Volume: ${Math.round(p.cue.volume * 100)}%`}>
           <input type="range" min="0.05" max="1" step="0.05" value={p.cue.volume}
             onChange={(e) => set({ cue: { ...p.cue, volume: Number((e.target as HTMLInputElement).value) } })} />
