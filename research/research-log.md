@@ -138,4 +138,9 @@ recallers; REM vs NREM recall rates; interventions for low recallers.
   recall → backlog.
 - Changed: protocol Phase 1 now has an opt-in exit for people stuck below the
   recall target after 3 weeks of steady logging (Grade C).
+- Protocol gap closed (no new research): Phase 1 says to practise SSILD once
+  while falling asleep (familiarisation). Night mode now offers a guided SSILD
+  practice at lights out on nights without a wake-up, marked "recommended once"
+  until it has been tried. This also gives the gentle track (no alarms) the
+  bedtime technique its plan text promised.
 

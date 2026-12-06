@@ -79,3 +79,8 @@ export function cueTrainingScript(): Step[] {
     { say: 'Good. When you hear the sound, you will remember that you are dreaming.' },
   ];
 }
+
+/** Rough length of a guided script in seconds: its pauses plus ~3 s per spoken line. */
+export function scriptSeconds(steps: Step[]): number {
+  return steps.reduce((t, st) => t + ('pause' in st ? st.pause : 'say' in st ? 3 : 1), 0);
+}

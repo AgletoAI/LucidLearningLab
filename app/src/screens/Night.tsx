@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { go } from '../app';
 import { runGuide, type GuideHandle, type Step } from '../audio/speech';
 import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
-import { cueTrainingScript, mildScript, ssildScript } from '../content/scripts';
+import { cueTrainingScript, mildScript, scriptSeconds, ssildScript } from '../content/scripts';
 import { alarmFromStart, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
 import { isNativeApp, ringingAlarm, syncNative } from '../platform/notify';
@@ -20,7 +20,7 @@ import type { Data, NightLog, Profile, Technique } from '../types';
 import { HoldButton, ProgressBar } from '../ui/kit';
 import { DreamForm } from './Capture';
 
-type Stage = 'evening' | 'cue-training' | 'sleeping' | 'alarm' | 'capture' | 'wake' | 'technique' | 'guiding' | 'morning';
+type Stage = 'evening' | 'cue-training' | 'practice' | 'sleeping' | 'alarm' | 'capture' | 'wake' | 'technique' | 'guiding' | 'morning';
 
 interface Session {
   night: string;
@@ -126,6 +126,14 @@ export function Night() {
   switch (s.stage) {
     case 'evening': return <Evening c={c} />;
     case 'cue-training': return <Guided c={c} steps={cueTrainingScript()} title="Cue training" cueAtChimes onDone={startSleeping} />;
+    case 'practice': return (
+      // Bedtime familiarisation (protocol Phase 1): learn SSILD before it matters at 4 a.m.
+      <Guided c={c} title="SSILD practice" steps={ssildScript()}
+        onDone={() => {
+          void store.setState({ bedtimePractices: (data.state.bedtimePractices ?? 0) + 1 });
+          update({ stage: 'sleeping' });
+        }} />
+    );
     case 'sleeping': return <Sleeping c={c} />;
     case 'alarm': return <Alarm c={c} />;
     case 'capture': return <NightCapture c={c} />;
@@ -195,9 +203,16 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
             3 · Cue training (1 min), then sleep
           </button>
         )}
-        <button class={`btn big ${s.cue ? '' : 'primary'}`} disabled={!intent} onClick={() => { unlockAudio(); c.startSleeping(); }}>
+        {!s.wbtb && (
+          <button class={`btn big ${(data.state.bedtimePractices ?? 0) === 0 ? 'primary' : ''}`} disabled={!intent}
+            onClick={() => { unlockAudio(); c.startSleeping(); c.update({ stage: 'practice' }); }}>
+            🎧 Lights out with guided SSILD{(data.state.bedtimePractices ?? 0) === 0 ? ' (recommended once)' : ''}
+          </button>
+        )}
+        <button class={`btn big ${s.cue || (!s.wbtb && (data.state.bedtimePractices ?? 0) === 0) ? '' : 'primary'}`} disabled={!intent} onClick={() => { unlockAudio(); c.startSleeping(); }}>
           🌙 Lights out — start Night mode
         </button>
+        {!s.wbtb && <p class="small muted">Practising SSILD as you fall asleep makes it familiar for wake-up nights, when it counts. It takes about {Math.round(scriptSeconds(ssildScript()) / 60)} minutes and you can stop anytime.</p>}
         {!intent && <p class="small muted center">Set your intention first.</p>}
       </div>
     </div>
