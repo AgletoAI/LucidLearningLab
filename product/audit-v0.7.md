@@ -74,7 +74,7 @@ polish. "Checked" says how the fix was verified.
 
 | # | Sev. | Finding | Fix | Checked |
 |---|------|---------|-----|---------|
-| A1 | High | The app targets Android 15, which draws apps edge-to-edge; Capacitor's inset handling is off by default and would also swallow keyboard insets. The top bar would sit under the status bar and the nav bar under the gesture bar, on the newest phones. | Dark theme and window background, and the edge-to-edge opt-out that Android 15 honours for apps targeting it, so layout matches earlier Android versions. | **CI emulator on Android 15 (see open questions)** |
+| A1 | High | The app targets Android 15, which draws apps edge-to-edge; Capacitor's inset handling is off by default and would also swallow keyboard insets. The top bar would sit under the status bar and the nav bar under the gesture bar, on the newest phones. | Dark theme and window background, and the edge-to-edge opt-out that Android 15 honours for apps targeting it, so layout matches earlier Android versions. | **CI emulator on Android 15 (API 35): content sits clear of the status and gesture bars, dark window, alarm test passes. A real device is still open (see open questions)** |
 | A2 | Low | The file-sharing provider exposed all external storage in its path list; only the cache is used. | Cache only. | Build |
 | A3 | Low | `package-lock.json` still said 0.3.0. | In step. | — |
 
