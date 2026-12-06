@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
   alarmFromStart, captureDays, daysSinceCapture, isShortOffset, longWakeDeadline, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
-  backupDue, planNight, recallStuck, RULES, safetyCheckDue, type NightPlan,
+  backupDue, planNight, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
 } from '../engine/protocol';
 import { addDays, clockOf, dateKey, nightTimeToDate, parseKey, tonightKey } from '../engine/time';
 import { useStore, type Store } from '../store';
@@ -105,6 +105,13 @@ export function Today() {
       )}
 
       <TonightCard data={data} store={store} plan={plan} tonight={tonight} />
+
+      {reviewDue(data, today) && (
+        <Card title="Weekly review (5 min)">
+          <p class="small">Tag this week's dreams: who, where, what was odd. Repeats become your dreamsigns, which make your technique and reality checks personal.</p>
+          <a class="btn primary" href="#/review">Start review</a>
+        </Card>
+      )}
 
       {backupDue(data, today) && (
         <Card title="Back up your dream journal">

@@ -143,4 +143,8 @@ recallers; REM vs NREM recall rates; interventions for low recallers.
   practice at lights out on nights without a wake-up, marked "recommended once"
   until it has been tried. This also gives the gentle track (no alarms) the
   bedtime technique its plan text promised.
+- Protocol gap closed (no new research): the weekly journal review (Phase 1;
+  `03` "Review the journal weekly", Grade C/D) is now a guided screen. It tags
+  the week's untagged dreams, so dreamsigns, which drive MILD targets and
+  reality-check prompts, appear even for people who skip tags at capture.
 

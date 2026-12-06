@@ -74,6 +74,8 @@ export interface AppState {
   recallOfferSnoozedUntil?: DateKey | null;
   /** Guided SSILD practices done at lights out (Phase 1 familiarisation, gentle track). */
   bedtimePractices?: number;
+  /** Last weekly journal review (tags → dreamsigns). */
+  lastReview?: DateKey | null;
 }
 
 export interface Dream {
