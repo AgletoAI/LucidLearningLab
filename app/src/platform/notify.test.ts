@@ -82,3 +82,15 @@ describe('native alarm clocks vs notification fallback', () => {
     expect(toSchedule(all, -1)).toEqual(all);
   });
 });
+
+describe('morning nap alarm', () => {
+  it('schedules the nap alarm with repeats while napping, and nothing otherwise', () => {
+    const now = new Date(2026, 0, 3, 9, 0);
+    const at = new Date(2026, 0, 3, 10, 30).getTime();
+    const nap = { date: '2026-01-03', stage: 'napping' as const, upStartedAt: now.getTime() - 3600_000, napAlarmAt: at };
+    const a = alarms(upcoming(data(), now, null, nap)).filter((x) => x.id >= 4900);
+    expect(a.map((x) => x.at.getTime())).toEqual([at, at + 3 * 60_000, at + 6 * 60_000]);
+    expect(a.every((x) => x.url === '#/nap')).toBe(true);
+    expect(alarms(upcoming(data(), now, null, { ...nap, stage: 'up' })).filter((x) => x.id >= 4900)).toHaveLength(0);
+  });
+});

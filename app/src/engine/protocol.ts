@@ -5,7 +5,7 @@
  * Everything here is a pure function of the stored data, so it is easy to test.
  */
 import type { AppState, Data, DateKey, Dream, Morning, NightLog, Phase, Profile, Technique } from '../types';
-import { addDays, daysBetween, minutesOf, parseKey, sleepWindow, weekday } from './time';
+import { addDays, dateKey as dateKeyOf, daysBetween, minutesOf, parseKey, sleepWindow, weekday } from './time';
 
 export const RULES = {
   /** 03-dream-recall: induction is gated on recall. */
@@ -13,6 +13,10 @@ export const RULES = {
   minFoundationDays: 7,
   /** Still below the recall target after this long: offer wake-ups as a recall tool (research/03). */
   stuckFoundationDays: 21,
+  /** Morning nap: time up before the nap (LaBerge et al. 1994: an hour), nap alarm cap, latest start. */
+  napUpMinutes: 60,
+  napMaxMinutes: 90,
+  napLatestHour: 12,
   /** 04-sleep-timing: WBTB 4.5 h or 6 h after sleep onset (cycle aligned). */
   wbtbOffsetsMin: [360, 270],
   /** Leave at least this long between the end of the WBTB wake and the final wake (REM-rich cycles). */
@@ -432,6 +436,35 @@ export function dreamsigns(dreams: Dream[], min = 2): { tag: string; count: numb
     .filter(([, c]) => c >= min)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([tag, count]) => ({ tag, count }));
+}
+
+/**
+ * Protocol adaptive rule "Recall falls → return emphasis to Phase 1 actions".
+ * After the recall phase, two weeks running below the recall target bring back
+ * the recall basics. The phase is never demoted: wake-ups also catch dreams.
+ */
+export function recallDipped(data: Pick<Data, 'dreams' | 'state'>, today: DateKey): boolean {
+  const { state } = data;
+  if (state.phase === 'foundation' || daysBetween(state.phaseSince, today) < 14) return false;
+  if (state.recallDipSnoozedUntil && today < state.recallDipSnoozedUntil) return false;
+  return dreamsInWeek(data.dreams, today) < RULES.recallTargetPerWeek
+    && dreamsInWeek(data.dreams, addDays(today, -7)) < RULES.recallTargetPerWeek;
+}
+
+/**
+ * Opt-in morning nap (research/04 "Naps": Grade B lab, C home): on a sleep-in
+ * morning, stay up about an hour, then nap with the technique. Offered only in
+ * the morning, on sleep-in days, after the recall phase, never on the gentle
+ * track, not while paused, and not after a wake-up night.
+ */
+export function napOffered(data: Data, now: Date): boolean {
+  const { profile: p, state } = data;
+  if (!p?.morningNaps || isGentleTrack(p) || state.phase === 'foundation') return false;
+  const today = dateKeyOf(now);
+  if (isPaused(state, today) || !p.sleepInDays.includes(now.getDay())) return false;
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (mins < minutesOf(p.waketime) || now.getHours() >= RULES.napLatestHour) return false;
+  return !data.nights.some((n) => n.date === today && n.wbtbDone);
 }
 
 /** Dreams from the last 7 days (up to today) that have no tags yet. */

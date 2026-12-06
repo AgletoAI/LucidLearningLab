@@ -148,3 +148,9 @@ recallers; REM vs NREM recall rates; interventions for low recallers.
   the week's untagged dreams, so dreamsigns, which drive MILD targets and
   reality-check prompts, appear even for people who skip tags at capture.
 
+## Optional nap module (2026-12)
+- Implemented the protocol's optional **weekend morning nap** (`04` Naps:
+  Grade B lab, C home), opt-in from Settings, with exclusions as in `04`.
+- Design choices without direct evidence (90 min cap, noon limit) are stated
+  as such in the app and added to the backlog.
+

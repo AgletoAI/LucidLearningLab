@@ -99,6 +99,7 @@ Answers to the open questions above:
 | 5. Commitment levels and friction alarm | ✅ all three levels |
 | 6. Milestones and rolling counts | ✅ uses a "never miss twice" chain instead of streak freezes (Silverman & Barasch 2023) |
 | 7. Local-first storage | ✅ IndexedDB on the device · ⏳ encryption at rest not yet; relies on device encryption |
+| Weekend morning nap (optional module) | ✅ opt-in; stay up ~1 h, technique, 90 min nap alarm (Android: ringing alarm) |
 | Weekly review | ✅ guided tagging of the week's dreams → dreamsigns (Today card when due) |
 | Bedtime SSILD practice | ✅ offered at lights out on nights without a wake-up |
 | Temptation bundle | ✅ the user's own treat plus journal highlights (recent and lucid dreams) during the wake period |

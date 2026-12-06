@@ -1,9 +1,10 @@
 import { useContext, useEffect, useState } from 'preact/hooks';
-import { isNativeApp, listenForTaps, readNightOverride, ringingAlarm, startInAppReminders, syncNative, type Planned } from './platform/notify';
+import { isNativeApp, listenForTaps, readNapSession, readNightOverride, ringingAlarm, startInAppReminders, syncNative, type Planned } from './platform/notify';
 import { StoreContext, useStore } from './store';
 import { Capture } from './screens/Capture';
 import { Journal } from './screens/Journal';
 import { Learn } from './screens/Learn';
+import { Nap } from './screens/Nap';
 import { Night } from './screens/Night';
 import { Onboarding } from './screens/Onboarding';
 import { Progress } from './screens/Progress';
@@ -49,6 +50,8 @@ export function App() {
     const check = () => {
       if (document.visibilityState !== 'visible' || !store.data.profile) return;
       if (location.hash !== '#/night' && ringingAlarm(store.data, new Date(), readNightOverride())) location.hash = '#/night';
+      const nap = readNapSession();
+      if (nap?.stage === 'napping' && nap.napAlarmAt && Date.now() >= nap.napAlarmAt && location.hash !== '#/nap') location.hash = '#/nap';
     };
     check();
     document.addEventListener('visibilitychange', check);
@@ -68,6 +71,7 @@ export function App() {
     case 'journal': view = <Journal />; break;
     case 'capture': view = <Capture id={arg ?? null} />; break;
     case 'night': return <Night />;
+    case 'nap': return <Nap />;
     case 'learn': view = <Learn id={arg ?? null} />; break;
     case 'progress': view = <Progress />; break;
     case 'settings': view = <Settings />; break;
