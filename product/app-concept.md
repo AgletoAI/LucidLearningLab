@@ -27,6 +27,10 @@ founder's own ideas, not a finished spec.
 | **Safety layer** | Onboarding screen; daily sleepiness/mood; monthly dissociation check; auto-throttle; pause | [08](../research/08-safety.md) |
 | **Personal lab** | Guided N-of-1 experiments with honest uncertainty | [10](../research/10-measurement.md) |
 | **TLR-lite** (opt-in) | 8-round bedtime reality-check training tied to a sound cue; the same cue replayed after WBTB or in estimated late-night REM; morning "did it wake you?" volume calibration | Konkoly 2024 (home), Carr 2023; contested. Dose of 8 and REM estimate are design choices |
+| **Dream seed + sleep-onset prompts** | Optional theme set in the evening; soft spoken prompt (on-device voice or the user's own recording) at 3/6/10/15 min after a wake-up, then silence; morning "did it show up?" | Sleep-onset incubation (Haar Horowitz 2026; Bellaiche 2024), grade C; effect on lucidity untested ([12](../research/12-cross-field-bridges.md)) |
+| **Slow-breathing aid** | "Still awake?" button after a wake-up: dark, eyes-closed 4 s in / 6 s out pacer; Progress compares time to fall asleep with and without | Paced breathing and sleep-onset latency (Alaya 2026; Çufalı 2026 preprint), grade C; pacing is a design choice |
+| **Lucid plan** | "When I realise I'm dreaming I will first…" appended to MILD | Implementation intentions (Gollwitzer & Sheeran 2006), B generic / D lucid-specific |
+| **Cue-first daytime checks** | Reality checks start with the cue sound; weekly count | Spaced pairing; grade D |
 | **Wearable mode** (later) | Watch REM estimate; EEG headband for REM + LRLR verification | Mallela & Mallett 2024; multi-centre study |
 
 ## The daily loop (what the user sees)

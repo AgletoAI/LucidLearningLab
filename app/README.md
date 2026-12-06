@@ -37,6 +37,7 @@ These come from the research. The evidence grades are in the [research notes](..
 3. **After the technique, fall back asleep fast.** If you're slow to fall asleep, the wake period gets shorter.
 4. **Reality checks are only a support habit.** On their own they don't work.
 5. **Sound cues are optional and labelled as experimental.** At bedtime you practise 8 quick reality checks (nose pinch, "how did I get here?"), each started by the cue sound. The same sound then plays softly while you sleep, and a morning check-in turns it down if it woke you.
+   **Dream seed (optional):** on a wake-up night you can pick a theme to expect. A soft prompt (an on-device voice, or your own recording) repeats it at 3, 6, 10 and 15 minutes after you go back to bed, then stays silent so it can't keep you awake. The morning asks whether it showed up, and Progress keeps the tally. Grade C at best, and untested for lucidity: the app shows you your own numbers instead of promising anything. **Slow breathing:** if you can't get back to sleep, one tap starts a dark, eyes-closed breathing pacer. **Lucid plan:** one optional line ("when I realise I'm dreaming I will first…") that ends the MILD script. Details and grades: [research/12](../research/12-cross-field-bridges.md).
 6. **Substances: information only.** The app never schedules, recommends or sells anything.
 7. **Safety is built in.** A health screen at the start puts some people on a gentle track with no
    night wake-ups. The app watches for nightmares, sleep paralysis and mood dips, and runs a monthly check-in.

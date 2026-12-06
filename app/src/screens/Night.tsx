@@ -7,10 +7,11 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { go } from '../app';
-import { runGuide, type GuideHandle, type Step } from '../audio/speech';
-import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
-import { CUE_TRAINING_ROUNDS, mildScript, realityCueScript, scriptSeconds, ssildScript } from '../content/scripts';
-import { alarmFromStart, remCueTimes, nextCueVolume, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
+import { playBlob, runGuide, speakQuietly, type GuideHandle, type Step } from '../audio/speech';
+import { breathTick, lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
+import { loadAudio } from '../db';
+import { CUE_TRAINING_ROUNDS, mildScript, realityCueScript, scriptSeconds, seedPromptText, seedTail, ssildScript } from '../content/scripts';
+import { alarmFromStart, remCueTimes, nextCueVolume, nextSeedPrompt, seedSuggestions, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
 import { isNativeApp, ringingAlarm, syncNative } from '../platform/notify';
 import { releaseRinging, stopRinging } from '../platform/reliability';
@@ -20,7 +21,7 @@ import type { Data, NightLog, Profile, Technique } from '../types';
 import { HoldButton, ProgressBar } from '../ui/kit';
 import { DreamForm } from './Capture';
 
-type Stage = 'evening' | 'cue-training' | 'practice' | 'sleeping' | 'alarm' | 'capture' | 'wake' | 'technique' | 'guiding' | 'morning';
+type Stage = 'evening' | 'cue-training' | 'practice' | 'breathing' | 'sleeping' | 'alarm' | 'capture' | 'wake' | 'technique' | 'guiding' | 'morning';
 
 interface Session {
   night: string;
@@ -36,6 +37,11 @@ interface Session {
   /** Nights without a wake-up: when to play sound cues (epoch ms), and how many have played. */
   cueTimes?: number[];
   cuesPlayed?: number;
+  /** Tonight's dream seed (a theme to incubate) and how many sleep-onset prompts have played. */
+  seed?: string;
+  seedPlayed?: number;
+  /** Used the slow-breathing aid tonight. */
+  assist?: boolean;
 }
 
 const KEY = 'lll-night-session';
@@ -106,6 +112,7 @@ export function Night() {
       date: s.night, wbtbPlanned: s.wbtb, wbtbDone: false, skippedReason: null,
       alarmAt: s.alarmAt ? new Date(s.alarmAt).toISOString() : null,
       wakeMinutesPlanned: s.wakeMinutes, wakeMinutesActual: null, technique: s.wbtb ? s.technique : null, cue: s.cue,
+      seed: s.seed ?? null, onsetAssist: !!s.assist,
       fellAsleepMin: null, ...prev, ...patch,
     });
   };
@@ -139,6 +146,7 @@ export function Night() {
           update({ stage: 'sleeping' });
         }} />
     );
+    case 'breathing': return <Breathing c={c} />;
     case 'sleeping': return <Sleeping c={c} />;
     case 'alarm': return <Alarm c={c} />;
     case 'capture': return <NightCapture c={c} />;
@@ -146,7 +154,10 @@ export function Night() {
     case 'technique': return <TechniqueIntro c={c} />;
     case 'guiding': return (
       <Guided p={p} title={s.technique.toUpperCase()}
-        steps={s.technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null) : ssildScript()}
+        steps={[
+          ...(s.technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null, p.lucidGoal) : ssildScript()),
+          ...seedTail(s.seed),
+        ]}
         onDone={() => update({ stage: 'sleeping', alarmAt: null })} />
     );
     default: return <Morning c={c} />;
@@ -160,6 +171,7 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
   const [intent, setIntent] = useState(false);
   const alarmPreview = s.wbtb ? alarmFromStart(p, new Date(), s.wakeMinutes) : null;
   const signs = dreamsigns(data.dreams).slice(0, 5).map((x) => x.tag);
+  const seedIdeas = useMemo(() => seedSuggestions(data.dreams), [data.dreams.length]);
   return (
     <div class="app">
       <div class="row spread">
@@ -188,6 +200,24 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
         <p style="font-size:1.2rem">"Tonight I will remember my dreams{data.state.phase !== 'foundation' ? ', and I will notice when I\'m dreaming' : ''}."</p>
         <p class="small muted">{p.plans.evening}</p>
         {signs.length > 0 && <p class="small">Watch for your dreamsigns: <b>{signs.join(', ')}</b></p>}
+        <p class="small muted">You're safe, and your body knows how to sleep. If you wake, you'll settle back easily. (A recent sleep-science hypothesis: what you think about before bed keeps running quietly in sleep, so choose a calm thought.)</p>
+        <div class="field" style="margin-top:12px">
+          <label class="small"><b>Dream seed (optional)</b>: a theme to expect in tonight's dream</label>
+          <input value={s.seed ?? ''} maxLength={40} placeholder="e.g. my old school" aria-label="Dream seed"
+            onInput={(e) => c.update({ seed: (e.target as HTMLInputElement).value })} />
+          {seedIdeas.length > 0 && (
+            <div class="chips" style="margin-top:6px">
+              {seedIdeas.map((t) => <button type="button" class="chip" key={t} aria-pressed={s.seed === t} onClick={() => c.update({ seed: s.seed === t ? '' : t })}>{t}</button>)}
+            </div>
+          )}
+          {s.seed?.trim() && (
+            <p class="small muted" style="margin-top:6px">
+              {s.wbtb
+                ? `After your wake-up, a soft voice will remind you of it as you fall back asleep. If "${s.seed.trim()}" turns up in a dream, that is your cue to check.`
+                : `Hold a picture of "${s.seed.trim()}" as you fall asleep. If it turns up in a dream, that is your cue to check.`}
+            </p>
+          )}
+        </div>
         <button class={`btn block ${intent ? '' : 'primary'}`} onClick={() => setIntent(true)}>{intent ? '✓ Intention set' : 'I\'ve said it and meant it'}</button>
       </section>
       <section class="card">
@@ -253,6 +283,23 @@ function Sleeping({ c }: { c: Ctx }) {
     if (k !== (s.cuesPlayed ?? 0)) c.update({ cuesPlayed: k });
   }, [minute]);
 
+  // Dream-seed prompts around sleep onset after the wake-up (research/12): the
+  // user's own recorded voice if they made one, else an on-device voice. A few
+  // soft prompts, then silence, so they never keep anyone awake.
+  useEffect(() => {
+    if (!s.backToBedAt || !(s.seed?.trim() || p.ownVoiceId) || p.seedPrompts === false) return;
+    const next = nextSeedPrompt((Date.now() - s.backToBedAt) / 60000, s.seedPlayed ?? 0);
+    if (next.play) {
+      const volume = Math.max(0.1, p.cue.volume * 0.6);
+      void (async () => {
+        const own = p.ownVoiceId ? await loadAudio(p.ownVoiceId) : null;
+        if (own) playBlob(own, volume);
+        else if (s.seed?.trim()) speakQuietly(seedPromptText(s.seed), p.voiceURI, volume);
+      })();
+    }
+    if (next.played !== (s.seedPlayed ?? 0)) c.update({ seedPlayed: next.played });
+  }, [minute]);
+
   const after = s.backToBedAt !== null;
   const remCues = !after && !s.alarmAt && s.cue && (s.cueTimes?.length ?? 0) > 0;
   return (
@@ -266,11 +313,57 @@ function Sleeping({ c }: { c: Ctx }) {
       </p>
       <div style="height:30vh" />
       <div class="stack" style="width:100%;max-width:420px">
+        {after && (
+          <button class="btn ghost" onClick={() => { unlockAudio(); c.update({ stage: 'breathing', assist: true }); }}>
+            Still awake? Slow breathing
+          </button>
+        )}
         <HoldButton seconds={2} class="block" onDone={() => {
           if (s.wbtb || s.backToBedAt) void c.logNight({ wbtbDone: !!s.backToBedAt });
           c.update({ stage: 'morning' });
         }}>☀ Hold: I'm up for the day</HoldButton>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Back-to-sleep aid. Falling asleep quickly after the technique is the
+ * strongest success predictor (ILDIS), and slow paced breathing is a standard,
+ * evidence-based way to settle (research/12). About 6 breaths a minute:
+ * 4 s in, 6 s out, a soft low tick at each change, eyes closed.
+ */
+const BREATH_IN = 4;
+const BREATH_OUT = 6;
+const BREATH_MIN = 5;
+
+function Breathing({ c }: { c: Ctx }) {
+  const { p } = c;
+  const [phase, setPhase] = useState<'in' | 'out'>('in');
+  const [left, setLeft] = useState(BREATH_MIN * 60);
+  useEffect(() => {
+    let alive = true;
+    let timer = 0;
+    const vol = Math.max(0.03, p.cue.volume * 0.15);
+    const run = (ph: 'in' | 'out') => {
+      if (!alive) return;
+      setPhase(ph);
+      breathTick(ph === 'in', vol);
+      timer = window.setTimeout(() => run(ph === 'in' ? 'out' : 'in'), (ph === 'in' ? BREATH_IN : BREATH_OUT) * 1000);
+    };
+    run('in');
+    const tick = window.setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000);
+    return () => { alive = false; window.clearTimeout(timer); window.clearInterval(tick); };
+  }, []);
+  useEffect(() => { if (left === 0) back(); }, [left === 0]);
+  const back = () => { void c.logNight({ onsetAssist: true }); c.update({ stage: 'sleeping' }); };
+  return (
+    <div class="night">
+      <p class="muted small">Slow breathing</p>
+      <div style={`width:56vmin;height:56vmin;max-width:240px;max-height:240px;border-radius:50%;background:radial-gradient(circle,rgba(124,108,255,.35),rgba(124,108,255,.08));transform:scale(${phase === 'in' ? 1 : 0.55});transition:transform ${phase === 'in' ? BREATH_IN : BREATH_OUT}s ease-in-out`} />
+      <p style="opacity:.6">{phase === 'in' ? 'Breathe in…' : 'Slowly out…'}</p>
+      <p class="small muted" style="max-width:320px">Eyes closed is fine. Let thoughts drift. You can hold your dream seed lightly, or nothing at all.</p>
+      <button class="btn ghost" onClick={back}>Back to sleep</button>
     </div>
   );
 }
@@ -367,7 +460,8 @@ function WakePeriod({ c }: { c: Ctx }) {
           {p.treat && <li>Enjoy your treat: {p.treat}</li>}
           {signs.length > 0 && <li>Review your dreamsigns: {signs.join(', ')}</li>}
           {!shown && <li>Re-read your last dream and look for the odd moments.</li>}
-          <li>Decide what you'll do first when you become lucid (start with the eye signal).</li>
+          <li>{p.lucidGoal?.trim() ? <>When you become lucid: the eye signal, then <b>{p.lucidGoal.trim()}</b>.</> : 'Decide what you\'ll do first when you become lucid (start with the eye signal).'}</li>
+          {s.seed?.trim() && <li>Tonight\'s dream seed: <b>{s.seed.trim()}</b>. Picture it.</li>}
           <li>{s.technique === 'mild' ? 'Tonight: MILD. Pick the dream you will replay.' : 'Tonight: SSILD. Sight, sound, body.'}</li>
         </ul>
       </section>
@@ -443,6 +537,10 @@ function Morning({ c }: { c: Ctx }) {
   const { s, p } = c;
   const cued = s.cue && (s.backToBedAt !== null || (s.cuesPlayed ?? 0) > 0);
   const [answered, setAnswered] = useState<string | null>(null);
+  const [seedAnswer, setSeedAnswer] = useState<boolean | null>(null);
+  const seed = s.seed?.trim();
+  // A measurable early win: did the seed you chose show up? (research/12)
+  const answerSeed = async (appeared: boolean) => { setSeedAnswer(appeared); await c.logNight({ seed, seedAppeared: appeared }); };
   // Intensity calibration (research/05): a cue that wakes you is too loud.
   const answer = async (woke: boolean) => {
     await c.logNight({ cueWoke: woke });
@@ -457,6 +555,19 @@ function Morning({ c }: { c: Ctx }) {
     <div class="night">
       <h2>Good morning</h2>
       <p>Before you move: replay your dreams.</p>
+      {seed && (
+        <section class="card small" style="max-width:420px">
+          {seedAnswer === null ? (
+            <>
+              <p>Did <b>{seed}</b> show up in a dream you remember?</p>
+              <div class="row">
+                <button class="btn" onClick={() => answerSeed(true)}>Yes</button>
+                <button class="btn" onClick={() => answerSeed(false)}>Not that I remember</button>
+              </div>
+            </>
+          ) : seedAnswer ? <p>Nice. You steered a dream. That is the same skill, one step before lucidity.</p> : <p>That's normal. Seeds take practice, and many dreams are forgotten. Try again.</p>}
+        </section>
+      )}
       {cued && (
         <section class="card small" style="max-width:420px">
           {answered ?? (

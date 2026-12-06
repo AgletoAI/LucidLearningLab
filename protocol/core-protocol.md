@@ -72,7 +72,14 @@ SSILD once while falling asleep at night (familiarisation; no alarm).
 5. **Fall asleep quickly** — a success predictor in both big field studies
    (NALDIS, ILDIS; [02](../research/02-induction-techniques.md)). Drifting off
    mid-technique is fine. If the user lies awake
-   > 20 min, next time shorten the wake period.
+   > 20 min, next time shorten the wake period. A **slow-breathing aid** (4 s in,
+   6 s out, soft ticks, eyes closed) is one tap away for nights when sleep won't
+   come (Grade C aim; pacing is a design choice, [12](../research/12-cross-field-bridges.md)).
+   Optional **dream seed**: a theme chosen in the evening that ends the guided
+   technique and is prompted softly at 3, 6, 10 and 15 minutes after returning to
+   bed, then silence (sleep-onset incubation, Grade C; effect on lucidity
+   untested). If the user has set a "when I'm lucid I will first…" plan, MILD
+   ends with it.
 6. Morning: log lucidity rating, near-lucid markers, sleep-onset estimate,
    sleep quality.
 
@@ -105,6 +112,10 @@ dreams arrive (research still to be done — see open questions).
   REM stretches. Never on the gentle track or the night after a wake-up; the
   morning asks whether a cue woke the user and lowers the volume if so.
   ([05](../research/05-cue-technology.md))
+- **Dream seed and own-voice prompt** (default on, opt-out): see WBTB step 5.
+  The seed's hit rate and the effect of the breathing aid on time to fall asleep
+  are shown to the user as their own data, never as a claim
+  ([12](../research/12-cross-field-bridges.md)).
 - **Wearable mode** (REM estimation, EEG headband verification): later.
 - **WILD/FILD** (advanced, sleep-paralysis risk): opt-in with psychoeducation.
 - **Weekend nap protocol**: for users who can't tolerate night wakes.

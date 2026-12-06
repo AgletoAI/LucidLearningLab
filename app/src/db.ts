@@ -114,10 +114,12 @@ function base64ToBlob(b64: string, type: string): Blob {
 export async function exportAll(data: Data, includeAudio: boolean): Promise<ExportFile> {
   const audio: ExportFile['audio'] = {};
   if (includeAudio) {
-    for (const d of data.dreams) {
-      if (!d.audioId) continue;
-      const blob = await loadAudio(d.audioId);
-      if (blob) audio[d.audioId] = { type: blob.type, base64: await blobToBase64(blob) };
+    // Voice notes, plus the user's own-voice sleep prompt (research/12), so a restore keeps both.
+    const ids = [...data.dreams.map((d) => d.audioId), data.profile?.ownVoiceId];
+    for (const id of ids) {
+      if (!id) continue;
+      const blob = await loadAudio(id);
+      if (blob) audio[id] = { type: blob.type, base64: await blobToBase64(blob) };
     }
   }
   return { app: 'lucid-learning-lab', version: 1, exportedAt: new Date().toISOString(), data, audio };
