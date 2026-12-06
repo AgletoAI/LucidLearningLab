@@ -68,7 +68,7 @@ export function Review() {
       <TopBar title="Weekly review" back="today" />
       <p class="small muted">Dream {i + 1} of {queue.length} from this week · about a minute each</p>
       <Card title={d.date}>
-        <p style="white-space:pre-wrap">{d.text.trim() || '🎙 Voice note (listen in the Journal)'}</p>
+        <p style="white-space:pre-wrap">{d.text.trim() || 'Voice note (listen in the Journal)'}</p>
       </Card>
       <Card title="Who, where, and what was odd?">
         <p class="small muted">A few words each: people, places, feelings, impossible things. Repeats become your dreamsigns.</p>

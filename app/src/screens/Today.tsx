@@ -115,7 +115,7 @@ export function Today() {
         <Card tone={capturedToday ? undefined : 'highlight'} title={capturedToday ? 'Morning ✓' : isMorning ? 'Good morning — capture first' : "You haven't logged today"}>
           {!capturedToday && <p class="small muted">{isMorning ? p.plans.morning : 'Record a dream you remember, or tap "No dream" to keep your chain going.'}</p>}
           <div class="stack">
-            <a class="btn big primary" href="#/capture">✍ Record a dream</a>
+            <a class="btn big primary" href="#/capture">Record a dream</a>
             {!capturedToday && (
               <NoDreamButton onLog={() => store.saveMorning({ date: today, noRecall: true, sleepQuality: 0, energy: 0, mood: 0 })} />
             )}
@@ -206,7 +206,7 @@ function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store;
     <Card title={plan.wbtb ? alarm ? `Tonight: wake-up at about ${alarm}` : 'Tonight: wake-up session' : 'Tonight'}>
       <p class="small">{plan.reason}</p>
       {shortOnly && (
-        <p class="small">💡 Lights out by <b>{clockOf(deadline.getHours() * 60 + deadline.getMinutes())}</b> and the app can use the later (6 h) wake-up. An earlier wake-up did worse in a sleep-lab comparison.</p>
+        <p class="small"><b>Tip:</b> lights out by <b>{clockOf(deadline.getHours() * 60 + deadline.getMinutes())}</b> and the app can use the later (6 h) wake-up. An earlier wake-up did worse in a sleep-lab comparison.</p>
       )}
       {plan.wbtb && (
         <p class="small muted">Technique: <b>{plan.technique.toUpperCase()}</b> · awake for about {plan.wakeMinutes} min{plan.cue ? ' · sound cues on' : ''}</p>
@@ -215,7 +215,7 @@ function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store;
         <p class="small muted">Sound cues on: reality-check training at bedtime, then soft cues late in the night.</p>
       )}
       <div class="stack">
-        <a class="btn block primary" href="#/night">🌙 Evening routine & Night mode</a>
+        <a class="btn block primary" href="#/night">Evening routine & Night mode</a>
         {plan.wbtb && !confirmSkip && (
           p.commitment === 1
             ? <button class="btn block ghost" onClick={skip}>Skip tonight</button>

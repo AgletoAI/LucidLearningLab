@@ -1,3 +1,4 @@
+import { Icon } from './icons';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { loadAudio, saveAudio } from '../db';
 import { newId } from '../store';
@@ -76,12 +77,12 @@ export function Recorder(p: { audioId: string | null; onChange: (id: string | nu
           <span class="rec"><span class="dot" /> Recording {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} — tap to stop</span>
         </button>
       ) : (
-        <button type="button" class="btn big" onClick={start}>🎙 {p.audioId ? 'Record again' : 'Record a voice note'}</button>
+        <button type="button" class="btn big" onClick={start}><Icon name="mic" />{p.audioId ? 'Record again' : 'Record a voice note'}</button>
       )}
       {url && !rec && (
         <div class="row">
           <audio controls src={url} style="flex:1" />
-          <button type="button" class="btn ghost" onClick={() => p.onChange(null)} aria-label="Remove voice note">✕</button>
+          <button type="button" class="btn ghost" onClick={() => p.onChange(null)} aria-label="Remove voice note"><Icon name="close" /></button>
         </div>
       )}
       {error && <div class="small" style="color:var(--warn)">{error}</div>}

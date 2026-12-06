@@ -123,6 +123,7 @@ CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the tests, b
 | `src/screens/Night.tsx` | Night mode: evening → sleeping → alarm → capture → wake → technique → morning. Survives reloads. |
 | `src/content/` | Guided scripts and lessons, each lesson with its evidence label. |
 | `src/audio/` | Synthesised tones (no audio files) and on-device speech. |
+| `src/ui/` | Shared pieces: cards, buttons (including hold-to-confirm), the voice recorder, and the icon set (`icons.tsx`). Look and rules: [`product/design-system.md`](../product/design-system.md). |
 | `src/db.ts`, `src/store.ts` | IndexedDB storage, export and import. |
 | `src/platform/backup.ts`, `reliability.ts` | Backup files and storage persistence; Android alarm health checks. |
 | `android/` | Capacitor Android project: a wake-up alarm that uses `setAlarmClock()` and rings until opened (survives reboots), keep-awake and alarm-reliability plugins, no network permission. |

@@ -48,7 +48,7 @@ public class WakeAlarmReceiver extends BroadcastReceiver {
 
         boolean repeat = intent.getIntExtra("repeat", 0) > 0;
         NotificationCompat.Builder b = new NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_moon)
+                .setSmallIcon(R.drawable.ic_stat_lucid)
                 .setContentTitle(repeat ? "Still time to wake up" : "Wake-up time")
                 .setContentText("Open the app to start your wake-up session, or skip tonight from there.")
                 .setCategory(NotificationCompat.CATEGORY_ALARM)

@@ -4,6 +4,7 @@
  * do the technique and nap. The alarm is capped at 90 minutes so the nap
  * doesn't eat into the night's sleep.
  */
+import { Icon } from '../ui/icons';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { go } from '../app';
 import { startAlarm, unlockAudio } from '../audio/tones';
@@ -77,7 +78,7 @@ function StayUp(p: { s: NapSession; technique: string; signs: string[]; onReady:
   const left = Math.max(0, Math.round((p.s.upStartedAt + RULES.napUpMinutes * 60_000 - now) / 1000));
   return (
     <div class="app">
-      <div class="row spread"><button class="icon-btn" onClick={p.onCancel} aria-label="Cancel">←</button><b>Morning nap</b><span /></div>
+      <div class="row spread"><button class="icon-btn" onClick={p.onCancel} aria-label="Cancel"><Icon name="back" /></button><b>Morning nap</b><span /></div>
       <section class="card">
         <h2>{left > 0 ? `Stay up: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Ready for your nap'}</h2>
         <p class="small">In an early report from the Lucidity Institute, about an hour awake before a morning nap made lucid dreams more likely. Lab studies of morning naps have worked too; at home the evidence is weaker.</p>
