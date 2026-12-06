@@ -59,6 +59,42 @@ reactivates the trained mindset.
 - Practical risk: cues that are too loud/bright wake the sleeper; too soft and
   they are not perceived. **Intensity calibration** per user is necessary.
 
+### What the app's cue training does, and the evidence behind each part
+
+The bedtime routine is **8 rounds**. Each starts with the cue sound, then a nose
+pinch ("try to breathe in"), "how did I get here?", and one rotating check
+(hands, text, sounds, what you did earlier).
+
+| Part | Basis | Grade |
+|------|-------|-------|
+| Pair a distinctive sound with a lucidity mindset before sleep, then replay it in sleep | Carr 2023, Konkoly 2024 (training audio links the sound to carefully analysing one's experience); multi-centre preprint | B (contested add-on, see above) |
+| Cue starts each check, so the sound itself becomes the trigger | Same pairing logic; the number of rounds (8) is a **design choice, not a tested dose** | D for the count |
+| Nose-pinch breathing test | ILDIS "RT Breath" group: 1.0% → 10.8% lucid nights, no better than MILD without checks (`02`). Works as a test because breathing through a pinched nose is often possible in dreams | B (as a check), weak as an inducer |
+| "How did I get here?" | Practitioner method (checking the continuity of the story); no controlled test found | D |
+| Rotating prompts | Rote, identical checks do nothing (`02`); varied, genuine questions are the recommended form | C |
+
+Honest summary: the cue-and-mindset pairing is the best-supported piece, the
+checks themselves are a weak lever on their own, and the dose is a guess. The
+app logs a "heard the cue in a dream" marker so users can see whether it works
+for them.
+
+### Cue timing without a wake-up (app design)
+
+After a wake-up the app plays cues from 20 to 80 minutes after going back to
+bed, every 7 minutes (as before). On other nights it has no REM detector, so it
+estimates: REM comes in roughly 90-minute cycles that lengthen toward morning,
+so it plays **two cues a minute apart in each of the last two cycles** that end
+at least 4.5 h after sleep onset, placing them about 15 minutes before each
+cycle's end and keeping clear of the wake time. Cycle length varies between
+people and nights, so some cues will miss. Grade D (estimate). The aim is to
+reactivate during REM without a wearable; Phase B wearables would replace it.
+Cues are not played on the gentle track, during a pause or distress flag, or
+on the night after a wake-up (sleep protection, `08`).
+
+**Intensity calibration:** each morning after a cue night the app asks whether
+a cue woke the user; "yes" cuts the volume by 30% (floor 5%). The multi-centre
+preprint found cues disturbed sleep in about 24% of cued REM periods.
+
 ### Product implications
 
 - **Phase A (phone only):** TLR-lite. Pre-sleep cue training session; cue

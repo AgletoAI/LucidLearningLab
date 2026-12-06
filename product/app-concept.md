@@ -26,7 +26,7 @@ founder's own ideas, not a finished spec.
 | **Buddy / cohort** | Weekly summary to a chosen partner; optional small groups | Supportive accountability |
 | **Safety layer** | Onboarding screen; daily sleepiness/mood; monthly dissociation check; auto-throttle; pause | [08](../research/08-safety.md) |
 | **Personal lab** | Guided N-of-1 experiments with honest uncertainty | [10](../research/10-measurement.md) |
-| **TLR-lite** (opt-in) | Pre-sleep cue training + calibrated audio cues after WBTB | Konkoly 2024 (home); contested |
+| **TLR-lite** (opt-in) | 8-round bedtime reality-check training tied to a sound cue; the same cue replayed after WBTB or in estimated late-night REM; morning "did it wake you?" volume calibration | Konkoly 2024 (home), Carr 2023; contested. Dose of 8 and REM estimate are design choices |
 | **Wearable mode** (later) | Watch REM estimate; EEG headband for REM + LRLR verification | Mallela & Mallett 2024; multi-centre study |
 
 ## The daily loop (what the user sees)

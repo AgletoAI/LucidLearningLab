@@ -20,6 +20,7 @@ export const MARKER_LABEL: Record<Marker, string> = {
   'rc-in-dream': 'Did a reality check in the dream',
   'false-awakening': 'Dreamt I woke up',
   lrlr: 'Did the eye signal',
+  'heard-cue': 'Heard the sound cue in the dream',
   nightmare: 'Nightmare',
   'sleep-paralysis': 'Sleep paralysis',
 };

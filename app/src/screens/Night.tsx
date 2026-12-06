@@ -9,8 +9,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { go } from '../app';
 import { runGuide, type GuideHandle, type Step } from '../audio/speech';
 import { lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
-import { cueTrainingScript, mildScript, scriptSeconds, ssildScript } from '../content/scripts';
-import { alarmFromStart, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
+import { CUE_TRAINING_ROUNDS, mildScript, realityCueScript, scriptSeconds, ssildScript } from '../content/scripts';
+import { alarmFromStart, remCueTimes, nextCueVolume, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
 import { clockOf, dateKey, tonightKey } from '../engine/time';
 import { isNativeApp, ringingAlarm, syncNative } from '../platform/notify';
 import { releaseRinging, stopRinging } from '../platform/reliability';
@@ -33,6 +33,9 @@ interface Session {
   wakeStartedAt: number | null;
   backToBedAt: number | null;
   wakeMinutes: number;
+  /** Nights without a wake-up: when to play sound cues (epoch ms), and how many have played. */
+  cueTimes?: number[];
+  cuesPlayed?: number;
 }
 
 const KEY = 'lll-night-session';
@@ -83,7 +86,7 @@ export function Night() {
       return n;
     }
     return existing ?? {
-      night: tonight, stage: 'evening', wbtb: plan.wbtb, technique: plan.technique, cue: plan.wbtb && plan.cue,
+      night: tonight, stage: 'evening', wbtb: plan.wbtb, technique: plan.technique, cue: plan.cue,
       alarmAt: null, startedAt: Date.now(), wakeStartedAt: null, backToBedAt: null, wakeMinutes: plan.wakeMinutes,
     };
   });
@@ -109,11 +112,13 @@ export function Night() {
 
   const startSleeping = () => {
     const start = new Date();
-    if (!s.wbtb) { update({ stage: 'sleeping', startedAt: start.getTime() }); return; }
+    // No wake-up tonight: cues go in the estimated late-night REM periods instead.
+    const remCues = () => (s.cue ? { cueTimes: remCueTimes(p, start).map((d) => d.getTime()), cuesPlayed: 0 } : {});
+    if (!s.wbtb) { update({ stage: 'sleeping', startedAt: start.getTime(), ...remCues() }); return; }
     const alarm = alarmFromStart(p, start, s.wakeMinutes);
     if (!alarm) {
       void logNight({ skippedReason: 'Went to bed too late for a wake-up' });
-      update({ stage: 'sleeping', wbtb: false, cue: false, alarmAt: null, startedAt: start.getTime() });
+      update({ stage: 'sleeping', wbtb: false, alarmAt: null, startedAt: start.getTime(), ...remCues() });
       return;
     }
     void logNight({ alarmAt: alarm.toISOString() });
@@ -125,7 +130,7 @@ export function Night() {
 
   switch (s.stage) {
     case 'evening': return <Evening c={c} />;
-    case 'cue-training': return <Guided p={p} steps={cueTrainingScript()} title="Cue training" cueAtChimes onDone={startSleeping} />;
+    case 'cue-training': return <Guided p={p} steps={realityCueScript()} title="Reality-check cue training" onDone={startSleeping} />;
     case 'practice': return (
       // Bedtime familiarisation (protocol Phase 1): learn SSILD before it matters at 4 a.m.
       <Guided p={p} title="SSILD practice" steps={ssildScript()}
@@ -199,12 +204,12 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
       </section>
       <div class="stack">
         {s.cue && (
-          <button class="btn big" disabled={!intent} onClick={() => { unlockAudio(); c.update({ stage: 'cue-training' }); }}>
-            3 · Cue training (1 min), then sleep
+          <button class="btn big primary" disabled={!intent} onClick={() => { unlockAudio(); c.update({ stage: 'cue-training' }); }}>
+            3 · Reality-check cue training ({CUE_TRAINING_ROUNDS} rounds, ~{Math.round(scriptSeconds(realityCueScript()) / 60)} min), then sleep
           </button>
         )}
         {!s.wbtb && (
-          <button class={`btn big ${(data.state.bedtimePractices ?? 0) === 0 ? 'primary' : ''}`} disabled={!intent}
+          <button class={`btn big ${!s.cue && (data.state.bedtimePractices ?? 0) === 0 ? 'primary' : ''}`} disabled={!intent}
             onClick={() => { unlockAudio(); c.startSleeping(); c.update({ stage: 'practice' }); }}>
             🎧 Lights out with guided SSILD{(data.state.bedtimePractices ?? 0) === 0 ? ' (recommended once)' : ''}
           </button>
@@ -229,19 +234,35 @@ function Sleeping({ c }: { c: Ctx }) {
     if (s.alarmAt && now >= s.alarmAt && !s.wakeStartedAt) c.update({ stage: 'alarm' });
   }, [now >= (s.alarmAt ?? Infinity)]);
 
-  // TLR-lite: soft cues every 7 min from 20 to 80 min after going back to bed (05-cue-technology).
+  // TLR-lite (05-cue-technology). After a wake-up: soft cues every 7 min from
+  // 20 to 80 min after going back to bed. Other nights: the planned REM cues.
   useEffect(() => {
-    if (!s.cue || !s.backToBedAt) return;
-    const elapsed = Math.floor((Date.now() - s.backToBedAt) / 60000);
-    if (elapsed >= 20 && elapsed <= 80 && (elapsed - 20) % 7 === 0) lucidityCue(p.cue.volume * 0.5);
+    if (!s.cue) return;
+    if (s.backToBedAt) {
+      const elapsed = Math.floor((Date.now() - s.backToBedAt) / 60000);
+      if (elapsed >= 20 && elapsed <= 80 && (elapsed - 20) % 7 === 0) lucidityCue(p.cue.volume * 0.5);
+      return;
+    }
+    const times = s.cueTimes ?? [];
+    let k = s.cuesPlayed ?? 0;
+    // Play a due cue only if it's fresh; skip any missed (e.g. the phone slept).
+    while (k < times.length && now >= times[k]) {
+      if (now - times[k] < 3 * 60_000) lucidityCue(p.cue.volume * 0.5);
+      k++;
+    }
+    if (k !== (s.cuesPlayed ?? 0)) c.update({ cuesPlayed: k });
   }, [minute]);
 
   const after = s.backToBedAt !== null;
+  const remCues = !after && !s.alarmAt && s.cue && (s.cueTimes?.length ?? 0) > 0;
   return (
     <div class="night">
       <div class="clock">{fmt(now)}</div>
       <p class="muted">
-        {s.alarmAt ? `Wake-up at ${fmt(s.alarmAt)}` : after ? (s.cue ? 'Soft sound cues will play. When you hear one, notice you\'re dreaming.' : 'Sleep well.') : 'Sleep well. Capture your dreams when you wake.'}
+        {s.alarmAt ? `Wake-up at ${fmt(s.alarmAt)}`
+          : after ? (s.cue ? 'Soft sound cues will play. When you hear one, pinch your nose and ask how you got here.' : 'Sleep well.')
+          : remCues ? `Soft cues around ${fmt(s.cueTimes![0])} and ${fmt(s.cueTimes![s.cueTimes!.length - 1])}. When you hear one, pinch your nose and ask how you got here.`
+          : 'Sleep well. Capture your dreams when you wake.'}
       </p>
       <div style="height:30vh" />
       <div class="stack" style="width:100%;max-width:420px">
@@ -388,7 +409,7 @@ function TechniqueIntro({ c }: { c: Ctx }) {
   );
 }
 
-export function Guided(gp: { p: Profile; steps: Step[]; title: string; cueAtChimes?: boolean; onDone: () => void }) {
+export function Guided(gp: { p: Profile; steps: Step[]; title: string; onDone: () => void }) {
   const { p } = gp;
   const [i, setI] = useState(0);
   const handle = useRef<GuideHandle | null>(null);
@@ -397,10 +418,8 @@ export function Guided(gp: { p: Profile; steps: Step[]; title: string; cueAtChim
     const h = runGuide(gp.steps, {
       voiceURI: p.voiceURI,
       volume: 0.8,
-      onStep: (k) => {
-        setI(k);
-        if (gp.cueAtChimes && 'chime' in gp.steps[k]) lucidityCue(p.cue.volume);
-      },
+      cueVolume: p.cue.volume,
+      onStep: setI,
     });
     handle.current = h;
     void h.done.then(() => { if (!finished) { finished = true; gp.onDone(); } });
@@ -421,10 +440,37 @@ export function Guided(gp: { p: Profile; steps: Step[]; title: string; cueAtChim
 }
 
 function Morning({ c }: { c: Ctx }) {
+  const { s, p } = c;
+  const cued = s.cue && (s.backToBedAt !== null || (s.cuesPlayed ?? 0) > 0);
+  const [answered, setAnswered] = useState<string | null>(null);
+  // Intensity calibration (research/05): a cue that wakes you is too loud.
+  const answer = async (woke: boolean) => {
+    await c.logNight({ cueWoke: woke });
+    if (!woke) { setAnswered('Good. The volume stays as it is.'); return; }
+    const volume = nextCueVolume(p.cue.volume, true);
+    await c.store.setProfile({ ...p, cue: { ...p.cue, volume } });
+    setAnswered(volume < p.cue.volume
+      ? `Cue volume lowered to ${Math.round(volume * 100)}%.`
+      : 'The cue is already at its quietest. If it keeps waking you, turn cues off in Settings.');
+  };
   return (
     <div class="night">
       <h2>Good morning</h2>
       <p>Before you move: replay your dreams.</p>
+      {cued && (
+        <section class="card small" style="max-width:420px">
+          {answered ?? (
+            <>
+              <p>Did a sound cue wake you up?</p>
+              <div class="row">
+                <button class="btn" onClick={() => answer(true)}>Yes</button>
+                <button class="btn" onClick={() => answer(false)}>No / not that I noticed</button>
+              </div>
+              <p class="muted">Heard it inside a dream? Mark that on your dream.</p>
+            </>
+          )}
+        </section>
+      )}
       <button class="btn big primary" style="max-width:420px" onClick={() => c.end(true)}>Record now</button>
       <button class="btn ghost" style="margin-top:8px" onClick={async () => {
         // A "no dream" morning still counts towards the habit chain.

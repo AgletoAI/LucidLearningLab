@@ -198,6 +198,9 @@ function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store;
       {plan.wbtb && (
         <p class="small muted">Technique: <b>{plan.technique.toUpperCase()}</b> · awake for about {plan.wakeMinutes} min{plan.cue ? ' · sound cues on' : ''}</p>
       )}
+      {!plan.wbtb && plan.cue && (
+        <p class="small muted">Sound cues on: reality-check training at bedtime, then soft cues late in the night.</p>
+      )}
       <div class="stack">
         <a class="btn block primary" href="#/night">🌙 Evening routine & Night mode</a>
         {plan.wbtb && !confirmSkip && (

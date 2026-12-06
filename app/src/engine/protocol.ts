@@ -44,6 +44,21 @@ export const RULES = {
    * wake-up. A wake-up only pays off if the dream is remembered and recorded.
    */
   lapseDays: 3,
+  /**
+   * 05-cue-technology, TLR-lite without REM detection. On nights without a
+   * wake-up, cues go where REM is likely: near the end of the late (≥ 4.5 h)
+   * ~90-min cycles, in the last two before the wake time. Estimates only
+   * (cycles vary between ~70 and ~120 min), so a cue may land outside REM.
+   */
+  cueCycleMin: 90,
+  cueBeforeCycleEndMin: 15,
+  cueEarliestAfterOnsetMin: 270,
+  cueClearOfWakeMin: 20,
+  cueWindows: 2,
+  cuesPerWindow: 2,
+  /** A cue that wakes you is too loud: lower it by this factor next time (05: intensity calibration). */
+  cueWokeFactor: 0.7,
+  cueMinVolume: 0.05,
 } as const;
 
 export const defaultState = (today: DateKey): AppState => ({
@@ -281,13 +296,16 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
   const { profile, state } = data;
   const technique = chooseTechnique(data, morning);
   const base = { alarmOffsetMin: null, wakeMinutes: state.wakeMinutes, technique, cue: !!profile?.cue.enabled };
-  const no = (reason: string): NightPlan => ({ ...base, wbtb: false, cue: false, reason });
+  // Sound cues need no wake-up, so they may run on nights without one, but not
+  // when sleep needs protecting (gentle track, pause, distress, short or
+  // already-interrupted nights): a cue can wake you (research/05).
+  const no = (reason: string, cueOk = false): NightPlan => ({ ...base, wbtb: false, cue: cueOk && base.cue, reason });
 
   if (!profile) return no('Finish setup first.');
   if (isGentleTrack(profile)) return no('Gentle track: no night-time alarms. Focus on recall and techniques at bedtime.');
   if (isPaused(state, morning)) return no(state.pauseReason ?? 'Practice is paused.');
-  if (state.phase === 'foundation') return no('Building dream recall first. Wake-ups start once you remember 3+ dreams a week.');
-  if (state.skipNights.includes(morning)) return no('You chose to skip tonight.');
+  if (state.phase === 'foundation') return no('Building dream recall first. Wake-ups start once you remember 3+ dreams a week.', true);
+  if (state.skipNights.includes(morning)) return no('You chose to skip tonight.', true);
   if (distressSignal(data.dreams, addDays(morning, -1))) {
     return no('Nightmares or sleep paralysis came up twice this week, so night-time wake-ups are paused for now.');
   }
@@ -302,7 +320,7 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
   if (state.extraNights.includes(morning)) return yes('You asked for a wake-up tonight.');
 
   if (lapsed(data, morning)) {
-    return no('Welcome back. Log one morning first — wake-ups only pay off once you are remembering dreams again.');
+    return no('Welcome back. Log one morning first — wake-ups only pay off once you are remembering dreams again.', true);
   }
 
   const throttled = !!state.throttleUntil && morning <= state.throttleUntil;
@@ -311,7 +329,7 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
   if (used >= quota) {
     return no(throttled
       ? 'Your energy or mood has dipped, so wake-ups are limited to one a week for now.'
-      : `You've done your ${quota} wake-ups this week. Rest tonight.`);
+      : `You've done your ${quota} wake-ups this week. Rest tonight.`, true);
   }
   if (profile.sleepInDays.includes(weekday(morning))) return yes('You can sleep in tomorrow — ideal for a wake-up.');
 
@@ -323,7 +341,34 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
   if (usableSleepIns(profile, morning) < needed && spacing >= Math.floor(7 / quota)) {
     return yes('Spacing your wake-ups evenly through the week.');
   }
-  return no('Saving your wake-up for a morning when you can sleep in.');
+  return no('Saving your wake-up for a morning when you can sleep in.', true);
+}
+
+/**
+ * When to play sound cues on a night without a wake-up, given the lights-out
+ * time (see RULES.cue*). Empty when the night is too short for a late cycle.
+ */
+export function remCueTimes(profile: Profile, lightsOut: Date): Date[] {
+  const onset = lightsOut.getTime() + profile.sleepOnsetMin * 60_000;
+  const wake = new Date(lightsOut);
+  const w = minutesOf(profile.waketime);
+  wake.setHours(Math.floor(w / 60), w % 60, 0, 0);
+  if (wake.getTime() <= lightsOut.getTime()) wake.setDate(wake.getDate() + 1);
+  const latest = wake.getTime() - RULES.cueClearOfWakeMin * 60_000;
+  const centres: number[] = [];
+  for (let k = 1; ; k++) {
+    const t = onset + (k * RULES.cueCycleMin - RULES.cueBeforeCycleEndMin) * 60_000;
+    if (t > latest) break;
+    if (t - onset >= RULES.cueEarliestAfterOnsetMin * 60_000) centres.push(t);
+  }
+  return centres.slice(-RULES.cueWindows)
+    .flatMap((c) => Array.from({ length: RULES.cuesPerWindow }, (_, j) => new Date(c + j * 60_000)));
+}
+
+/** Cue volume after the morning check-in: lower it if a cue woke you. */
+export function nextCueVolume(volume: number, woke: boolean): number {
+  if (!woke) return volume;
+  return Math.max(RULES.cueMinVolume, Math.round(volume * RULES.cueWokeFactor * 100) / 100);
 }
 
 /**

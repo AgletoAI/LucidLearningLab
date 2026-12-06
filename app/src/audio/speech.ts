@@ -3,7 +3,7 @@
  * text to a cloud service (localService === false) are never used. If no local
  * voice exists, the guide uses chimes instead (11-app-platform).
  */
-import { chime } from './tones';
+import { chime, lucidityCue } from './tones';
 
 export function localVoices(): SpeechSynthesisVoice[] {
   if (!('speechSynthesis' in window)) return [];
@@ -30,11 +30,12 @@ export function pickVoice(uri: string | null): SpeechSynthesisVoice | null {
 export type Step =
   | { say: string }
   | { pause: number } // seconds
-  | { chime: true };
+  | { chime: true }
+  | { cue: true }; // the lucidity cue (TLR), at the user's cue volume
 
 export interface GuideHandle { stop: () => void; done: Promise<void> }
 
-export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume: number; onStep?: (i: number) => void }): GuideHandle {
+export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume: number; cueVolume?: number; onStep?: (i: number) => void }): GuideHandle {
   let cancelled = false;
   let timer = 0;
   let wakeUp: (() => void) | null = null;
@@ -63,6 +64,7 @@ export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume:
       const s = steps[i];
       if ('say' in s) await speak(s.say);
       else if ('pause' in s) await wait(s.pause);
+      else if ('cue' in s) { lucidityCue(opts.cueVolume ?? opts.volume * 0.5); await wait(1.5); }
       else chime(opts.volume * 0.5);
     }
   })();
