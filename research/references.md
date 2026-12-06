@@ -16,12 +16,13 @@ check the full text before quoting numbers to users.
 
 - ✅ Aspy, D. J., Delfabbro, P., Proeve, M., & Mohr, P. (2017). Reality testing and the mnemonic induction of lucid dreams: Findings from the national Australian lucid dream induction study. *Dreaming, 27*(3), 206–231. doi:10.1037/drm0000059
 - ✅ Adventure-Heart (Aspy), D. J. (2020). Findings from the International Lucid Dream Induction Study. *Frontiers in Psychology, 11*, 1746. doi:10.3389/fpsyg.2020.01746
+- ✅ Bonamino, C., & Peters, E. (2026). Lucid dream control: Mechanisms, challenges and future directions. *Journal of Sleep Research, 35*(6), e70449. doi:10.1111/jsr.70449 (PMC13819723; full text read)
 - ✅ Erlacher, D., & Stumbrys, T. (2020). Wake up, work on dreams, back to bed and lucid dream: A sleep laboratory study. *Frontiers in Psychology, 11*, 1383. doi:10.3389/fpsyg.2020.01383
 - 🔍 LaBerge, S., Phillips, L., & Levitan, L. (1994). An hour of wakefulness before morning naps makes lucidity more likely. *NightLight, 6*(3).
 - 🔍 Levitan, L. (1989, 1990). Reports in *NightLight* (Lucidity Institute) on reality testing vs autosuggestion and wake duration before naps.
 - ✅ Schredl, M. (2025). Testing the effectiveness of two lucid dream induction methods: A four-week diary study. *International Journal of Dream Research, 18*(2), 201–206. doi:10.11588/ijodr.2025.2.110523
 - ✅ Schredl, M., & Göritz, A. S. (2025). Stability of lucid dream frequency and lucid dreaming skills over a 7-year period. *Imagination, Cognition and Personality, 45*(1).
-- 🔍 Erlacher, D., Furrer, S., Ineichen, S., Braillard, L., & Schmid, M. (2022). Combining wake-up-back-to-bed with cognitive induction techniques: Does earlier sleep interruption reduce lucid dream induction rate? *Clocks & Sleep, 4*(2), 21. doi:10.3390/clockssleep4020021
+- ✅ Erlacher, D., Furrer, V., Ineichen, M., Braillard, J., & Schmid, D. (2022). Combining wake-up-back-to-bed with cognitive induction techniques: Does earlier sleep interruption reduce lucid dream induction rate? *Clocks & Sleep, 4*(2), 230–239. doi:10.3390/clockssleep4020021 (PMC9149976)
 - 🔍 Unidentified (≤2025). SSILD induction in 80 young adults over three EEG-monitored nights: no increase in lucid dream frequency or REM duration. Abstract quoted in a 2025 review ("The Clinical Neuroscience of Lucid Dreaming"). Authors and journal not yet identified.
 - 🔍 Taitz, I. (2011); Dyck, S., et al. (2017) — short reality-testing trainings, null (cited via Schredl 2025).
 - 🔍 Baird, B., Riedner, B. A., Boly, M., Davidson, R. J., & Tononi, G. (2019). Increased lucid dream frequency in long-term meditators but not following mindfulness-based stress reduction training. *Psychology of Consciousness, 6*(1), 40–54.
@@ -57,7 +58,7 @@ check the full text before quoting numbers to users.
 - 🔍 Schredl, M., & Erlacher, D. (2004). Lucid dreaming frequency and personality. *Personality and Individual Differences, 37*, 1463–1473.
 - 🔍 Schredl's diary-effect work ("logbook enhancement"); Zunker et al. (2015).
 - ✅ van Wyk, M., Solms, M., & Lipinska, G. (2019). Increased awakenings from non-rapid eye movement sleep explain differences in dream recall frequency in healthy individuals. *Frontiers in Human Neuroscience, 13*, 370. doi:10.3389/fnhum.2019.00370
-- ✅ Stucky, B. (2025). We are the sensors of consciousness! A review and analysis on how awakenings during sleep influence dream recall. *Nature and Science of Sleep, 17*, 709–729. doi:10.2147/NSS.S506461 (pooled numbers from its results 🔍, not read verbatim).
+- ✅ Stucky, B. (2025). We are the sensors of consciousness! A review and analysis on how awakenings during sleep influence dream recall. *Nature and Science of Sleep, 17*, 709–729. doi:10.2147/NSS.S506461 (PMC12053782; full text read).
 - 🔍 Nielsen, T. A. (2000). A review of mentation in REM and NREM sleep: "covert" REM sleep as a possible reconciliation of two opposing models. *Behavioral and Brain Sciences, 23*(6), 851–866. Figures quoted via Stucky 2025.
 - 🔍 Cohen, D. B., & Wolfe, G. (1973). Dream recall and repression: Evidence for an alternative hypothesis. *Journal of Consulting and Clinical Psychology, 41*(3), 349–355. The interference hypothesis; the "information line vs lying quietly" comparison was found only as a snippet.
 
