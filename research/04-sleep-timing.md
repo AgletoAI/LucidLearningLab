@@ -96,11 +96,25 @@ The lab support includes a laboratory morning nap with pre-sleep training and
 REM cueing (Carr et al. 2023); the "about an hour awake before a morning nap"
 detail comes from a Lucidity Institute newsletter report (LaBerge, Phillips &
 Levitan 1994, 🔍, not peer reviewed).
+
+Two recent lab studies give the nap's shape:
+- **Multi-centre preprint (2024–25, N = 60):** SSILD training before two lab
+  morning naps gave signal-verified lucid dreams in a third of naps, with or
+  without cues (`05`).
+- **Peters et al. (2026, *Sleep Advances*; full text read, PMC13464720):**
+  test naps started at 7:00; the adaptation nap ran from 8:00 to 11:30. They
+  followed 2–2.5 weeks of dream journaling, reality checks and cue-association
+  training. 28 enrolled, 24 analysed. Lucidity was high in both stimulation
+  and sham naps, which the authors partly credit to the training. Vestibular
+  stimulation raised rated lucidity; muscle stimulation did not. Neither is
+  possible with a phone. **Grade B** for the nap paradigm; the nap times are lab
+  logistics, not tested optima.
 → App: opt-in **morning nap session** on sleep-in days. Stay up ~60 min, then
 technique and nap; alarm at 90 min. Offered only before noon, after the
 recall phase, never on the gentle track and not after a wake-up night. The
 noon limit and the 90 min cap are conservative design choices to protect night
-sleep, not tested values (see `open-questions.md`).
+sleep, not tested values (see `open-questions.md`). Lab morning naps start at
+7:00–8:00 and end by 11:30, inside the app's window.
 
 ## Sleep hygiene baseline
 
