@@ -72,6 +72,10 @@ export interface AppState {
   backupSnoozedUntil?: DateKey | null;
   /** "Not now" on the early wake-up offer for low recall. */
   recallOfferSnoozedUntil?: DateKey | null;
+  /** Guided SSILD practices done at lights out (Phase 1 familiarisation, gentle track). */
+  bedtimePractices?: number;
+  /** Last weekly journal review (tags → dreamsigns). */
+  lastReview?: DateKey | null;
 }
 
 export interface Dream {

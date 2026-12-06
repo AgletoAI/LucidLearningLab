@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Data, Dream, Morning, NightLog } from '../types';
 import {
-  backupDue, recallStuck,
+  backupDue, recallStuck, reviewDue, untaggedThisWeek,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -304,5 +304,19 @@ describe('low-recall offer', () => {
     const d = base();
     d.profile!.safety = { ...d.profile!.safety, flags: ['insomnia'], overridden: false };
     expect(recallStuck(d, today)).toBe(false);
+  });
+});
+
+describe('weekly review', () => {
+  const today = '2026-02-10';
+  const dreams = [dream('2026-02-02'), dream('2026-02-05'), dream('2026-02-09'), dream('2026-02-09', { tags: ['school'] })];
+  it('collects untagged dreams from the past 7 days', () => {
+    expect(untaggedThisWeek(dreams, today).map((d) => d.date)).toEqual(['2026-02-05', '2026-02-09']);
+  });
+  it('is due weekly once there are 2+ untagged dreams', () => {
+    expect(reviewDue(data({ dreams }), today)).toBe(true);
+    expect(reviewDue(data({ dreams: dreams.slice(2) }), today)).toBe(false);
+    expect(reviewDue(data({ dreams, state: { ...data().state, lastReview: '2026-02-05' } }), today)).toBe(false);
+    expect(reviewDue(data({ dreams, state: { ...data().state, lastReview: '2026-02-03' } }), today)).toBe(true);
   });
 });

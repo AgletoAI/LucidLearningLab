@@ -434,6 +434,24 @@ export function dreamsigns(dreams: Dream[], min = 2): { tag: string; count: numb
     .map(([tag, count]) => ({ tag, count }));
 }
 
+/** Dreams from the last 7 days (up to today) that have no tags yet. */
+export function untaggedThisWeek(dreams: Dream[], today: DateKey): Dream[] {
+  const from = addDays(today, -6);
+  return dreams.filter((d) => d.date >= from && d.date <= today && d.tags.length === 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * Weekly journal review (protocol Phase 1; research/03): tagging turns a pile of
+ * dreams into dreamsigns, which drive MILD targets and reality-check prompts.
+ * Due weekly once there are untagged dreams from the past week.
+ */
+export function reviewDue(data: Pick<Data, 'dreams' | 'state'>, today: DateKey): boolean {
+  const last = data.state.lastReview;
+  if (last && daysBetween(last, today) < 7) return false;
+  return untaggedThisWeek(data.dreams, today).length >= 2;
+}
+
 const GENERIC_PROMPTS = [
   'Read some text, look away, read it again. Did it change?',
   'Pinch your nose and try to breathe through it.',

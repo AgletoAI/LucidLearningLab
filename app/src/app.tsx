@@ -8,6 +8,7 @@ import { Night } from './screens/Night';
 import { Onboarding } from './screens/Onboarding';
 import { Progress } from './screens/Progress';
 import { RealityCheck } from './screens/RealityCheck';
+import { Review } from './screens/Review';
 import { SafetyCheckScreen } from './screens/SafetyCheck';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
@@ -71,6 +72,7 @@ export function App() {
     case 'progress': view = <Progress />; break;
     case 'settings': view = <Settings />; break;
     case 'check': view = <RealityCheck />; break;
+    case 'review': view = <Review />; break;
     case 'safety-check': view = <SafetyCheckScreen />; break;
     default: view = <Today />;
   }
