@@ -34,6 +34,22 @@ research behind the platform choices.
 | Doze and battery optimisation (Android) | Doze defers ordinary alarms; `setExactAndAllowWhileIdle()` fires during Doze "as long as other battery-saving measures aren't in effect"; for `setAlarmClock()` "the system exits Doze shortly before those alarms fire". Apps can check their exemption with `isIgnoringBatteryOptimizations()`. Some manufacturers add their own background restrictions (dontkillmyapp.com; not checked per device) (Android Developers: *Schedule alarms*; *Optimize for Doze and App Standby*) | Each wake-up is registered with `setAlarmClock()` (status-bar alarm icon). When it fires, the app posts an alarm-category notification on the alarm audio stream that **keeps ringing** (`FLAG_INSISTENT`) until opened, timing out after 10 min, with repeats at +3 and +6 min. Opening it lands on Night mode's alarm screen, which keeps any dismissal challenge the user chose and silences the notification only while it is actually on screen. No full-screen intent: Android could launch the app unseen behind the lock screen. Alarms are re-registered after a reboot. Plain notification alarms remain as a fallback if `setAlarmClock()` is refused. Settings and the Today screen check notifications, exact-alarm access and battery optimisation, and open the right system screen to fix each one |
 | Data loss (web) | Safari's 7-day cap on script-writable storage (IndexedDB, Cache) applies to websites; Home Screen web apps are described as exempt, yet developers still report losses. WebKit grants `navigator.storage.persist()` by heuristics, including Home Screen installation (🔍 WebKit 2023 blog, MDN) | Request persistent storage at start-up; show whether it was granted; remind users to **export a backup** regularly, because the data exists nowhere else |
 
+## Shipping our own guide voice (looked at Dec 2026, not built)
+Why: relying on voices already on the device is fragile. The user's report plus a forum thread
+(🔍 below) suggest the Android WebView's `speechSynthesis` may return no voices at all, so the APK
+may have been tone-only on many phones whatever the voice list timing.
+
+| Option | What was found | Fit |
+|---|---|---|
+| **Pre-rendered clips** of the fixed guide lines, generated once on a computer and shipped as small audio files | Needs no engine on the phone; same voice everywhere; works offline; compresses well because the lines are short. Cannot voice text the user types (dreamsigns, seeds) | Best first step. Fallback for typed text: the user's own recorded voice (already built), device voice, or text |
+| **Kokoro-82M** as the generator (or as an on-device engine) | Model card lists Apache-2.0 (🔍); the ONNX build runs in a browser via kokoro-js; quantised versions are reported from about 86 MB, the full-precision one over 300 MB (🔍). Too heavy to ship inside the app for a few dozen lines, fine as a build-time generator | Good generator licence-wise. Voice quality judged by ear: not yet done |
+| **Piper** | The original repo (MIT) was archived Oct 2025; development moved to a GPL-3 fork (🔍). Voices carry their own licences, one per voice | Usable as a generator if a voice's licence allows it; do not ship the engine |
+| **eSpeak NG** | GPL-3.0-or-later; very small; robotic (🔍) | Rejected: licence and sound |
+| **Native Android TTS** through a Capacitor plugin (Android 11+ needs a `<queries>` entry for the TTS service) | Uses the phone's own engine (most phones ship one) and avoids the WebView problem; plugin issue trackers show empty-voice reports (🔍) | Worth adding as the Android fallback; needs a real phone to verify |
+
+Not done: no voice has been generated or listened to. The one attempt to run a downloaded model
+here was blocked by the session's safety check, so nothing was synthesised.
+
 ## Content sources for guided techniques
 
 - **MILD** (LaBerge, Lucidity Institute): after waking from a dream, recall

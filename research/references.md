@@ -138,3 +138,7 @@ check the full text before quoting numbers to users.
 - ✅ Android Developers. Schedule alarms (developer.android.com/training/scheduling/alarms) and Optimize for Doze and App Standby (developer.android.com/training/monitoring-device-state/doze-standby).
 - 🔍 DontKillMyApp (dontkillmyapp.com). Crowd-sourced guide to manufacturer background restrictions.
 - ✅ Capacitor documentation (capacitorjs.com/docs/updating/8-0 and /9-0): upgrade guides for Capacitor 8 and 9 (read in full, Dec 2026). Release dates and Node requirements are from the npm registry.
+- 🔍 OHF-Voice/piper1-gpl and rhasspy/piper (GitHub), with a Debian packaging request and community guides: original Piper (MIT) archived Oct 2025, development continued under GPL-3; per-voice licences. Read via search snippets only.
+- 🔍 Kokoro-82M ONNX model card (huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) and kokoro-js (npmjs.com/package/kokoro-js): Apache-2.0, runs locally in a browser. Sizes from secondary pages.
+- 🔍 eSpeak NG (GPL-3.0-or-later; Chromium docs advise against shipping it) via search snippets.
+- 🔍 Obsidian forum thread "Text-to-Speech broken on Android" and the capacitor-community/text-to-speech docs and issues: WebView Web Speech reported broken; Android 11 `<queries>` note. Second-hand.

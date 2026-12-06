@@ -170,3 +170,5 @@ App platform (check on real devices; see `11-app-platform.md`):
 - Competitive landscape: existing lucid-dream apps and what they get wrong.
 - Data privacy for dream content (highly sensitive personal data).
 - [ ] Guided practice on a real phone: does the on-device voice speak at the right pace, and are the three tones distinguishable with eyes closed? (v0.9.1 tested with a simulated voice list only.)
+- [ ] Android WebView `speechSynthesis` returning no voices (forum report, second-hand): confirm on a real phone with Settings → Test voice. Decides whether native TTS or bundled clips is the fix. (research/11)
+- [ ] Bundled guide voice: pick a generator voice whose licence allows redistribution of its output, listen to it, and check the size of ~60 compressed clips. (research/11)

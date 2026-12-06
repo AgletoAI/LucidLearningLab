@@ -338,3 +338,9 @@ do the chimes leave time to act?
   protocol's, not newly sourced.
 - Not verified: how real Android voices behave (only a simulated voice list was tested).
   Added to the backlog.
+
+## Shipping a guide voice (2026-12, no release)
+Request: is there an open-source voice or local TTS we could provide, instead of expecting device voices?
+- Searched: Piper, Kokoro, eSpeak NG, Capacitor TTS plugins and the Android WebView speech problem.
+- Found: a likely root cause for the APK is that the Android WebView may expose no speech voices; open-source engines are either GPL (Piper now, eSpeak) or heavy (Kokoro, 86 MB or more); the light route is shipping pre-rendered clips of the fixed lines.
+- Changed: notes only (`11`, references, backlog). Nothing generated. A model run was blocked by the session's safety check and was not retried.
