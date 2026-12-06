@@ -7,8 +7,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { go } from '../app';
-import { playBlob, runGuide, speakQuietly, type GuideHandle, type Step } from '../audio/speech';
-import { breathTick, chime, lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
+import { playBlob, runGuide, speakQuietly, voiceAvailable, type GuideHandle, type Step } from '../audio/speech';
+import { breathTick, chime, lucidityCue, senseTone, startAlarm, unlockAudio } from '../audio/tones';
 import { loadAudio } from '../db';
 import { CUE_TRAINING_ROUNDS, mildScript, realityCueScript, scriptSeconds, seedPromptText, seedTail, ssildScript } from '../content/scripts';
 import { alarmFromStart, remCueTimes, nextCueVolume, nextSeedPrompt, seedSuggestions, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
@@ -496,7 +496,10 @@ function WakePeriod({ c }: { c: Ctx }) {
 }
 
 function TechniqueIntro({ c }: { c: Ctx }) {
-  const { s } = c;
+  const { s, p } = c;
+  const [voice, setVoice] = useState<boolean | null>(null);
+  useEffect(() => { void voiceAvailable(p.voiceURI).then(setVoice); }, []);
+  const ssild = s.technique !== 'mild';
   return (
     <div class="night">
       <h2>Lie down, lights off</h2>
@@ -504,6 +507,22 @@ function TechniqueIntro({ c }: { c: Ctx }) {
       <p class="small muted">{s.technique === 'mild'
         ? 'MILD: replay the dream, find the odd moment, set the intention, imagine becoming lucid.'
         : 'SSILD: move your attention through sight, sound and body. Then let go.'} Drifting off part-way through is fine.</p>
+      <p class="small muted" style="max-width:420px">
+        {voice === null ? 'Checking for a voice on this device…'
+          : voice ? 'You will hear it spoken, so you can keep your eyes closed. The text on screen is only a reference.'
+          : 'This device has no voice installed, so the guide uses tones instead. Learn them now, then keep your eyes closed.'}
+      </p>
+      {voice === false && (
+        <div class="row" style="max-width:420px;gap:8px;flex-wrap:wrap">
+          {ssild ? (
+            <>
+              <button class="btn small" onClick={() => { unlockAudio(); senseTone('sight', 0.3); }}>Sight (rising pair)</button>
+              <button class="btn small" onClick={() => { unlockAudio(); senseTone('sound', 0.3); }}>Sound (bell)</button>
+              <button class="btn small" onClick={() => { unlockAudio(); senseTone('body', 0.3); }}>Body (low note)</button>
+            </>
+          ) : <p class="small muted">MILD is spoken. With no voice, a chime marks each step and the text is on screen: read it before you lie down.</p>}
+        </div>
+      )}
       <button class="btn big primary" style="max-width:420px" onClick={() => {
         unlockAudio();
         void c.logNight({ wbtbDone: true });
@@ -521,6 +540,7 @@ export function Guided(gp: { p: Profile; steps: Step[]; title: string; onDone: (
   const { p } = gp;
   const [i, setI] = useState(0);
   const handle = useRef<GuideHandle | null>(null);
+  const [spoken, setSpoken] = useState<boolean | null>(null);
   useEffect(() => {
     let finished = false;
     const h = runGuide(gp.steps, {
@@ -528,6 +548,7 @@ export function Guided(gp: { p: Profile; steps: Step[]; title: string; onDone: (
       volume: 0.8,
       cueVolume: p.cue.volume,
       onStep: setI,
+      onMode: setSpoken,
     });
     handle.current = h;
     void h.done.then(() => { if (!finished) { finished = true; gp.onDone(); } });
@@ -539,6 +560,7 @@ export function Guided(gp: { p: Profile; steps: Step[]; title: string; onDone: (
   return (
     <div class="night">
       <p class="muted small">{gp.title}</p>
+      {spoken === false && <p class="small muted" style="max-width:420px">No voice on this device: tones guide you. Rising pair = sight, bell = sound, low note = body.</p>}
       <p style="max-width:420px;opacity:.55">{shown}</p>
       <div style="width:min(420px,80vw);opacity:.4"><ProgressBar value={i + 1} max={gp.steps.length} /></div>
       <div style="height:20vh" />

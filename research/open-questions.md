@@ -169,3 +169,4 @@ App platform (check on real devices; see `11-app-platform.md`):
   product branch for now.
 - Competitive landscape: existing lucid-dream apps and what they get wrong.
 - Data privacy for dream content (highly sensitive personal data).
+- [ ] Guided practice on a real phone: does the on-device voice speak at the right pace, and are the three tones distinguishable with eyes closed? (v0.9.1 tested with a simulated voice list only.)

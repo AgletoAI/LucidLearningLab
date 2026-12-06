@@ -322,3 +322,19 @@ Request: drop the purple theme and the overused icons.
 - No research change: appearance only. Behaviour and rules are untouched; the earlier browser
   checks (hold buttons, suggestions, recorder, Night mode) were re-run against the new build.
 
+
+## Guided practice sound, release v0.9.1 (2026-12)
+Request (user report): with eyes closed the text can't be read; is the voice implemented, and
+do the chimes leave time to act?
+- Found: the voice guide is implemented (on-device Web Speech voices only), but the guide read
+  the voice list once at start, before the browser had filled it. A device with a working voice
+  could silently drop to chimes. In chime-only mode every line made the same chime, so quick
+  SSILD rounds sounded like identical chimes a few seconds apart and said nothing about which sense.
+- Fixed: the guide waits for the voice list; the intro says whether a voice exists and, if not,
+  lets you hear the three sense tones before you lie down; the guide screen repeats the key.
+  Text-only pacing for MILD lengthened (about 14 characters per second, 2 to 10 s).
+- Timing left as designed: the quick SSILD rounds are about 3 s per sense (the technique's
+  fast-rounds step), the slow rounds 25 to 30 s. No new timing claim; the 3 s figure is the
+  protocol's, not newly sourced.
+- Not verified: how real Android voices behave (only a simulated voice list was tested).
+  Added to the backlog.

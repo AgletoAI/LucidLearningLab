@@ -7,6 +7,14 @@ describe('guided scripts', () => {
     expect(s).toBeGreaterThan(4 * 60);
     expect(s).toBeLessThan(10 * 60);
   });
+  it('every SSILD sense line has its own tone, so a voiceless device can still say which sense', () => {
+    const senses = ssildScript().filter((st) => 'say' in st && /^(Sight|Sound|Body)\b/.test(st.say));
+    expect(senses.length).toBe(4 * 3 + 3 + 2 * 3);
+    for (const st of senses) {
+      const want = 'say' in st ? st.say.split(/[.\s]/)[0].toLowerCase() : '';
+      expect('say' in st && st.tone).toBe(want);
+    }
+  });
   it('MILD falls back to a dreamsign when no dream is recalled', () => {
     expect(mildScript('school').some((st) => 'say' in st && st.say.includes('school'))).toBe(true);
   });
