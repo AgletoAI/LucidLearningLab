@@ -276,4 +276,6 @@ Request: a full review of the app from top to bottom: content, user experience, 
   the night-time safety signals; enforcement starts at Gentle.
 - Content: new "Protect your sleep first" lesson (from the sleep-hygiene baseline in
   `04`), a "2-minute read" card on Today, honest evening title, calmer cue wording.
-- Release: v0.7.0.
+- Release: v0.7.0. CI's emulator now runs Android 15 (API 35): the screenshot shows the
+  content clear of the status and gesture bars, and the alarm test passes. Still to check
+  on a real phone.
