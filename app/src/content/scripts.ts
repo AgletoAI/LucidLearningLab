@@ -11,19 +11,19 @@ export function ssildScript(): Step[] {
     { say: 'First, a few quick rounds. A couple of seconds on each sense.' },
   ];
   for (let i = 0; i < 4; i++) {
-    steps.push({ say: 'Sight.' }, { pause: 3 }, { say: 'Sound.' }, { pause: 3 }, { say: 'Body.' }, { pause: 3 });
+    steps.push({ say: 'Sight.', tone: 'sight' }, { pause: 3 }, { say: 'Sound.', tone: 'sound' }, { pause: 3 }, { say: 'Body.', tone: 'body' }, { pause: 3 });
   }
   steps.push(
     { say: 'Now slower rounds. Take your time with each sense.' },
-    { say: 'Sight. Notice the darkness behind your eyelids. Any colours, shapes or patterns. Do not look for anything, just watch.' },
+    { say: 'Sight. Notice the darkness behind your eyelids. Any colours, shapes or patterns. Do not look for anything, just watch.', tone: 'sight' },
     { pause: 25 },
-    { say: 'Sound. Notice any sounds around you, or inside your head. Your breathing.' },
+    { say: 'Sound. Notice any sounds around you, or inside your head. Your breathing.', tone: 'sound' },
     { pause: 25 },
-    { say: 'Body. Notice weight, warmth, tingling, the bed beneath you.' },
+    { say: 'Body. Notice weight, warmth, tingling, the bed beneath you.', tone: 'body' },
     { pause: 25 },
   );
   for (let i = 0; i < 2; i++) {
-    steps.push({ say: 'Sight.' }, { pause: 30 }, { say: 'Sound.' }, { pause: 30 }, { say: 'Body.' }, { pause: 30 });
+    steps.push({ say: 'Sight.', tone: 'sight' }, { pause: 30 }, { say: 'Sound.', tone: 'sound' }, { pause: 30 }, { say: 'Body.', tone: 'body' }, { pause: 30 });
   }
   steps.push(
     { say: 'Now let go completely. Fall asleep however you usually do. If anything strange happens, remember: you might be dreaming.' },

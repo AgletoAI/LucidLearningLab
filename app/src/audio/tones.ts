@@ -43,6 +43,19 @@ export function chime(volume = 0.25) {
   note(990, t + 0.02, 1.2, volume * 0.4);
 }
 
+/**
+ * Tone-only guide (no on-device voice): each sense of SSILD has its own sound, so the
+ * guide still says which sense to attend to with the eyes closed. Sight is a rising pair,
+ * sound a single bell, body one low warm note. Heard in the evening, learned in a minute.
+ */
+export type SenseTone = 'sight' | 'sound' | 'body';
+export function senseTone(kind: SenseTone, volume = 0.25) {
+  const t = audio().currentTime;
+  if (kind === 'sight') { note(784, t, 0.9, volume); note(1046.5, t + 0.28, 1.1, volume); }
+  else if (kind === 'sound') { note(587.33, t, 1.5, volume); note(1174.66, t + 0.02, 1.0, volume * 0.3); }
+  else note(329.63, t, 1.8, volume, 'triangle');
+}
+
 /** A very soft low tick to pace slow breathing with eyes closed. `high` marks the start of the inhale. */
 export function breathTick(high: boolean, volume = 0.05) {
   const t = audio().currentTime;

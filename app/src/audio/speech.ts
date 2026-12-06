@@ -3,7 +3,7 @@
  * text to a cloud service (localService === false) are never used. If no local
  * voice exists, the guide uses chimes instead (11-app-platform).
  */
-import { chime, lucidityCue } from './tones';
+import { chime, lucidityCue, senseTone, type SenseTone } from './tones';
 
 export function localVoices(): SpeechSynthesisVoice[] {
   if (!('speechSynthesis' in window)) return [];
@@ -28,25 +28,34 @@ export function pickVoice(uri: string | null): SpeechSynthesisVoice | null {
 
 /** A guided script: spoken lines, pauses, and chimes. */
 export type Step =
-  | { say: string }
+  | { say: string; tone?: SenseTone } // `tone`: what to play instead when there is no voice
   | { pause: number } // seconds
   | { chime: true }
   | { cue: true }; // the lucidity cue (TLR), at the user's cue volume
 
+/** Whether a spoken guide is possible on this device (waits briefly for the voice list to load). */
+export async function voiceAvailable(uri: string | null): Promise<boolean> {
+  await voicesReady();
+  return pickVoice(uri) !== null;
+}
+
 export interface GuideHandle { stop: () => void; done: Promise<void> }
 
-export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume: number; cueVolume?: number; onStep?: (i: number) => void }): GuideHandle {
+export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume: number; cueVolume?: number; onStep?: (i: number) => void; onMode?: (spoken: boolean) => void }): GuideHandle {
   let cancelled = false;
   let timer = 0;
   let wakeUp: (() => void) | null = null;
-  const voice = pickVoice(opts.voiceURI);
+  // The browser fills its voice list a moment after the page opens, so an empty list at this instant
+  // does not mean there is no voice. Looking too early used to drop a working voice for chimes.
+  let voice: SpeechSynthesisVoice | null = null;
   const wait = (s: number) => new Promise<void>((r) => { wakeUp = r; timer = window.setTimeout(r, s * 1000); });
 
-  const speak = (text: string) =>
+  const speak = (text: string, tone?: SenseTone) =>
     new Promise<void>((resolve) => {
       if (!voice) {
-        chime(opts.volume * 0.6);
-        return void wait(Math.min(6, 1 + text.length / 18)).then(resolve);
+        // No voice: a sound that means something (one per sense) where the script has one, else a plain chime.
+        if (tone) senseTone(tone, opts.volume * 0.5); else chime(opts.volume * 0.6);
+        return void wait(tone ? (text.length <= 10 ? 0.8 : 3) : Math.min(10, 2 + text.length / 14)).then(resolve);
       }
       const u = new SpeechSynthesisUtterance(text);
       u.voice = voice;
@@ -59,10 +68,14 @@ export function runGuide(steps: Step[], opts: { voiceURI: string | null; volume:
     });
 
   const done = (async () => {
+    await voicesReady();
+    if (cancelled) return;
+    voice = pickVoice(opts.voiceURI);
+    opts.onMode?.(voice !== null);
     for (let i = 0; i < steps.length && !cancelled; i++) {
       opts.onStep?.(i);
       const s = steps[i];
-      if ('say' in s) await speak(s.say);
+      if ('say' in s) await speak(s.say, s.tone);
       else if ('pause' in s) await wait(s.pause);
       else if ('cue' in s) { lucidityCue(opts.cueVolume ?? opts.volume * 0.5); await wait(1.5); }
       else chime(opts.volume * 0.5);
