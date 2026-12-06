@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 
 export function Card(p: { title?: string; children: ComponentChildren; tone?: 'highlight' | 'warn' | 'bad'; id?: string }) {
   return (
@@ -36,7 +36,25 @@ export function Rating(p: { value: number; onChange: (v: number) => void; low: s
   );
 }
 
-export function Field(p: { label: string; children: ComponentChildren; hint?: string }) {
+let fieldIds = 0;
+
+/**
+ * A labelled form field. A <label> hands a tap on its text to the first control
+ * inside it, which is right for one input but wrong for a group of buttons
+ * (tapping the question would flip the first option), so a `group` field is a
+ * plain labelled group instead.
+ */
+export function Field(p: { label: string; children: ComponentChildren; hint?: string; group?: boolean }) {
+  const [id] = useState(() => `field-${++fieldIds}`);
+  if (p.group) {
+    return (
+      <div class="field" role="group" aria-labelledby={id}>
+        <span class="field-label" id={id}>{p.label}</span>
+        {p.children}
+        {p.hint && <div class="small muted" style="margin-top:4px">{p.hint}</div>}
+      </div>
+    );
+  }
   return (
     <label class="field">
       <span>{p.label}</span>
@@ -94,16 +112,21 @@ export function ProgressBar(p: { value: number; max: number }) {
 export function HoldButton(p: { seconds: number; onDone: () => void; children: ComponentChildren; class?: string }) {
   const [progress, setProgress] = useState(0);
   const [timer, setTimer] = useState<number | null>(null);
+  const live = useRef<number | null>(null);
+  // Leaving the screen mid-hold must not leave a timer running.
+  useEffect(() => () => { if (live.current) window.clearInterval(live.current); }, []);
   const start = () => {
+    if (live.current) return; // already holding (a second finger or key repeat)
     const t0 = Date.now();
     const id = window.setInterval(() => {
       const v = (Date.now() - t0) / (p.seconds * 1000);
       setProgress(v);
-      if (v >= 1) { window.clearInterval(id); setTimer(null); setProgress(0); p.onDone(); }
+      if (v >= 1) { window.clearInterval(id); live.current = null; setTimer(null); setProgress(0); p.onDone(); }
     }, 50);
+    live.current = id;
     setTimer(id);
   };
-  const cancel = () => { if (timer) window.clearInterval(timer); setTimer(null); setProgress(0); };
+  const cancel = () => { if (live.current) window.clearInterval(live.current); live.current = null; setTimer(null); setProgress(0); };
   return (
     <button type="button" class={`btn ${p.class ?? ''}`} onPointerDown={start} onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
       onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !timer) { e.preventDefault(); start(); } }}

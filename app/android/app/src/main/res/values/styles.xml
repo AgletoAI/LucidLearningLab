@@ -13,6 +13,16 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- The app is dark in every mode: dark window and bars, light status-bar icons. -->
+        <item name="android:windowBackground">@color/lll_background</item>
+        <item name="android:statusBarColor">@color/lll_background</item>
+        <item name="android:navigationBarColor">@color/lll_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- Android 15 forces apps that target it edge-to-edge, which would put the top bar under the status bar
+             and the nav bar under the gesture bar, and Capacitor's inset handling (off by default) also swallows
+             keyboard insets. Keep the window behaviour of earlier Android versions (honoured while targeting 35).
+             Revisit with Capacitor 8 and targetSdk 36. -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
     </style>
 
 

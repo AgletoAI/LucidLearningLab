@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { data, night } from '../engine/fixtures.test-helpers';
+import { data, night, profile } from '../engine/fixtures.test-helpers';
+import { defaultState } from '../engine/protocol';
 import { ringingAlarm, toSchedule, upcoming } from './notify';
 
 // Friday 2026-01-02, 23:30. Tonight's morning is Saturday 2026-01-03 (a sleep-in day).
@@ -92,5 +93,37 @@ describe('morning nap alarm', () => {
     expect(a.map((x) => x.at.getTime())).toEqual([at, at + 3 * 60_000, at + 6 * 60_000]);
     expect(a.every((x) => x.url === '#/nap')).toBe(true);
     expect(alarms(upcoming(data(), now, null, { ...nap, stage: 'up' })).filter((x) => x.id >= 4900)).toHaveLength(0);
+  });
+});
+
+describe('reminders and the safety pause', () => {
+  const reminders = (list: ReturnType<typeof upcoming>) => list.filter((x) => !x.alarm);
+  const paused = (until: 'indefinite' | string) => ({ ...defaultState('2026-01-01'), phase: 'induction' as const, pausedUntil: until });
+
+  it('sends no reminders, prompts or alarms while paused', () => {
+    expect(upcoming(data({ state: paused('indefinite') }), FRI_NIGHT)).toHaveLength(0);
+  });
+
+  it('resumes the day after a timed pause ends', () => {
+    const list = upcoming(data({ state: paused('2026-01-03') }), FRI_NIGHT);
+    expect(reminders(list).every((x) => x.at.getDate() >= 4)).toBe(true);
+    expect(reminders(list).length).toBeGreaterThan(0);
+  });
+
+  it('keeps the "Am I dreaming?" prompts away from people with a dissociation or psychosis flag', () => {
+    const flagged = data({ profile: profile({ safety: { flags: ['dissociation'], overridden: false } }) });
+    expect(upcoming(flagged, FRI_NIGHT).some((x) => x.title === 'Am I dreaming?')).toBe(false);
+    expect(upcoming(data(), FRI_NIGHT).some((x) => x.title === 'Am I dreaming?')).toBe(true);
+  });
+
+  it('keeps every prompt inside the window the user chose, even when the window is short', () => {
+    const tight = data({ profile: profile({ rc: { start: '12:00', end: '13:00', perDay: 6 } }) });
+    const prompts = upcoming(tight, FRI_NIGHT).filter((x) => x.title === 'Am I dreaming?');
+    expect(prompts.length).toBeGreaterThan(0);
+    for (const p of prompts) {
+      const mins = p.at.getHours() * 60 + p.at.getMinutes();
+      expect(mins).toBeGreaterThanOrEqual(12 * 60);
+      expect(mins).toBeLessThanOrEqual(13 * 60);
+    }
   });
 });

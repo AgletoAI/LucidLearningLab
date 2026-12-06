@@ -11,7 +11,7 @@
 import { Capacitor } from '@capacitor/core';
 import { setWakeAlarms } from './reliability';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { planNight, realityPrompt } from '../engine/protocol';
+import { isPaused, planNight, realityChecksAllowed, realityPrompt } from '../engine/protocol';
 import { addDays, dateKey, minutesOf, nightTimeToDate, tonightKey } from '../engine/time';
 import type { Data, DateKey } from '../types';
 
@@ -98,6 +98,8 @@ export function upcoming(data: Data, now: Date, override: NightOverride | null =
     const day = addDays(today, i);
     const [y, m, d] = day.split('-').map(Number);
     const at = (t: string, plus = 0) => new Date(y, m - 1, d, 0, minutesOf(t) + plus);
+    // A pause (including the one a monthly check-in can start) means no reminders at all.
+    if (isPaused(data.state, day)) continue;
 
     out.push({ id: 1000 + i, at: at(p.waketime, 5), title: 'Capture your dreams',
       body: 'Before you move: replay the dream, then record it. No dream? One tap still counts.', url: '#/capture' });
@@ -105,10 +107,11 @@ export function upcoming(data: Data, now: Date, override: NightOverride | null =
       body: 'Set your intention and check tonight\'s plan.', url: '#/night' });
 
     const span = minutesOf(p.rc.end) - minutesOf(p.rc.start);
-    for (let k = 0; k < p.rc.perDay && span > 0; k++) {
-      // Spread evenly with a little deterministic jitter so prompts aren't predictable.
+    for (let k = 0; k < p.rc.perDay && span > 0 && realityChecksAllowed(data, day); k++) {
+      // Spread evenly with a little deterministic jitter so prompts aren't predictable,
+      // but never outside the window the user chose.
       const jitter = ((i * 37 + k * 53) % 41) - 20;
-      const offset = Math.round(((k + 0.5) * span) / p.rc.perDay) + jitter;
+      const offset = Math.max(0, Math.min(span, Math.round(((k + 0.5) * span) / p.rc.perDay) + jitter));
       out.push({ id: 3000 + i * 20 + k, at: at(p.rc.start, offset), title: 'Am I dreaming?',
         body: realityPrompt(data.dreams, i * 7 + k), url: '#/check' });
     }
@@ -210,13 +213,15 @@ export function listenForTaps(): void {
 /** While the app is open in a browser, fire due reminders as in-page notifications. */
 export function startInAppReminders(getData: () => Data, onDue: (p: Planned) => void): () => void {
   if (native()) return () => {};
-  const fired = new Set<number>();
+  // Ids repeat from day to day (they count days from "today"), so a reminder is identified by id and time.
+  const fired = new Set<string>();
   const tick = () => {
     const now = new Date();
     for (const p of upcoming(getData(), new Date(now.getTime() - 60_000))) {
       const due = p.at.getTime() <= now.getTime() && now.getTime() - p.at.getTime() < 10 * 60_000;
-      if (due && !fired.has(p.id) && !p.alarm) {
-        fired.add(p.id);
+      const key = `${p.id}@${p.at.getTime()}`;
+      if (due && !fired.has(key) && !p.alarm) {
+        fired.add(key);
         onDue(p);
         if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
           navigator.serviceWorker?.ready.then((r) => r.showNotification(p.title, { body: p.body, data: { url: p.url } }));

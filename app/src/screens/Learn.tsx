@@ -1,6 +1,8 @@
 import type { JSX } from 'preact';
+import { useEffect } from 'preact/hooks';
 import { TopBar } from '../app';
 import { LESSONS } from '../content/lessons';
+import { useStore } from '../store';
 import { Card } from '../ui/kit';
 
 function render(lines: string[]) {
@@ -20,7 +22,13 @@ function render(lines: string[]) {
 }
 
 export function Learn(p: { id: string | null }) {
+  const [data, store] = useStore();
   const lesson = p.id ? LESSONS.find((l) => l.id === p.id) : null;
+  // Opening a lesson counts as reading it: it stops being suggested on Today.
+  useEffect(() => {
+    if (lesson && !(data.state.lessonsRead ?? []).includes(lesson.id)) void store.setState({ lessonsRead: [...(data.state.lessonsRead ?? []), lesson.id] });
+  }, [lesson?.id]);
+  const read = new Set(data.state.lessonsRead ?? []);
   if (lesson) {
     const idx = LESSONS.indexOf(lesson);
     const next = LESSONS[idx + 1];
@@ -40,7 +48,7 @@ export function Learn(p: { id: string | null }) {
       <Card>
         {LESSONS.map((l, i) => (
           <a class="list-item" key={l.id} href={`#/learn/${l.id}`}>
-            <div class="row spread"><b>{i + 1}. {l.title}</b><span class="small muted">{l.minutes} min</span></div>
+            <div class="row spread"><b>{i + 1}. {l.title}</b><span class="small muted">{read.has(l.id) ? '✓ ' : ''}{l.minutes} min</span></div>
             <div class="small muted">Evidence: {l.evidence}</div>
           </a>
         ))}

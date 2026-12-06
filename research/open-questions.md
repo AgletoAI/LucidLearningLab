@@ -119,6 +119,24 @@ App platform (check on real devices; see `11-app-platform.md`):
 - [ ] Verify Buzzi 2011/2019 figures, the Dawes 2020 aphantasia results and the
       typical-dreams prevalences against the papers (secondary summaries so far).
 
+## Audit follow-ups (v0.7.0, see `product/audit-v0.7.md`)
+
+- [ ] **Android 15 layout on a real device.** The edge-to-edge opt-out is the
+      documented way to keep earlier behaviour while targeting SDK 35, but it was only
+      checked on an emulator in CI. It stops working when the app targets SDK 36;
+      plan a move to Capacitor 8 and proper inset handling.
+- [ ] **Translation.** The app, scripts and lessons are English only and only English
+      on-device voices are offered. The goal of access for everyone needs a
+      translation layer and reviewed translations of the safety wording.
+- [ ] **Hold-to-confirm buttons** (skip a night, leave Night mode, delete) are hard
+      for switch and screen-reader users. Needs an accessible alternative that keeps
+      the protection against accidental taps.
+- [ ] The reality-check hold for dissociation and psychosis flags is a precaution
+      from one observational study (Aviram & Soffer-Dudek 2018). Revisit if better
+      evidence appears either way.
+- [ ] CI uses third-party Actions pinned by tag, not commit; the web build has no
+      "new version" notice; dev-only advisories exist in the test runner (vitest).
+
 ## Not yet researched (next rounds)
 
 - Lucid dream **stabilisation and control** techniques (spinning, hand-rubbing,

@@ -40,6 +40,7 @@ export function SafetyCheckScreen() {
         <Card tone="warn" title="Let's take a break">
           <p>Some of your answers suggest practice might not be suiting you right now. We've paused wake-ups and reminders. Your progress is saved.</p>
           <p>Feeling detached, unreal or anxious about sleep is worth talking about with a doctor or mental-health professional, especially if it continues after a break.</p>
+          <p>If you ever feel unsafe, or in crisis, contact your local emergency number or a crisis line straight away.</p>
           <p class="small muted">This check is not a diagnosis. You can resume in Settings whenever you choose.</p>
           <a class="btn primary block" href="#/today">OK</a>
         </Card>

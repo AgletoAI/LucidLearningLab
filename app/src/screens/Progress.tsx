@@ -10,7 +10,8 @@ function WeeklyChart(p: { weeks: { label: string; dreams: number; lucid: number 
   const max = Math.max(3, ...p.weeks.map((w) => w.dreams));
   const W = 320, H = 130, bw = W / p.weeks.length;
   return (
-    <svg class="bar-chart" viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label="Dreams and lucid dreams per week">
+    <svg class="bar-chart" viewBox={`0 0 ${W} ${H + 18}`} role="img"
+      aria-label={`Dreams and lucid dreams per week, last ${p.weeks.length} weeks: ${p.weeks.map((w) => `${w.label} ${w.dreams} dreams, ${w.lucid} lucid`).join('; ')}`}>
       {p.weeks.map((w, i) => {
         const h = (w.dreams / max) * H;
         const lh = (w.lucid / max) * H;
@@ -64,6 +65,7 @@ export function Progress() {
       </Card>
 
       <Card title="Last 8 weeks">
+        {data.dreams.length === 0 && <p class="small muted">Your first bars appear here once you record a dream.</p>}
         <WeeklyChart weeks={weeks} />
         <p class="small muted">Grey: dreams recalled. Gold: lucid. Dashed line: the recall target (3 a week).</p>
       </Card>
@@ -105,7 +107,7 @@ export function Progress() {
       <Card title="How your plan has adapted">
         <ul class="small">
           <li>Wake period: <b>{data.state.wakeMinutes} min</b> (adapts to how fast you fall back asleep).</li>
-          <li>Phase since {data.state.phaseSince}.</li>
+          <li>Phase since {parseKey(data.state.phaseSince).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.</li>
           {data.state.throttleUntil && data.state.throttleUntil >= today && <li>Wake-ups limited to 1/week until {data.state.throttleUntil} (mood or energy dipped).</li>}
         </ul>
       </Card>

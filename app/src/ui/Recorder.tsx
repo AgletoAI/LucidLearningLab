@@ -13,6 +13,17 @@ export function Recorder(p: { audioId: string | null; onChange: (id: string | nu
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const chunks = useRef<Blob[]>([]);
+  const live = useRef<{ recorder: MediaRecorder; stream: MediaStream; discard: boolean } | null>(null);
+
+  // Leaving the screen while recording must release the microphone, not keep recording unseen.
+  useEffect(() => () => {
+    const l = live.current;
+    if (!l) return;
+    l.discard = true;
+    l.stream.getTracks().forEach((t) => t.stop());
+    if (l.recorder.state !== 'inactive') l.recorder.stop();
+    live.current = null;
+  }, []);
 
   useEffect(() => {
     let u: string | null = null;
@@ -35,8 +46,12 @@ export function Recorder(p: { audioId: string | null; onChange: (id: string | nu
       const r = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
       chunks.current = [];
       r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
+      const session = { recorder: r, stream, discard: false };
+      live.current = session;
       r.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
+        if (live.current === session) live.current = null;
+        if (session.discard) return;
         const blob = new Blob(chunks.current, { type: r.mimeType || type || 'audio/webm' });
         const id = newId();
         await saveAudio(id, blob);

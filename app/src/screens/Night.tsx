@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { go } from '../app';
 import { playBlob, runGuide, speakQuietly, type GuideHandle, type Step } from '../audio/speech';
-import { breathTick, lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
+import { breathTick, chime, lucidityCue, startAlarm, unlockAudio } from '../audio/tones';
 import { loadAudio } from '../db';
 import { CUE_TRAINING_ROUNDS, mildScript, realityCueScript, scriptSeconds, seedPromptText, seedTail, ssildScript } from '../content/scripts';
 import { alarmFromStart, remCueTimes, nextCueVolume, nextSeedPrompt, seedSuggestions, captureDays, dreamsigns, isShortOffset, longWakeDeadline, planNight } from '../engine/protocol';
@@ -217,7 +217,7 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
             <p class="small muted" style="margin-top:6px">
               {s.wbtb
                 ? `After your wake-up, a soft voice will remind you of it as you fall back asleep. If "${s.seed.trim()}" turns up in a dream, that is your cue to check.`
-                : `Hold a picture of "${s.seed.trim()}" as you fall asleep. If it turns up in a dream, that is your cue to check.`}
+                : `Hold ${p.noImagery ? 'the idea' : 'a picture'} of "${s.seed.trim()}" as you fall asleep. If it turns up in a dream, that is your cue to check.`}
             </p>
           )}
         </div>
@@ -363,7 +363,7 @@ function Breathing({ c }: { c: Ctx }) {
   return (
     <div class="night">
       <p class="muted small">Slow breathing</p>
-      <div style={`width:56vmin;height:56vmin;max-width:240px;max-height:240px;border-radius:50%;background:radial-gradient(circle,rgba(124,108,255,.35),rgba(124,108,255,.08));transform:scale(${phase === 'in' ? 1 : 0.55});transition:transform ${phase === 'in' ? BREATH_IN : BREATH_OUT}s ease-in-out`} />
+      <div class="breath" aria-hidden="true" style={`width:56vmin;height:56vmin;max-width:240px;max-height:240px;border-radius:50%;background:radial-gradient(circle,rgba(179,38,45,.45),rgba(179,38,45,.1));transform:scale(${phase === 'in' ? 1 : 0.55});transition:transform ${phase === 'in' ? BREATH_IN : BREATH_OUT}s ease-in-out`} />
       <p style="opacity:.6">{phase === 'in' ? 'Breathe in…' : 'Slowly out…'}</p>
       <p class="small muted" style="max-width:320px">Eyes closed is fine. Let thoughts drift. You can hold your dream seed lightly, or nothing at all.</p>
       <button class="btn ghost" onClick={back}>Back to sleep</button>
@@ -426,7 +426,7 @@ function Alarm({ c }: { c: Ctx }) {
 function NightCapture({ c }: { c: Ctx }) {
   return (
     <div class="night" style="justify-content:flex-start">
-      <h2>Capture first</h2>
+      <h2 style="margin-top:0">Capture first</h2>
       <p class="small">Keep still a moment and replay the dream. Then record it — a voice note is fine.</p>
       <p class="small muted">{FALSE_AWAKENING_CHECK}</p>
       <div style="width:100%;max-width:560px;text-align:left">
@@ -443,7 +443,8 @@ function WakePeriod({ c }: { c: Ctx }) {
   const started = s.wakeStartedAt ?? now;
   const left = Math.max(0, Math.round((started + s.wakeMinutes * 60000 - now) / 1000));
   const signs = dreamsigns(data.dreams).slice(0, 6).map((x) => x.tag);
-  useEffect(() => { if (left === 0) lucidityCue(0.1); }, [left === 0]);
+  // A plain soft chime marks the end of the wake period; the lucidity cue sound is kept for reality checks only.
+  useEffect(() => { if (left === 0) chime(0.12); }, [left === 0]);
   // Journal highlights to enjoy while up (temptation bundling, research/09):
   // tonight's and recent dreams first, then lucid ones.
   const highlights = useMemo(() => {
@@ -465,7 +466,7 @@ function WakePeriod({ c }: { c: Ctx }) {
           {signs.length > 0 && <li>Review your dreamsigns: {signs.join(', ')}</li>}
           {!shown && <li>Re-read your last dream and look for the odd moments.</li>}
           <li>{p.lucidGoal?.trim() ? <>When you become lucid: the eye signal, then <b>{p.lucidGoal.trim()}</b>.</> : 'Decide what you\'ll do first when you become lucid (start with the eye signal).'}</li>
-          {s.seed?.trim() && <li>Tonight\'s dream seed: <b>{s.seed.trim()}</b>. Picture it.</li>}
+          {s.seed?.trim() && <li>Tonight's dream seed: <b>{s.seed.trim()}</b>. {p.noImagery ? 'Hold the idea lightly.' : 'Picture it.'}</li>}
           <li>{s.technique === 'mild' ? 'Tonight: MILD. Pick the dream you will replay.' : 'Tonight: SSILD. Sight, sound, body.'}</li>
         </ul>
       </section>

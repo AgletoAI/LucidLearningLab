@@ -111,7 +111,8 @@ Two recent lab studies give the nap's shape:
   logistics, not tested optima.
 → App: opt-in **morning nap session** on sleep-in days. Stay up ~60 min, then
 technique and nap; alarm at 90 min. Offered only before noon, after the
-recall phase, never on the gentle track and not after a wake-up night. The
+recall phase, never on the gentle track, not after a wake-up night, and not while
+nightmares or sleep paralysis recur or after a mood or energy dip (v0.7.0, `08`). The
 noon limit and the 90 min cap are conservative design choices to protect night
 sleep, not tested values (see `open-questions.md`). Lab morning naps start at
 7:00–8:00 and end by 11:30, inside the app's window.

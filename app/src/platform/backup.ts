@@ -11,8 +11,17 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
+/** Earlier backup files left in the app's cache are full plaintext copies of the journal: clear them before writing a new one. */
+async function clearOldBackups(): Promise<void> {
+  try {
+    const { files } = await Filesystem.readdir({ path: '', directory: Directory.Cache });
+    for (const f of files) if (/^lucid-learning-lab-.*\.json$/.test(f.name)) await Filesystem.deleteFile({ path: f.name, directory: Directory.Cache });
+  } catch { /* nothing to clear */ }
+}
+
 export async function saveBackupFile(name: string, json: string): Promise<void> {
   if (Capacitor.isNativePlatform()) {
+    await clearOldBackups();
     const { uri } = await Filesystem.writeFile({ path: name, data: json, directory: Directory.Cache, encoding: Encoding.UTF8 });
     await Share.share({ title: 'Lucid Learning Lab backup', files: [uri] });
     return;

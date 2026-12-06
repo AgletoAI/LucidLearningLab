@@ -261,3 +261,19 @@ communities; find ideas the mainstream studies have not picked up.
   minute in cue training, non-visual MILD setting, starter dream themes, lucid first-move
   ideas, quiet-stretch card, calmer sleep wording, lesson updates. 89 unit tests; browser
   check of the starter themes, quiet-stretch card and settings.
+
+## Whole-app audit (2026-12)
+Request: a full review of the app from top to bottom: content, user experience, design.
+- No new literature. Checked every rule, string and screen against `CLAUDE.md`, the
+  research notes and what the code did; ran the app in a phone-sized browser.
+- Found and fixed: a pause that did not silence reminders, enforcement that started on
+  "Committed", a restore that could erase the journal, backups without voice notes, an
+  open microphone, button groups that changed when their label was tapped, an
+  unreachable countdown on small phones, low-contrast text, small tap targets, and an
+  Android 15 layout risk. Full list: `product/audit-v0.7.md`.
+- Rule changes (all product judgements, recorded in `08`): no reminders during a pause;
+  no daytime "Am I dreaming?" prompts for dissociation or psychosis flags; naps follow
+  the night-time safety signals; enforcement starts at Gentle.
+- Content: new "Protect your sleep first" lesson (from the sleep-hygiene baseline in
+  `04`), a "2-minute read" card on Today, honest evening title, calmer cue wording.
+- Release: v0.7.0.

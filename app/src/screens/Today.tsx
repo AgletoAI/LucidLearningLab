@@ -2,15 +2,16 @@ import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
   alarmFromStart, captureDays, daysSinceCapture, isShortOffset, longWakeDeadline, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
-  backupDue, chooseTechnique, napOffered, planNight, quietStretch, recallDipped, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
+  backupDue, chooseTechnique, napOffered, nextLesson, planNight, quietStretch, realityChecksAllowed, recallDipped, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
 } from '../engine/protocol';
+import { LESSONS } from '../content/lessons';
 import { addDays, clockOf, dateKey, nightTimeToDate, parseKey, tonightKey } from '../engine/time';
 import { useStore, type Store } from '../store';
 import type { Data, DateKey, Morning, Phase } from '../types';
 import { Card, HoldButton, ProgressBar, Rating, Segmented } from '../ui/kit';
 import { alarmHealth, healthy, type AlarmHealth } from '../platform/reliability';
 import { AlarmHealthChecks } from './Settings';
-import { exportAll } from '../db';
+import { exportAll, hasAudio } from '../db';
 import { saveBackupFile } from '../platform/backup';
 
 export const PHASE_LABEL: Record<Phase, string> = {
@@ -70,8 +71,8 @@ export function Today() {
       {!capturedToday && away !== null && away > RULES.lapseDays && <FreshStart away={away} today={today} wakeUps={data.state.phase !== 'foundation' && !isGentleTrack(p)} />}
 
       {(isMorning || !capturedToday) && (
-        <Card tone={capturedToday ? undefined : 'highlight'} title={capturedToday ? 'Morning ✓' : 'Good morning — capture first'}>
-          {!capturedToday && <p class="small muted">{p.plans.morning}</p>}
+        <Card tone={capturedToday ? undefined : 'highlight'} title={capturedToday ? 'Morning ✓' : isMorning ? 'Good morning — capture first' : "You haven't logged today"}>
+          {!capturedToday && <p class="small muted">{isMorning ? p.plans.morning : 'Record a dream you remember, or tap "No dream" to keep your chain going.'}</p>}
           <div class="stack">
             <a class="btn big primary" href="#/capture">✍ Record a dream</a>
             {!capturedToday && (
@@ -113,6 +114,8 @@ export function Today() {
 
       <TonightCard data={data} store={store} plan={plan} tonight={tonight} />
 
+      <LessonCard state={data.state} />
+
       {recallDipped(data, today) && (
         <Card tone="highlight" title="Recall has dipped: back to basics">
           <p class="small">Fewer than {RULES.recallTargetPerWeek} dreams a week for two weeks. That happens, and recall comes back with the basics. Lucid dreams you don't remember don't count, so this matters most.</p>
@@ -143,7 +146,8 @@ export function Today() {
           <div class="row">
             <button class="btn primary" onClick={async () => {
               try {
-                await saveBackupFile(`lucid-learning-lab-${today}.json`, JSON.stringify(await exportAll(data, false)));
+                // Voice notes are part of the journal: include them whenever there are any.
+                await saveBackupFile(`lucid-learning-lab-${today}.json`, JSON.stringify(await exportAll(data, hasAudio(data))));
                 await store.setState({ lastBackup: today });
               } catch { /* cancelled: the reminder stays */ }
             }}>Back up now</button>
@@ -169,10 +173,16 @@ export function Today() {
         <p class="small muted">The chain survives one missed day. Just don't miss two in a row.</p>
       </Card>
 
-      <Card title="Through the day">
-        <p class="small muted">A few times a day, really ask: am I dreaming?</p>
-        <a class="btn block" href="#/check">Do a reality check now</a>
-      </Card>
+      {realityChecksAllowed(data, today) ? (
+        <Card title="Through the day">
+          <p class="small muted">A few times a day, really ask: am I dreaming?</p>
+          <a class="btn block" href="#/check">Do a reality check now</a>
+        </Card>
+      ) : !isPaused(data.state, today) && (
+        <Card title="Through the day">
+          <p class="small muted">Reality-check prompts are off, because of your health screen. Asking "am I dreaming?" over and over can feel unsettling when the world already feels unreal at times, and techniques at bedtime are enough. You can change this in Settings → Health screen.</p>
+        </Card>
+      )}
     </div>
   );
 }
@@ -218,7 +228,7 @@ function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store;
             </HoldButton>
           </div>
         )}
-        {canAdd && plan.reason.startsWith('Saving') && (
+        {canAdd && plan.saved && (
           <button class="btn block ghost" onClick={() => store.setState({ extraNights: [...data.state.extraNights, tonight] })}>Add a wake-up tonight anyway</button>
         )}
       </div>
@@ -324,6 +334,20 @@ function QuietStretch({ data, store, today }: { data: Data; store: Store; today:
         <button class="btn ghost" onClick={() => store.setState(snooze)}>Keep going as I am</button>
       </div>
       <p class="small muted">A rest week keeps your recall habit and often brings dreams back. Trying harder during a quiet stretch tends not to help. No study has tested these choices.</p>
+    </Card>
+  );
+}
+
+/** One short lesson at a time, for the user's phase, until it has been opened (the lessons were otherwise easy to miss). */
+function LessonCard({ state }: { state: Data['state'] }) {
+  const id = nextLesson(state);
+  const lesson = id ? LESSONS.find((l) => l.id === id) : null;
+  if (!lesson) return null;
+  return (
+    <Card title={`A ${lesson.minutes}-minute read`}>
+      <p class="small"><b>{lesson.title}</b></p>
+      <p class="small muted">Evidence: {lesson.evidence}</p>
+      <a class="btn" href={`#/learn/${lesson.id}`}>Read it</a>
     </Card>
   );
 }
