@@ -279,3 +279,37 @@ Request: a full review of the app from top to bottom: content, user experience, 
 - Release: v0.7.0. CI's emulator now runs Android 15 (API 35): the screenshot shows the
   content clear of the status and gesture bars, and the alarm test passes. Still to check
   on a real phone.
+
+## Reality-check hold: evidence check (2026-12)
+Request: the "Still open" list after v0.7.0 included "the hold on daytime prompts rests on
+one study".
+- Searched: lucid dreaming induction and dissociation/derealization; reality testing and
+  psychosis/schizotypy; Soffer-Dudek's prospective study; trials with adverse-event data.
+  Read through a page-reading helper: a news summary of Stumbrys's survey, and Vallat &
+  Ruby 2019 (PMC, about 70% of the text).
+- Found: no study tests reality checks as a practice. Indirect, observational evidence only:
+  Aviram & Soffer-Dudek 2018 (more dissociation with deliberate induction), a cross-sectional
+  survey (n=489, higher derealization facet but no difference in total dissociation or
+  sleep-quality score, and better well-being), an opinion paper calling the downsides
+  "understudied". Details and grades in `08`.
+- Changed: no rule. The hold stays as a documented precaution with a stated reason (small
+  benefit, unmeasured harm in a flagged group) and a stated way to change it. Added four
+  references (two 🔍 cited second-hand) and four verification-backlog items.
+- Noted: a PMC page did load this time, so the older "PMC is blocked" note in the
+  backlog is out of date.
+
+## Follow-ups to the audit, release v0.8.0 (2026-12)
+Request: work through the "still open" list from v0.7.0.
+- Done: hold-to-confirm alternative (cancellable countdown, short-press hint); web "new
+  version" note; CI actions pinned by commit and the release step moved to the `gh` CLI; CI
+  no longer fails main when the signing secrets are missing (warning instead); dev-tool
+  advisories cleared (`vitest` 5, `tar` override; `npm audit` 0); Evening routine folds away
+  optional parts; Today shows at most two gentle suggestions.
+- Evidence: reality-check hold re-checked (entry above): rule stays. Capacitor 8/9 upgrade
+  guides read: stay on 7 for now, with triggers (`11`).
+- Documented, not built: translation (`product/translation-plan.md`).
+- Found: the GitHub Pages site still shows the README, so its Source is "Deploy from a branch".
+  It needs "GitHub Actions" (a repository setting only the owner can change).
+- Tests: 119 unit tests; browser checks of the update note, the countdown path (keyboard,
+  cancel, completion, real hold) and the suggestion cap.
+

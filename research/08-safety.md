@@ -42,6 +42,34 @@ dissociation over two months, Grade B/C):
   the same signals that pause night wake-ups.
 - Enforcement starts at **Gentle** (opt-in, user-authored).
 
+## Evidence check on the reality-check hold (v0.8.0 pass)
+
+The v0.7.0 rule (no repeated "Am I dreaming?" prompts for people who flagged dissociation
+or psychosis, unless they chose the full protocol) rested on one study. A second search
+found no direct evidence either way:
+
+- **No study tests daytime reality checks as a practice** for derealization, dissociation
+  or psychosis. The question is open, not answered. (A few searches, not a systematic review.)
+- Indirect evidence, all observational:
+
+| Source | What it found | Design | Grade |
+|---|---|---|---|
+| Aviram & Soffer-Dudek 2018 | Deliberate induction (all methods, not reality checks alone) predicted more dissociation and schizotypy over 2 months | Prospective, n=78 | B/C |
+| Stumbrys (survey, 🔍 year unconfirmed) | Lucid-dream frequency unrelated to total dissociation or total sleep-quality score; linked to a higher *derealization* facet and fewer memory-disturbance facets; more sleep disturbances but better subjective sleep quality; lucid dreamers and the deliberately-induced share had higher well-being | Cross-sectional, n=489, self-selected online | C (direction unknown) |
+| Mota et al. 2016, via Vallat & Ruby 🔍 | Lucid-dream practice "may further empower" delusions and hallucinations in a psychotic population | Not read | D |
+| Vallat & Ruby 2019 | Possible harm to sleep and health from induction; "only a handful of studies" on downsides; reality checks and dissociation not discussed | Opinion paper | D |
+
+- **Why the rule stays.** The benefit is small: reality checks on their own did not produce
+  lucid dreams in short trials ([02](02-induction-techniques.md)), and the bedtime
+  techniques remain for everyone. The possible harm is unmeasured but would fall on the
+  group the health screen already picks out. Holding back a weak habit for that group costs
+  little. It is a product judgement (Grade C/D), not a finding.
+- **What would change it.** A study showing that repeated reality testing does not worsen
+  derealization in people who already report it. Or a study showing a clear benefit
+  large enough to outweigh the unknown risk.
+- **Tone.** The same survey found lucid dreaming linked to better well-being, so the app's
+  wording stays calm and never frightens (no change to the text).
+
 ## Positive evidence worth noting
 
 - ILDIS: successful induction had no adverse effect on sleep quality (1 week).

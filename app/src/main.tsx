@@ -1,7 +1,7 @@
-import { Capacitor } from '@capacitor/core';
 import { render } from 'preact';
 import { App } from './app';
 import { requestPersistence } from './platform/backup';
+import { recheckWhenVisible, usesOfflineWorker } from './platform/update';
 import { Store, StoreContext } from './store';
 import './styles.css';
 
@@ -14,8 +14,8 @@ async function boot() {
     document.getElementById('app')!,
   );
   // The Android app ships its files inside the APK, so only the web version needs the offline worker.
-  if ('serviceWorker' in navigator && import.meta.env.PROD && !Capacitor.isNativePlatform()) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (usesOfflineWorker()) {
+    navigator.serviceWorker.register('./sw.js').then((reg) => recheckWhenVisible(reg)).catch(() => {});
   }
   // Ask the browser not to evict the journal under storage pressure.
   void requestPersistence();

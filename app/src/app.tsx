@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'preact/hooks';
 import { isNativeApp, listenForTaps, readNapSession, readNightOverride, ringingAlarm, startInAppReminders, syncNative, type Planned } from './platform/notify';
+import { usesOfflineWorker, watchForUpdate } from './platform/update';
 import { StoreContext, useStore } from './store';
 import { Capture } from './screens/Capture';
 import { Journal } from './screens/Journal';
@@ -40,10 +41,12 @@ export function App() {
   const store = useContext(StoreContext)!;
   const route = useRoute();
   const [toast, setToast] = useState<Planned | null>(null);
+  const [update, setUpdate] = useState(false);
 
   useEffect(() => { void syncNative(data); }, [data.profile, data.state, data.nights.length, data.dreams.length]);
   useEffect(() => startInAppReminders(() => store.data, (p) => setToast(p)), []);
   useEffect(() => listenForTaps(), []);
+  useEffect(() => (usesOfflineWorker() ? watchForUpdate(navigator.serviceWorker, () => setUpdate(true)) : undefined), []);
   // Android: opened (or brought back) while a wake-up alarm is ringing: go to the alarm screen.
   useEffect(() => {
     if (!isNativeApp()) return;
@@ -81,9 +84,19 @@ export function App() {
     default: view = <Today />;
   }
 
+  // Offer the reload only where nothing is half-typed (never on Capture, the checks or Night mode).
+  const showUpdate = update && ['today', 'journal', 'learn', 'progress', 'settings'].includes(page);
   return (
     <>
-      <div class="app">{view}</div>
+      <div class="app">
+        {showUpdate && (
+          <div class="update-note" role="status">
+            <span>A new version of the app is ready.</span>
+            <button class="btn primary" onClick={() => location.reload()}>Reload</button>
+          </div>
+        )}
+        {view}
+      </div>
       {toast && (
         <a class="toast" href={toast.url} onClick={() => setToast(null)}>
           <b>{toast.title}</b>

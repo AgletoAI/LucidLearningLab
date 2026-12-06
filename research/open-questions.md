@@ -23,9 +23,17 @@
 
 ## Verification backlog
 
-Full texts could not be fetched from the research environment (PubMed, PMC,
-bioRxiv blocked by network policy). Before any number is shown to users,
-check against the paper:
+Full texts could not be fetched in the earlier passes (PubMed, PMC and bioRxiv were
+blocked). In the v0.8.0 pass a PMC page did load through the page-reading helper, so
+many of the 🔍 items below can now be checked against the full paper. Before any
+number is shown to users, check it against the paper:
+
+- [ ] Stumbrys (*Psychology of Consciousness*, doi 10.1037/cns0000288): publication year,
+      volume and the derealization/sleep-disturbance figures (only a news summary was read).
+- [ ] Mota et al. 2016, "Psychosis and the control of lucid dreaming" (*Front Psychol* 7:294):
+      what was found in the psychosis sample (cited second-hand by Vallat & Ruby 2019).
+- [ ] Schadow et al. 2018 (N = 1824, lucid-dream frequency and poor sleep quality): citation and effect size.
+- [ ] Vallat & Ruby 2019: the last 30% of the text and the reference list (read to ref 30 only).
 
 - [x] NALDIS 2017: 17.4% vs 9.4% nights (confirmed as quoted in the ILDIS full text; NALDIS WBTB timing still unread).
 - [x] ILDIS 2020: exact per-group rates; exact WBTB and technique instructions (full text, see `02`).
@@ -123,19 +131,25 @@ App platform (check on real devices; see `11-app-platform.md`):
 
 - [ ] **Android 15 layout on a real device.** The edge-to-edge opt-out is the
       documented way to keep earlier behaviour while targeting SDK 35, but it was only
-      checked on an emulator in CI. It stops working when the app targets SDK 36;
-      plan a move to Capacitor 8 and proper inset handling.
+      checked on an emulator in CI. It stops working when the app targets SDK 36. The
+      move to Capacitor 8 is planned, with triggers, in `11-app-platform.md`: staying on
+      Capacitor 7 for now, because it is still maintained and the move costs Android 6
+      support and real-device checks we do not have.
 - [ ] **Translation.** The app, scripts and lessons are English only and only English
-      on-device voices are offered. The goal of access for everyone needs a
-      translation layer and reviewed translations of the safety wording.
-- [ ] **Hold-to-confirm buttons** (skip a night, leave Night mode, delete) are hard
-      for switch and screen-reader users. Needs an accessible alternative that keeps
-      the protection against accidental taps.
-- [ ] The reality-check hold for dissociation and psychosis flags is a precaution
-      from one observational study (Aviram & Soffer-Dudek 2018). Revisit if better
-      evidence appears either way.
-- [ ] CI uses third-party Actions pinned by tag, not commit; the web build has no
-      "new version" notice; dev-only advisories exist in the test runner (vitest).
+      on-device voices are offered. Plan, rules and the reasons it is not built yet:
+      `product/translation-plan.md`. It starts when a translator is ready to review
+      the safety wording.
+- [x] **Hold-to-confirm buttons** (skip a night, leave Night mode, delete) were hard
+      for switch and screen-reader users. Done in v0.8.0: "Can't hold?" starts a
+      cancellable countdown. Still worth testing with a real screen reader.
+- [ ] The reality-check hold for dissociation and psychosis flags is a precaution.
+      A second search (v0.8.0) found no study of reality checks themselves, only
+      observational links (Aviram & Soffer-Dudek 2018; a cross-sectional survey by
+      Stumbrys; see `08`). Revisit if direct evidence appears either way.
+- [x] CI actions pinned by commit, the web build has a "new version" notice, and the
+      dev-tool advisories are cleared (v0.8.0). The release step now uses the `gh`
+      CLI instead of a third-party action; it has not run yet, because releases need
+      the signing secrets.
 
 ## Not yet researched (next rounds)
 

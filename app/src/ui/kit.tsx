@@ -109,15 +109,31 @@ export function ProgressBar(p: { value: number; max: number }) {
   return <div class="progress" role="progressbar" aria-valuenow={p.value} aria-valuemax={p.max}><div style={`width:${pct}%`} /></div>;
 }
 
-export function HoldButton(p: { seconds: number; onDone: () => void; children: ComponentChildren; class?: string }) {
+/**
+ * A button that has to be held down, so a stray tap can't trigger it. The same
+ * effort is available without holding: "Can't hold?" starts a visible countdown
+ * that can be cancelled, for switch, screen-reader and one-handed use.
+ */
+export function HoldButton(p: { seconds: number; onDone: () => void; children: ComponentChildren; class?: string; disabled?: boolean }) {
   const [progress, setProgress] = useState(0);
   const [timer, setTimer] = useState<number | null>(null);
+  const [short, setShort] = useState(false);
+  const [left, setLeft] = useState<number | null>(null);
   const live = useRef<number | null>(null);
-  // Leaving the screen mid-hold must not leave a timer running.
-  useEffect(() => () => { if (live.current) window.clearInterval(live.current); }, []);
+  const wait = useRef<number | null>(null);
+  const hint = useRef<number | null>(null);
+  const heldSince = useRef(0);
+  const holdBtn = useRef<HTMLButtonElement>(null);
+  const cancelBtn = useRef<HTMLButtonElement>(null);
+  const waitSeconds = Math.max(p.seconds, 5); // a bit longer than the hold: nothing here can be undone by accident
+  // Leaving the screen mid-hold or mid-countdown must not leave a timer running.
+  useEffect(() => () => {
+    for (const t of [live.current, wait.current, hint.current]) if (t) window.clearInterval(t);
+  }, []);
   const start = () => {
-    if (live.current) return; // already holding (a second finger or key repeat)
+    if (live.current || wait.current || p.disabled) return; // already holding (a second finger or key repeat)
     const t0 = Date.now();
+    heldSince.current = t0;
     const id = window.setInterval(() => {
       const v = (Date.now() - t0) / (p.seconds * 1000);
       setProgress(v);
@@ -126,14 +142,56 @@ export function HoldButton(p: { seconds: number; onDone: () => void; children: C
     live.current = id;
     setTimer(id);
   };
-  const cancel = () => { if (live.current) window.clearInterval(live.current); live.current = null; setTimer(null); setProgress(0); };
+  const cancel = () => {
+    if (!live.current) return;
+    window.clearInterval(live.current);
+    live.current = null; setTimer(null);
+    // A tap that ended early gets a hint instead of silence.
+    if (Date.now() - heldSince.current < p.seconds * 1000) {
+      setShort(true);
+      if (hint.current) window.clearTimeout(hint.current);
+      hint.current = window.setTimeout(() => setShort(false), 2500);
+    }
+    setProgress(0);
+  };
+  const startWait = () => {
+    if (wait.current) return;
+    let n = waitSeconds;
+    setLeft(n);
+    wait.current = window.setInterval(() => {
+      n -= 1;
+      if (n > 0) { setLeft(n); return; }
+      window.clearInterval(wait.current!); wait.current = null; setLeft(null); p.onDone();
+    }, 1000);
+  };
+  const stopWait = () => {
+    if (wait.current) window.clearInterval(wait.current);
+    wait.current = null; setLeft(null);
+    window.setTimeout(() => holdBtn.current?.focus(), 0); // keep keyboard and screen-reader focus on this control
+  };
+  // The link that was just used disappears; move focus to the thing that can stop the countdown.
+  useEffect(() => { if (left === waitSeconds) cancelBtn.current?.focus(); }, [left]);
   return (
-    <button type="button" class={`btn ${p.class ?? ''}`} onPointerDown={start} onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
-      onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !timer) { e.preventDefault(); start(); } }}
-      onKeyUp={(e) => { if (e.key === 'Enter' || e.key === ' ') cancel(); }}
-      onContextMenu={(e) => e.preventDefault()}
-      style={progress ? `background: linear-gradient(90deg, rgba(124,108,255,.5) ${progress * 100}%, transparent 0)` : ''}>
-      {p.children}
-    </button>
+    <div class={`hold ${p.class?.includes('block') ? 'wide' : ''}`}>
+      <button type="button" ref={holdBtn} class={`btn ${p.class ?? ''}`} disabled={p.disabled || left !== null}
+        onPointerDown={start} onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
+        onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !timer) { e.preventDefault(); start(); } }}
+        onKeyUp={(e) => { if (e.key === 'Enter' || e.key === ' ') cancel(); }}
+        onContextMenu={(e) => e.preventDefault()}
+        style={progress ? `background: linear-gradient(90deg, rgba(124,108,255,.5) ${progress * 100}%, transparent 0)` : ''}>
+        {p.children}
+      </button>
+      {short && left === null && <div class="small muted" role="status">Keep holding until the bar fills.</div>}
+      {!p.disabled && left === null && (
+        <button type="button" class="linkish" onClick={startWait}>Can't hold? Tap here and wait {waitSeconds} seconds instead</button>
+      )}
+      {left !== null && (
+        <div class="row spread" style="width:100%">
+          <span class="small" aria-hidden="true">Going ahead in {left}…</span>
+          <span class="sr-only" role="status">Going ahead in {waitSeconds} seconds. Choose Cancel to stop.</span>
+          <button type="button" ref={cancelBtn} class="linkish" onClick={stopWait}>Cancel</button>
+        </div>
+      )}
+    </div>
   );
 }

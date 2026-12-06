@@ -32,8 +32,8 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -44,7 +44,7 @@ jobs:
       - run: npm run build
       - id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: web
           path: app/dist
@@ -55,13 +55,13 @@ jobs:
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: 21
@@ -121,7 +121,7 @@ jobs:
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             cp app/android/app/build/outputs/apk/release/app-release.apk out/lucid-learning-lab.apk
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: apk
           path: out/*.apk
@@ -130,14 +130,14 @@ jobs:
     needs: android
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           sparse-checkout: .github
       # Node 22 drives the app's WebView over Chrome DevTools for the alarm test (debug build only).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: apk
       - name: Enable KVM
@@ -146,7 +146,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Launch the app on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 35
           arch: x86_64
@@ -182,7 +182,7 @@ jobs:
             sh -c 'adb shell dumpsys notification --noredact > notification.txt; grep -n -A12 "wake_alarm_v1" notification.txt | head -40 || true'
             sh -c 'grep -q "channel=wake_alarm_v1" notification.txt || grep -q "wake_alarm_v1.*org.lucidlearninglab" notification.txt || { echo "::error::The wake-up alarm did not ring"; exit 1; }'
             sh -c 'if [ -f lucid-learning-lab.apk ]; then adb uninstall org.lucidlearninglab.app && adb install lucid-learning-lab.apk && adb logcat -c && adb shell am start -W -n org.lucidlearninglab.app/.MainActivity && sleep 15 && adb exec-out screencap -p > smoke-release.png && adb shell pidof org.lucidlearninglab.app && ! adb logcat -d | grep -q "FATAL EXCEPTION"; fi'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: android-smoke-test
@@ -199,36 +199,53 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - name: Decide whether to publish
         id: decide
         env:
           VERSION: ${{ needs.web.outputs.version }}
+          SIGNED: ${{ needs.android.outputs.signed }}
         run: |
+          publish=true
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+            tag="${GITHUB_REF#refs/tags/}"
           elif git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
-            echo "Release v$VERSION already exists; nothing to publish."; echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Release v$VERSION already exists; nothing to publish."
+            publish=false
           else
-            echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+            tag="v$VERSION"
           fi
-      - name: Require the release signing key
-        if: steps.decide.outputs.publish == 'true' && needs.android.outputs.signed != 'true'
-        run: |
-          echo "::error::Not publishing: the APK isn't signed with the release key. Add the LLL_KEYSTORE_* secrets (see app/README.md)."
-          exit 1
-      - uses: actions/download-artifact@v4
+          # Never publish an APK that isn't signed with the release key: Android would
+          # refuse to install it over the existing app. A pushed tag means someone
+          # asked for a release, so that fails loudly. On main it is only a warning,
+          # so the check mark stays meaningful until the secrets are added.
+          if [[ "$publish" == true && "$SIGNED" != true ]]; then
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              echo "::error::Not publishing: the APK isn't signed with the release key. Add the LLL_KEYSTORE_* secrets (see app/README.md)."
+              exit 1
+            fi
+            echo "::warning::Release $tag not published: the LLL_KEYSTORE_* secrets are not set, so the APK is not signed with the release key. The signed APK in downloads/ is unaffected."
+            publish=false
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag:-}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: steps.decide.outputs.publish == 'true'
         with:
           name: apk
-      - uses: softprops/action-gh-release@v2
+      # The GitHub CLI that every runner already has, so the one job that can write
+      # to the repository runs no third-party action.
+      - name: Publish the release
         if: steps.decide.outputs.publish == 'true'
-        with:
-          tag_name: ${{ steps.decide.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: ${{ steps.decide.outputs.tag }}
-          files: lucid-learning-lab.apk
-          generate_release_notes: true
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.decide.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" lucid-learning-lab.apk --clobber
+          else
+            gh release create "$TAG" lucid-learning-lab.apk --target "$GITHUB_SHA" --title "$TAG" --generate-notes --latest
+          fi

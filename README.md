@@ -4,7 +4,7 @@ A project focused on maximising the potential of an individual to learn to lucid
 
 ## Get the app
 
-**[⬇ Download for Android (APK, v0.7.0)](https://github.com/AgletoAI/LucidLearningLab/raw/main/downloads/lucid-learning-lab.apk)**
+**[⬇ Download for Android (APK, v0.8.0)](https://github.com/AgletoAI/LucidLearningLab/raw/main/downloads/lucid-learning-lab.apk)**
 · [Older releases](https://github.com/AgletoAI/LucidLearningLab/releases)
 
 Free and open source. No accounts, no trackers, and nothing leaves your device

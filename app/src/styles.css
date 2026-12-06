@@ -101,6 +101,7 @@ input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent-st
 .nav a .ico { display: block; font-size: 1.35rem; }
 .nav a[aria-current=page] { color: var(--accent2); }
 
+.update-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; margin: 8px 0 0; }
 .toast { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 608px; margin: 0 auto; background: var(--accent-strong); color: #fff; padding: 14px 16px; border-radius: 14px; z-index: 20; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 
 .lesson p, .lesson li { line-height: 1.6; }
@@ -131,3 +132,12 @@ input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent-st
 .progress > div { height: 100%; background: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .breath { transition: none !important; } }
+
+/* Hold-to-confirm buttons and their no-hold alternative */
+.hold { display: grid; gap: 4px; justify-items: start; }
+.hold.wide { justify-items: stretch; }
+.linkish { background: none; border: 0; padding: 10px 4px; min-height: 40px; color: var(--muted); font: inherit; font-size: .85rem; text-decoration: underline; text-align: left; cursor: pointer; }
+.night .linkish { color: var(--night); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.more { margin: 8px 0; }
+.more > summary { cursor: pointer; padding: 10px 0; min-height: 40px; }

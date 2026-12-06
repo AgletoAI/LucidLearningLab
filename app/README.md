@@ -46,7 +46,7 @@ These come from the research. The evidence grades are in the [research notes](..
 7. **Safety is built in.** A health screen at the start puts some people on a gentle track with no
    night wake-ups. The app watches for nightmares, sleep paralysis and mood dips, and runs a monthly check-in.
 8. **Strictness is your choice.** It starts on *Gentle*; pick *Committed* or *Ulysses* if you want them. Stricter levels make skipping
-   take effort (hold a button, give a reason) and make the alarm ask you to type a phrase or solve a sum.
+   take effort (hold a button, or tap "Can't hold?" and wait out a countdown you can cancel; give a reason) and make the alarm ask you to type a phrase or solve a sum.
    There is no shaming, no guilt messages and no lock-in, and a safety skip is always available.
 
 ## Install
@@ -70,7 +70,7 @@ Open the web app in Safari, Chrome or Firefox, then choose **Add to Home Screen*
 Once GitHub Pages is enabled for the repository (Settings → Pages → Source: *GitHub Actions*),
 the app is published at `https://agletoai.github.io/LucidLearningLab/`. You can also host
 the `app/dist` folder on any static host; it makes no server calls.
-After the first visit it works offline.
+After the first visit it works offline. When a newer version has been published, Today shows a note with a Reload button. The app never reloads by itself.
 
 What a browser can't do:
 
@@ -110,7 +110,7 @@ CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the tests, b
 - Android only installs an update if it's signed with **the same key** as the installed app.
   Releases are signed with a key stored in four repository secrets (`LLL_KEYSTORE_BASE64`,
   `LLL_KEYSTORE_PASSWORD`, `LLL_KEY_ALIAS`, `LLL_KEY_PASSWORD`). The key is never in the repo.
-  If the secrets are missing, CI still builds and tests a debug APK but refuses to publish a release.
+  If the secrets are missing, CI still builds and tests a debug APK and skips publishing the release, with a warning. (A pushed `v*` tag with no secrets fails, because that is an explicit request.)
 - Pull requests build a debug APK only.
 
 ### Layout

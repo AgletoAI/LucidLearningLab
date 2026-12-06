@@ -147,7 +147,9 @@ dreams arrive (research still to be done — see open questions).
 | 3 — Ulysses | Level 2 + alarm needs a QR scan away from bed; optional pledge/stake; lock-screen "mission" prompt |
 
 Always available, at every level: pause (travel, illness, stress), renegotiate
-the plan, and fresh start on the next landmark. **No shame messages, no loss of
+the plan, and fresh start on the next landmark. Every hold-to-confirm button also
+offers "Can't hold?": the same effort as a cancellable countdown, for switch, keyboard
+and screen-reader users. **No shame messages, no loss of
 progress on a missed day.** (Product judgement backed by
 [09](../research/09-behaviour-change.md).)
 

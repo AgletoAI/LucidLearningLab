@@ -1,3 +1,4 @@
+import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
@@ -47,6 +48,46 @@ export function Today() {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
+
+  // Gentle extras, most useful first. Only the first two are shown; the rest wait behind one line.
+  const suggestions: [string, ComponentChildren][] = [];
+  if (recallDipped(data, today)) suggestions.push(['dip', (
+    <Card tone="highlight" title="Recall has dipped: back to basics">
+      <p class="small">Fewer than {RULES.recallTargetPerWeek} dreams a week for two weeks. That happens, and recall comes back with the basics. Lucid dreams you don't remember don't count, so this matters most.</p>
+      <ul class="small">
+        <li>On waking, <b>don't move</b>. Eyes closed, replay the dream before anything else.</li>
+        <li>Record something every morning, even a feeling or a fragment.</li>
+        <li>At bedtime, mean it: "I will remember my dreams."</li>
+      </ul>
+      <div class="row">
+        <a class="btn" href="#/learn/recall">Recall lesson</a>
+        <button class="btn ghost" onClick={() => store.setState({ recallDipSnoozedUntil: addDays(today, 14) })}>Got it</button>
+      </div>
+    </Card>
+  )]);
+  if (backupDue(data, today)) suggestions.push(['backup', (
+    <Card title="Back up your dream journal">
+      <p class="small">Your {data.dreams.length} dreams exist only on this phone. {data.state.lastBackup ? `Last backup: ${data.state.lastBackup}.` : 'You have no backup yet.'} Save a copy somewhere safe — it takes a few seconds.</p>
+      <div class="row">
+        <button class="btn primary" onClick={async () => {
+          try {
+            // Voice notes are part of the journal: include them whenever there are any.
+            await saveBackupFile(`lucid-learning-lab-${today}.json`, JSON.stringify(await exportAll(data, hasAudio(data))));
+            await store.setState({ lastBackup: today });
+          } catch { /* cancelled: the reminder stays */ }
+        }}>Back up now</button>
+        <button class="btn ghost" onClick={() => store.setState({ backupSnoozedUntil: addDays(today, 7) })}>Not now</button>
+      </div>
+    </Card>
+  )]);
+  if (reviewDue(data, today)) suggestions.push(['review', (
+    <Card title="Weekly review (5 min)">
+      <p class="small">Tag this week's dreams: who, where, what was odd. Repeats become your dreamsigns, which make your technique and reality checks personal.</p>
+      <a class="btn primary" href="#/review">Start review</a>
+    </Card>
+  )]);
+  if (quietStretch(data, today)) suggestions.push(['quiet', <QuietStretch data={data} store={store} today={today} />]);
+  if (nextLesson(data.state)) suggestions.push(['lesson', <LessonCard state={data.state} />]);
 
   return (
     <div>
@@ -114,47 +155,7 @@ export function Today() {
 
       <TonightCard data={data} store={store} plan={plan} tonight={tonight} />
 
-      <LessonCard state={data.state} />
-
-      {recallDipped(data, today) && (
-        <Card tone="highlight" title="Recall has dipped: back to basics">
-          <p class="small">Fewer than {RULES.recallTargetPerWeek} dreams a week for two weeks. That happens, and recall comes back with the basics. Lucid dreams you don't remember don't count, so this matters most.</p>
-          <ul class="small">
-            <li>On waking, <b>don't move</b>. Eyes closed, replay the dream before anything else.</li>
-            <li>Record something every morning, even a feeling or a fragment.</li>
-            <li>At bedtime, mean it: "I will remember my dreams."</li>
-          </ul>
-          <div class="row">
-            <a class="btn" href="#/learn/recall">Recall lesson</a>
-            <button class="btn ghost" onClick={() => store.setState({ recallDipSnoozedUntil: addDays(today, 14) })}>Got it</button>
-          </div>
-        </Card>
-      )}
-
-      {quietStretch(data, today) && <QuietStretch data={data} store={store} today={today} />}
-
-      {reviewDue(data, today) && (
-        <Card title="Weekly review (5 min)">
-          <p class="small">Tag this week's dreams: who, where, what was odd. Repeats become your dreamsigns, which make your technique and reality checks personal.</p>
-          <a class="btn primary" href="#/review">Start review</a>
-        </Card>
-      )}
-
-      {backupDue(data, today) && (
-        <Card title="Back up your dream journal">
-          <p class="small">Your {data.dreams.length} dreams exist only on this phone. {data.state.lastBackup ? `Last backup: ${data.state.lastBackup}.` : 'You have no backup yet.'} Save a copy somewhere safe — it takes a few seconds.</p>
-          <div class="row">
-            <button class="btn primary" onClick={async () => {
-              try {
-                // Voice notes are part of the journal: include them whenever there are any.
-                await saveBackupFile(`lucid-learning-lab-${today}.json`, JSON.stringify(await exportAll(data, hasAudio(data))));
-                await store.setState({ lastBackup: today });
-              } catch { /* cancelled: the reminder stays */ }
-            }}>Back up now</button>
-            <button class="btn ghost" onClick={() => store.setState({ backupSnoozedUntil: addDays(today, 7) })}>Not now</button>
-          </div>
-        </Card>
-      )}
+      <Suggestions items={suggestions} />
 
       <Card title="Your progress">
         <div class="stats">
@@ -223,7 +224,7 @@ function TonightCard({ data, store, plan, tonight }: { data: Data; store: Store;
         {confirmSkip && (
           <div class="stack">
             <input type="text" placeholder="Why skip? (ill, big day, poor sleep…)" value={reason} onInput={(e) => setReason((e.target as HTMLInputElement).value)} />
-            <HoldButton seconds={p.commitment === 3 ? 10 : 5} class="block" onDone={() => { if (reason.trim().length >= 3) void skip(); }}>
+            <HoldButton seconds={p.commitment === 3 ? 10 : 5} class="block" disabled={reason.trim().length < 3} onDone={() => void skip()}>
               {reason.trim().length >= 3 ? `Hold ${p.commitment === 3 ? 10 : 5}s to skip` : 'Type a reason first'}
             </HoldButton>
           </div>
@@ -349,5 +350,22 @@ function LessonCard({ state }: { state: Data['state'] }) {
       <p class="small muted">Evidence: {lesson.evidence}</p>
       <a class="btn" href={`#/learn/${lesson.id}`}>Read it</a>
     </Card>
+  );
+}
+
+/** Only the first few gentle extras show; the rest wait behind one line so Today stays short. */
+const SHOWN_SUGGESTIONS = 2;
+function Suggestions({ items }: { items: [string, ComponentChildren][] }) {
+  const rest = items.slice(SHOWN_SUGGESTIONS);
+  return (
+    <>
+      {items.slice(0, SHOWN_SUGGESTIONS).map(([k, node]) => <Fragment key={k}>{node}</Fragment>)}
+      {rest.length > 0 && (
+        <details class="more">
+          <summary class="small summary">{rest.length} more suggestion{rest.length > 1 ? 's' : ''}</summary>
+          {rest.map(([k, node]) => <Fragment key={k}>{node}</Fragment>)}
+        </details>
+      )}
+    </>
   );
 }
