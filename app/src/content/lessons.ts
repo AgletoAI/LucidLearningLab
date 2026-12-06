@@ -97,6 +97,20 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
+    id: 'sleep-protect',
+    title: 'Protect your sleep first',
+    minutes: 2,
+    evidence: 'General sleep advice (not specific to lucid dreaming)',
+    body: [
+      'The techniques ride on top of ordinary sleep, so ordinary sleep comes first. These habits come from general sleep medicine rather than lucid-dreaming studies, but they protect the dreaming sleep the techniques rely on.',
+      '- Keep your bed and wake times steady, weekends included where you can.',
+      '- Aim for 7 or more hours.',
+      '- Keep caffeine to the earlier part of the day.',
+      '- Skip alcohol on wake-up nights. It suppresses dreaming sleep early in the night and breaks up sleep later.',
+      'If wake-ups leave you tired or low, treat that as a signal, not a failure. The app holds wake-ups back when your mood or energy dips, and pausing is always one tap away. In an analysis of what people post in a large lucid-dreaming forum, poor sleep from the techniques was one of the problems they described.',
+    ],
+  },
+  {
     id: 'reality',
     title: 'Reality checks, done right',
     minutes: 2,
@@ -108,6 +122,7 @@ export const LESSONS: Lesson[] = [
       '- Do a test: read text twice, try to breathe through a pinched nose, count your fingers.',
       '- Look for anything odd, especially your dreamsigns.',
       'The app sends only a few prompts a day, because ignored prompts train you to ignore them.',
+      'If the world often feels unreal to you, skip them. The app leaves the daytime prompts out when you say so on the health screen, and while practice is paused.',
     ],
   },
   {
@@ -162,6 +177,7 @@ export const LESSONS: Lesson[] = [
       '- If you have bipolar disorder, a psychotic or dissociative condition, epilepsy, or a sleep disorder, talk to a professional first. The app starts you on a gentle track without night alarms.',
       '- In an analysis of lucid-dreaming forum posts, the problems people described were sleep paralysis, confusion about what was real, unpleasant feelings linked to lucid dreams, poor sleep from the techniques, and lucid dreams they did not want. If any of these happens, pause. The app is built so that you can.',
       'You can pause any time in Settings with no loss of progress.',
+      'If you ever feel unsafe, or in crisis, contact your local emergency number or a crisis line straight away. This app is not a substitute for help.',
     ],
   },
   {

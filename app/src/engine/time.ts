@@ -42,12 +42,12 @@ export function sleepWindow(bedtime: ClockTime, waketime: ClockTime): number {
 }
 
 /**
- * The morning a night belongs to. Before 15:00 counts as "this morning",
- * after that the coming night ends tomorrow morning.
+ * The morning the current night ends on. Before the usual wake time we are
+ * still inside last night, so it is today's date; from the wake time on,
+ * "tonight" is the coming night, which ends tomorrow morning.
  */
 export function tonightKey(now: Date, waketime: ClockTime = '12:00'): DateKey {
-  // Before the usual wake time we are still inside last night (e.g. at a 4 a.m.
-  // wake-up alarm, or going to bed at 1 a.m.); after it, "tonight" is the coming night.
+  // E.g. at a 4 a.m. wake-up alarm, or going to bed at 1 a.m., we are still inside last night.
   const key = dateKey(now);
   return now.getHours() * 60 + now.getMinutes() < minutesOf(waketime) ? key : addDays(key, 1);
 }

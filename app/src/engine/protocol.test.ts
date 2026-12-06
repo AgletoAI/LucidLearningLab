@@ -4,6 +4,7 @@ import {
   backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek, weekSummary, remCueTimes, nextCueVolume,
   nextSeedPrompt, seedStats, seedSuggestions, onsetAssistEffect, cuePairingsThisWeek, quietStretch, tagSuggestions, STARTER_THEMES,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
+  defaultProfile, realityChecksAllowed, nextLesson, LESSON_ORDER,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
 import { addDays, clockOf, nightTimeToDate, sleepWindow, tonightKey, weekday } from './time';
@@ -498,3 +499,59 @@ describe('starter dream themes', () => {
   });
 });
 
+
+describe('audit fixes: safety gating and defaults', () => {
+  it('starts every new profile on the gentlest enforcement level (opt-in, user-authored)', () => {
+    expect(defaultProfile().commitment).toBe(1);
+  });
+
+  it('holds back reality-check prompts while paused, and for dissociation or psychosis flags unless overridden', () => {
+    const today = '2026-02-10';
+    const st = (over = {}) => ({ ...defaultState('2026-01-01'), phase: 'induction' as const, ...over });
+    expect(realityChecksAllowed(data({ state: st() }), today)).toBe(true);
+    expect(realityChecksAllowed(data({ state: st({ pausedUntil: 'indefinite' }) }), today)).toBe(false);
+    expect(realityChecksAllowed(data({ state: st({ pausedUntil: '2026-02-12' }) }), today)).toBe(false);
+    expect(realityChecksAllowed(data({ state: st({ pausedUntil: '2026-02-09' }) }), today)).toBe(true);
+    for (const flag of ['dissociation', 'psychosis']) {
+      expect(realityChecksAllowed(data({ state: st(), profile: profile({ safety: { flags: [flag], overridden: false } }) }), today)).toBe(false);
+      expect(realityChecksAllowed(data({ state: st(), profile: profile({ safety: { flags: [flag], overridden: true } }) }), today)).toBe(true);
+    }
+    // Other flags (e.g. epilepsy) change the track, not the daytime prompts.
+    expect(realityChecksAllowed(data({ state: st(), profile: profile({ safety: { flags: ['epilepsy'], overridden: false } }) }), today)).toBe(true);
+    expect(realityChecksAllowed(data({ profile: null }), today)).toBe(false);
+  });
+
+  it('does not offer a morning nap while nightmares or sleep paralysis recur, or after a mood dip', () => {
+    const sunday = new Date(2026, 0, 4, 8, 30); // a sleep-in morning, before noon
+    const base = { profile: profile({ morningNaps: true }), state: { ...defaultState('2026-01-01'), phase: 'induction' as const } };
+    expect(napOffered(data(base), sunday)).toBe(true);
+    const bad = [dream('2026-01-02', { markers: ['nightmare'] }), dream('2026-01-03', { markers: ['sleep-paralysis'] })];
+    expect(napOffered(data({ ...base, dreams: bad }), sunday)).toBe(false);
+    expect(napOffered(data({ ...base, state: { ...base.state, throttleUntil: '2026-01-08' } }), sunday)).toBe(false);
+    expect(napOffered(data({ ...base, state: { ...base.state, throttleUntil: '2026-01-03' } }), sunday)).toBe(true);
+  });
+
+  it('drops an extra wake-up the user added if their mood or energy has since dipped', () => {
+    const morning = '2026-01-06'; // a Tuesday: not a sleep-in morning
+    const base = { state: { ...defaultState('2026-01-01'), phase: 'induction' as const, extraNights: [morning] } };
+    expect(planNight(data(base), morning).wbtb).toBe(true);
+    const throttled = planNight(data({ state: { ...base.state, throttleUntil: '2026-01-10' }, nights: [night('2026-01-01')] }), morning);
+    expect(throttled.wbtb).toBe(false);
+  });
+
+  it('marks only the "saved for a sleep-in morning" plan as one the user may add a wake-up to', () => {
+    const tuesday = '2026-01-06';
+    const plan = planNight(data({ state: { ...defaultState('2026-01-01'), phase: 'induction' as const } }), tuesday);
+    expect(plan.saved === true).toBe(plan.reason.startsWith('Saving'));
+    const foundation = planNight(data({ state: defaultState('2026-01-01') }), tuesday);
+    expect(foundation.saved).toBeUndefined();
+  });
+});
+
+describe('lessons shown on Today', () => {
+  it('offers the next unread lesson for the phase, one at a time', () => {
+    expect(nextLesson({ phase: 'foundation' })).toBe(LESSON_ORDER.foundation[0]);
+    expect(nextLesson({ phase: 'foundation', lessonsRead: [LESSON_ORDER.foundation[0]] })).toBe(LESSON_ORDER.foundation[1]);
+    expect(nextLesson({ phase: 'optimise', lessonsRead: LESSON_ORDER.optimise })).toBeNull();
+  });
+});

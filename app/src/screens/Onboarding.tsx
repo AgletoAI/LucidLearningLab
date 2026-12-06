@@ -1,5 +1,5 @@
 import { useContext, useState } from 'preact/hooks';
-import { defaultState, initialPhase } from '../engine/protocol';
+import { defaultProfile, defaultState, initialPhase } from '../engine/protocol';
 import { dateKey } from '../engine/time';
 import { isNativeApp, requestPermission } from '../platform/notify';
 import { StoreContext } from '../store';
@@ -21,29 +21,7 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export function Onboarding() {
   const store = useContext(StoreContext)!;
   const [step, setStep] = useState(0);
-  const [p, setP] = useState<Profile>({
-    createdAt: new Date().toISOString(),
-    bedtime: '23:00',
-    waketime: '07:00',
-    sleepOnsetMin: 15,
-    sleepInDays: [0, 6],
-    baselineRecallPerWeek: 1,
-    priorLucid: 'never',
-    safety: { flags: [], overridden: false },
-    plans: {
-      morning: 'When I wake up, I will keep still, replay my dream, then record it before I check anything else.',
-      evening: 'When I get into bed, I will open the app, set my intention, and put my phone in the same spot.',
-      alarm: 'When the wake-up alarm goes, I will sit up, turn on a dim light and open the journal.',
-    },
-    commitment: 2,
-    wbtbPerWeek: 3,
-    rc: { start: '09:00', end: '21:00', perDay: 4 },
-    techniquePref: 'auto',
-    cue: { enabled: false, volume: 0.3 },
-    voiceURI: null,
-    treat: '',
-    buddy: '',
-  });
+  const [p, setP] = useState<Profile>(() => defaultProfile());
   const set = (patch: Partial<Profile>) => setP({ ...p, ...patch });
 
   const finish = async () => {
@@ -77,14 +55,14 @@ export function Onboarding() {
 
     <Card title="Your sleep">
       <div class="row">
-        <div class="grow"><Field label="Usual bedtime"><input type="time" value={p.bedtime} onInput={(e) => set({ bedtime: (e.target as HTMLInputElement).value })} /></Field></div>
-        <div class="grow"><Field label="Usual wake time"><input type="time" value={p.waketime} onInput={(e) => set({ waketime: (e.target as HTMLInputElement).value })} /></Field></div>
+        <div class="grow"><Field label="Usual bedtime"><input type="time" value={p.bedtime} onInput={(e) => { const v = (e.target as HTMLInputElement).value; if (v) set({ bedtime: v }); }} /></Field></div>
+        <div class="grow"><Field label="Usual wake time"><input type="time" value={p.waketime} onInput={(e) => { const v = (e.target as HTMLInputElement).value; if (v) set({ waketime: v }); }} /></Field></div>
       </div>
-      <Field label="How long do you usually take to fall asleep?">
+      <Field group label="How long do you usually take to fall asleep?">
         <Segmented value={p.sleepOnsetMin} onChange={(v) => set({ sleepOnsetMin: v })}
           options={[5, 15, 30, 45].map((v) => ({ value: v, label: `${v} min` }))} />
       </Field>
-      <Field label="Mornings you can sleep in" hint="Wake-up nights go before these mornings when possible.">
+      <Field group label="Mornings you can sleep in" hint="Wake-up nights go before these mornings when possible.">
         <div class="chips">
           {DAYS.map((d, i) => (
             <button type="button" class="chip" key={d} aria-pressed={p.sleepInDays.includes(i)}
@@ -97,11 +75,11 @@ export function Onboarding() {
     </Card>,
 
     <Card title="Your dreams so far">
-      <Field label="In a typical week, how many dreams do you remember?">
+      <Field group label="In a typical week, how many dreams do you remember?">
         <Segmented value={p.baselineRecallPerWeek} onChange={(v) => set({ baselineRecallPerWeek: v })}
           options={[0, 1, 2, 3, 5, 7].map((v) => ({ value: v, label: v === 7 ? '7+' : String(v) }))} />
       </Field>
-      <Field label="Have you had a lucid dream before?">
+      <Field group label="Have you had a lucid dream before?">
         <Segmented<PriorLucid> value={p.priorLucid} onChange={(v) => set({ priorLucid: v })}
           options={[
             { value: 'never', label: 'Never' }, { value: 'once', label: 'Once' }, { value: 'few', label: 'A few times' },
@@ -122,15 +100,15 @@ export function Onboarding() {
     </Card>,
 
     <Card title="How firm should the app be?">
-      <p class="small muted">You choose how hard the app pushes you. You can change this any time.</p>
+      <p class="small muted">You choose how hard the app pushes you, and it starts gentle. Stricter levels are optional, for people who want help sticking to it. You can change this any time.</p>
       <Segmented<CommitmentLevel> value={p.commitment} onChange={(v) => set({ commitment: v })}
         options={[{ value: 1, label: 'Gentle' }, { value: 2, label: 'Committed' }, { value: 3, label: 'Ulysses' }]} />
       <ul class="small" style="margin-top:12px">
         {p.commitment === 1 && <><li>Reminders only.</li><li>Alarms stop with one tap.</li></>}
         {p.commitment === 2 && <><li>To stop the wake-up alarm you type a short phrase — enough to really wake you.</li><li>Skipping a session takes a 5-second hold and a reason.</li></>}
-        {p.commitment === 3 && <><li>To stop the alarm: type a phrase and solve a sum.</li><li>You must log your dream (or "no dream") before going on.</li><li>Skipping takes a 10-second hold and a reason.</li></>}
+        {p.commitment === 3 && <><li>To stop the alarm: type a phrase and solve a sum.</li><li>Skipping takes a 10-second hold and a reason.</li><li>A safety skip is always available.</li></>}
       </ul>
-      <Field label="Wake-up nights per week">
+      <Field group label="Wake-up nights per week">
         <Segmented value={p.wbtbPerWeek} onChange={(v) => set({ wbtbPerWeek: v })} options={[{ value: 2, label: '2' }, { value: 3, label: '3' }]} />
       </Field>
     </Card>,

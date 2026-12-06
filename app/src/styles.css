@@ -6,13 +6,17 @@
   --text: #e8e9f5;
   --muted: #9aa0c8;
   --accent: #7c6cff;
+  /* White text on --accent is only 3.9:1; buttons and toasts use this darker one (5.3:1). */
+  --accent-strong: #6355e8;
   --accent2: #a99cff;
   --gold: #f5d76e;
   --good: #5fd3a0;
   --warn: #ffb35c;
   --bad: #ff7a8a;
   --radius: 16px;
-  --night: #b3262d;
+  /* Night colours: red only (keeps dark adaptation), lifted to 4.7:1 on black so the alarm time and instructions stay readable. */
+  --night: #d4424a;
+  --night-muted: #c43a3f;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
 }
@@ -26,7 +30,7 @@ a { color: var(--accent2); }
 .app { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
 .topbar { display: flex; align-items: center; justify-content: space-between; padding-top: env(safe-area-inset-top); margin-bottom: 8px; }
 .topbar h1 { font-size: 1.35rem; margin: 8px 0; }
-.icon-btn { background: none; border: 0; font-size: 1.4rem; padding: 8px; cursor: pointer; color: var(--muted); }
+.icon-btn { background: none; border: 0; font-size: 1.4rem; padding: 8px; min-width: 44px; min-height: 44px; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 12px 0; }
 .card h2 { font-size: 1.1rem; margin: 0 0 8px; }
@@ -43,7 +47,7 @@ a { color: var(--accent2); }
 .grow { flex: 1; }
 
 .btn { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--text); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
 .btn.big { min-height: 64px; font-size: 1.15rem; width: 100%; }
 .btn.ghost { background: transparent; }
 .btn.danger { border-color: var(--bad); color: var(--bad); background: transparent; }
@@ -56,7 +60,7 @@ a { color: var(--accent2); }
 
 .field { display: block; margin: 12px 0; }
 label.field { display: block; margin: 12px 0; }
-label.field > span { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+label.field > span, .field-label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
 input:not([type]), input[type=text], input[type=time], input[type=number], input[type=search], select, textarea {
   width: 100%; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-height: 48px;
 }
@@ -66,14 +70,17 @@ input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px s
 
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg button { flex: 1 1 auto; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; }
-.seg button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.seg button[aria-pressed=true] { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; font-size: .9rem; }
+.chip { padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; font-size: .9rem; text-align: left; }
 .chip[aria-pressed=true] { border-color: var(--accent); background: rgba(124,108,255,.25); }
 
 .check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; }
-.check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); }
+/* flex: none, or a long label squeezes the checkbox (it was 13px wide beside two lines of text). */
+.check input { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent-strong); }
+input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent-strong); }
+.summary { cursor: pointer; padding: 12px 0; min-height: 44px; }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat { background: var(--bg2); border-radius: 12px; padding: 12px 8px; text-align: center; }
@@ -94,18 +101,23 @@ input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px s
 .nav a .ico { display: block; font-size: 1.35rem; }
 .nav a[aria-current=page] { color: var(--accent2); }
 
-.toast { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 608px; margin: 0 auto; background: var(--accent); color: #fff; padding: 14px 16px; border-radius: 14px; z-index: 20; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 608px; margin: 0 auto; background: var(--accent-strong); color: #fff; padding: 14px 16px; border-radius: 14px; z-index: 20; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 
 .lesson p, .lesson li { line-height: 1.6; }
 .lesson ul { padding-left: 20px; }
 
 /* Night mode: black with dim red text to protect dark adaptation. */
-.night { position: fixed; inset: 0; background: #000; color: var(--night); z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; overflow-y: auto; }
-.night .clock { font-size: 4rem; font-variant-numeric: tabular-nums; opacity: .7; }
+/* Centred with auto margins rather than justify-content:center, which pushes the top of tall content out of reach
+   (the wake-period clock sat 100px above the screen on a small phone). */
+.night { position: fixed; inset: 0; background: #000; color: var(--night); z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 24px; text-align: center; overflow-y: auto; }
+.night > :first-child { margin-top: auto; }
+.night > :last-child { margin-bottom: auto; }
+.night .clock { font-size: 4rem; font-variant-numeric: tabular-nums; opacity: .85; }
 .night .btn { background: #120000; border-color: #3a0a0a; color: var(--night); }
 .night .btn.primary { background: #3a0a0a; border-color: var(--night); color: #ff6b6b; }
 .night input, .night textarea { background: #0a0000; border-color: #3a0a0a; color: #ff8a8a; }
-.night .muted { color: #7a1c1c; }
+.night .muted { color: var(--night-muted); }
+.night input::placeholder, .night textarea::placeholder { color: #a33333; }
 .night .card { background: #070000; border-color: #2a0505; color: var(--night); text-align: left; width: 100%; max-width: 560px; }
 .night.alarm { animation: pulse 1.6s infinite; }
 @keyframes pulse { 50% { background: #1a0000; } }
@@ -118,4 +130,4 @@ input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px s
 .progress { height: 8px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--accent); }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } .breath { transition: none !important; } }

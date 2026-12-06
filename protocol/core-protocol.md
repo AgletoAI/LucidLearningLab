@@ -24,7 +24,8 @@ rule is a product judgement rather than evidence, it says so.
   medications/alcohol, days the user can sleep in.
 - User writes their **if-then plans** for: morning capture, evening intention,
   WBTB alarm response. (Implementation intentions, d≈0.65.)
-- User chooses their **enforcement level** (see Commitment below).
+- User chooses their **enforcement level** (see Commitment below). It starts at
+  Gentle; stricter levels are opt-in and the user's own choice.
 - Expectation setting: "Most people take weeks. In studies, roughly 1 night in 6
   was lucid *during a good week* with the full method. We'll celebrate the steps
   before that."
@@ -56,6 +57,9 @@ SSILD once while falling asleep at night (familiarisation; no alarm).
 - Morning capture (unchanged; it is the habit spine).
 - 3–6 **mindful, contextual** reality checks inside the user's chosen window,
   tied to personal dreamsigns. Low priority (Grade B, weak). Throttled if ignored.
+  Held back while practice is paused, and for users who report frequent
+  unreality or a psychosis-spectrum history unless they chose the full protocol
+  with a doctor (a precaution; [08](../research/08-safety.md)).
 - Evening: 2-minute review of dreamsigns + intention.
 
 ### WBTB nights — 2–3 per week, never consecutive
@@ -129,7 +133,9 @@ dreams arrive (research still to be done — see open questions).
   all optional, none changes the safety rules.
 - **Wearable mode** (REM estimation, EEG headband verification): later.
 - **WILD/FILD** (advanced, sleep-paralysis risk): opt-in with psychoeducation.
-- **Weekend nap protocol**: for users who can't tolerate night wakes.
+- **Weekend nap protocol**: for users who can't tolerate night wakes. Follows the
+  night-time safety signals: not offered during recurring nightmares or sleep
+  paralysis, or after a mood or energy dip ([08](../research/08-safety.md)).
 - **Substances**: information page only, doctor-gated. Never scheduled.
 
 ## Commitment & enforcement (user-chosen)

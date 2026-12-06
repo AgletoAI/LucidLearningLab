@@ -91,6 +91,8 @@ export interface AppState {
   recallDipSnoozedUntil?: DateKey | null;
   /** "Got it" / any choice on the quiet-stretch card: don't show it again before this date (research/13). */
   quietSnoozedUntil?: DateKey | null;
+  /** Lessons the user has opened (drives the "2-minute read" card on Today). */
+  lessonsRead?: string[];
 }
 
 export interface Dream {

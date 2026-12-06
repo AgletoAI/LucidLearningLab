@@ -95,6 +95,34 @@ export const defaultState = (today: DateKey): AppState => ({
   lastBackup: null,
 });
 
+/**
+ * The profile a new user starts with. Enforcement starts at level 1 (Gentle):
+ * stricter levels are opt-in and user-authored (CLAUDE.md guardrail; research/09).
+ */
+export const defaultProfile = (now: Date = new Date()): Profile => ({
+  createdAt: now.toISOString(),
+  bedtime: '23:00',
+  waketime: '07:00',
+  sleepOnsetMin: 15,
+  sleepInDays: [0, 6],
+  baselineRecallPerWeek: 1,
+  priorLucid: 'never',
+  safety: { flags: [], overridden: false },
+  plans: {
+    morning: 'When I wake up, I will keep still, replay my dream, then record it before I check anything else.',
+    evening: 'When I get into bed, I will open the app, set my intention, and put my phone in the same spot.',
+    alarm: 'When the wake-up alarm goes, I will sit up, turn on a dim light and open the journal.',
+  },
+  commitment: 1,
+  wbtbPerWeek: 3,
+  rc: { start: '09:00', end: '21:00', perDay: 4 },
+  techniquePref: 'auto',
+  cue: { enabled: false, volume: 0.3 },
+  voiceURI: null,
+  treat: '',
+  buddy: '',
+});
+
 // ---------------------------------------------------------------- recall ---
 
 /** Number of distinct dreams recorded in the 7 days ending on `end`. */
@@ -202,6 +230,23 @@ export function isPaused(state: AppState, today: DateKey): boolean {
   return state.pausedUntil === 'indefinite' || today <= state.pausedUntil;
 }
 
+/**
+ * Health-screen flags for which repeated "Am I dreaming right now?" prompts are
+ * held back. Deliberate lucid-dream induction predicted more dissociation over
+ * two months in one study (Aviram & Soffer-Dudek 2018, research/08), so people
+ * who report frequent unreality or a psychosis-spectrum history do not get the
+ * prompts unless they chose the full protocol with a doctor. A precaution (a
+ * product judgement), not a tested rule.
+ */
+export const RC_HOLD_FLAGS = ['dissociation', 'psychosis'];
+
+/** Reality-check prompts (notifications and the Today card): off while paused, and held back for the flags above. */
+export function realityChecksAllowed(data: Pick<Data, 'profile' | 'state'>, today: DateKey): boolean {
+  const { profile, state } = data;
+  if (!profile || isPaused(state, today)) return false;
+  return profile.safety.overridden || !profile.safety.flags.some((f) => RC_HOLD_FLAGS.includes(f));
+}
+
 function avg(xs: number[]): number {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN;
 }
@@ -287,6 +332,8 @@ export interface NightPlan {
   wakeMinutes: number;
   technique: Technique;
   cue: boolean;
+  /** True only when the wake-up is being kept for a later sleep-in morning, so the user may add one tonight. */
+  saved?: boolean;
 }
 
 /** WBTB nights completed in the 6 nights before `morning` (tonight would be the 7th). */
@@ -338,13 +385,14 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
   if (prevDone) return no('You woke up last night. Never two nights in a row — your mood and sleep need the rest.');
 
   const yes = (reason: string): NightPlan => ({ ...base, wbtb: true, alarmOffsetMin: offset, reason });
-  if (state.extraNights.includes(morning)) return yes('You asked for a wake-up tonight.');
+  const throttled = !!state.throttleUntil && morning <= state.throttleUntil;
+  // An extra night the user asked for earlier is dropped if their mood or energy has dipped since.
+  if (state.extraNights.includes(morning) && !throttled) return yes('You asked for a wake-up tonight.');
 
   if (lapsed(data, morning)) {
     return no('Welcome back. Log one morning first — wake-ups only pay off once you are remembering dreams again.', true);
   }
 
-  const throttled = !!state.throttleUntil && morning <= state.throttleUntil;
   const quota = throttled ? 1 : profile.wbtbPerWeek;
   const used = wbtbNightsBefore(data.nights, morning);
   if (used >= quota) {
@@ -362,7 +410,7 @@ export function planNight(data: Data, morning: DateKey): NightPlan {
   if (usableSleepIns(profile, morning) < needed && spacing >= Math.floor(7 / quota)) {
     return yes('Spacing your wake-ups evenly through the week.');
   }
-  return no('Saving your wake-up for a morning when you can sleep in.', true);
+  return { ...no('Saving your wake-up for a morning when you can sleep in.', true), saved: true };
 }
 
 /**
@@ -552,11 +600,6 @@ export function dreamsigns(dreams: Dream[], min = 2): { tag: string; count: numb
 }
 
 /**
- * Protocol adaptive rule "Recall falls → return emphasis to Phase 1 actions".
- * After the recall phase, two weeks running below the recall target bring back
- * the recall basics. The phase is never demoted: wake-ups also catch dreams.
- */
-/**
  * A long run of real practice with no lucid moment. Community forums call this
  * a dry spell and report that it is normal and that a rest week, a new
  * technique or simply carrying on all get people through it (research/13, D);
@@ -589,6 +632,11 @@ export function tagSuggestions(signs: string[], allTags: string[], limit = 12): 
   return [...own, ...starters].slice(0, limit);
 }
 
+/**
+ * Protocol adaptive rule "Recall falls → return emphasis to Phase 1 actions".
+ * After the recall phase, two weeks running below the recall target bring back
+ * the recall basics. The phase is never demoted: wake-ups also catch dreams.
+ */
 export function recallDipped(data: Pick<Data, 'dreams' | 'state'>, today: DateKey): boolean {
   const { state } = data;
   if (state.phase === 'foundation' || daysBetween(state.phaseSince, today) < 14) return false;
@@ -601,13 +649,16 @@ export function recallDipped(data: Pick<Data, 'dreams' | 'state'>, today: DateKe
  * Opt-in morning nap (research/04 "Naps": Grade B lab, C home): on a sleep-in
  * morning, stay up about an hour, then nap with the technique. Offered only in
  * the morning, on sleep-in days, after the recall phase, never on the gentle
- * track, not while paused, and not after a wake-up night.
+ * track, not while paused, not after a wake-up night, and not while nightmares
+ * or sleep paralysis are recurring or mood and energy have dipped (the same
+ * signals that hold back night-time wake-ups; research/08).
  */
 export function napOffered(data: Data, now: Date): boolean {
   const { profile: p, state } = data;
   if (!p?.morningNaps || isGentleTrack(p) || state.phase === 'foundation') return false;
   const today = dateKeyOf(now);
   if (isPaused(state, today) || !p.sleepInDays.includes(now.getDay())) return false;
+  if (distressSignal(data.dreams, today) || (state.throttleUntil && today <= state.throttleUntil)) return false;
   const mins = now.getHours() * 60 + now.getMinutes();
   if (mins < minutesOf(p.waketime) || now.getHours() >= RULES.napLatestHour) return false;
   return !data.nights.some((n) => n.date === today && n.wbtbDone);
@@ -650,6 +701,21 @@ export function realityPrompt(dreams: Dream[], seed: number): string {
     return `"${s}" keeps showing up in your dreams. Anything like it around you right now? ${generic}`;
   }
   return generic;
+}
+
+// --------------------------------------------------------------- lessons ---
+
+/** Lesson ids worth reading now, in order, for each phase. A lesson shows on Today until it has been opened. */
+export const LESSON_ORDER: Record<Phase, string[]> = {
+  foundation: ['start', 'recall', 'safety'],
+  induction: ['wbtb', 'ssild', 'mild', 'sleep-fast', 'sleep-protect', 'lucid', 'paralysis'],
+  optimise: ['lucid', 'paralysis', 'reality', 'how'],
+};
+
+/** The next unread lesson for the user's phase (one at a time), or null. */
+export function nextLesson(state: Pick<AppState, 'phase' | 'lessonsRead'>): string | null {
+  const read = new Set(state.lessonsRead ?? []);
+  return LESSON_ORDER[state.phase].find((id) => !read.has(id)) ?? null;
 }
 
 // ------------------------------------------------------------ milestones ---

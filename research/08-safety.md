@@ -25,6 +25,23 @@ A product whose explicit goal is "make the user comply" needs explicit limits.
 These are precautionary product rules derived from general sleep and
 psychiatric knowledge, not from lucid-dream-specific trials.
 
+## Product rules added in the v0.7.0 audit
+
+All three are **product judgements** (a precaution, not a tested rule), built on
+the Aviram & Soffer-Dudek (2018) finding above (deliberate induction predicted more
+dissociation over two months, Grade B/C):
+
+- **A pause is a pause.** While practice is paused, including the pause the monthly
+  check-in starts, the app sends no reminders at all, "Am I dreaming?" prompts
+  included. (It used to keep sending them.)
+- **No repeated "Am I dreaming?" prompts** for people who ticked the dissociation
+  or psychosis items, unless they chose the full protocol. Bedtime techniques and
+  the journal remain.
+- **Naps follow the night-time signals.** The morning nap is not offered while
+  nightmares or sleep paralysis recur (2+ days in 7) or after a mood or energy dip,
+  the same signals that pause night wake-ups.
+- Enforcement starts at **Gentle** (opt-in, user-authored).
+
 ## Positive evidence worth noting
 
 - ILDIS: successful induction had no adverse effect on sleep quality (1 week).

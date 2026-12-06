@@ -34,7 +34,7 @@ describe('guided scripts', () => {
     const tail = seedTail('my old school');
     expect(tail.filter((st) => 'say' in st).every((st) => 'say' in st && st.say.includes('my old school'))).toBe(true);
     expect(scriptSeconds(tail)).toBeLessThan(40);
-    expect(seedPromptText(' a tree ')).toBe('Remember to think of a tree. When you see it, you will realise: this is a dream.');
+    expect(seedPromptText(' a tree ')).toBe('Remember to think of a tree. When you see it, stop and ask: am I dreaming?');
   });
   it('cue training opens with a short open-awareness minute before the first cue', () => {
     const steps = realityCueScript();
@@ -53,3 +53,13 @@ describe('guided scripts', () => {
   });
 });
 
+
+describe('wording that must stay honest', () => {
+  const said = (steps: ReturnType<typeof realityCueScript>) => steps.filter((st): st is { say: string } => 'say' in st).map((st) => st.say);
+  it('never tells the user they will be dreaming; the cue means "ask", not "you are dreaming"', () => {
+    const lines = said(realityCueScript()).join(' ');
+    expect(lines).not.toMatch(/you will be\.?(\s|$)/);
+    expect(lines).toMatch(/answer may be yes/);
+    expect(said(seedTail('a tree')).join(' ')).toMatch(/stop and ask: am I dreaming\?/);
+  });
+});

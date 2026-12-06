@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import { lucidityCue, unlockAudio } from '../audio/tones';
 import { localVoices, runGuide, voicesReady } from '../audio/speech';
-import { exportAll, importAll, wipeEverything, type ExportFile } from '../db';
+import { exportAll, hasAudio, importAll, wipeEverything } from '../db';
 import { requestPersistence, saveBackupFile, shareText } from '../platform/backup';
 import { deleteAudio } from '../db';
 import { Recorder } from '../ui/Recorder';
 import { alarmHealth, fixBattery, fixExactAlarms, fixNotifications, type AlarmHealth } from '../platform/reliability';
-import { isGentleTrack, RULES, weekSummary } from '../engine/protocol';
+import { isGentleTrack, RC_HOLD_FLAGS, realityChecksAllowed, RULES, weekSummary } from '../engine/protocol';
 import { CUE_TRAINING_ROUNDS } from '../content/scripts';
 import { addDays, dateKey } from '../engine/time';
 import { isNativeApp, requestPermission } from '../platform/notify';
@@ -70,10 +70,11 @@ export function Settings() {
   };
   const doImport = async (f: File) => {
     try {
-      const parsed = JSON.parse(await f.text()) as ExportFile;
-      if (parsed.app !== 'lucid-learning-lab') throw new Error('Not a Lucid Learning Lab backup.');
-      if (!confirm('Replace everything in the app with this backup?')) return;
-      await importAll(parsed);
+      let parsed: unknown;
+      try { parsed = JSON.parse(await f.text()); } catch { throw new Error('That file is not a readable backup.'); }
+      if (!confirm('Replace everything in the app with this backup? What is on this phone now will be replaced. If the file cannot be used, nothing changes.')) return;
+      const { skipped } = await importAll(parsed);
+      if (skipped) alert(`Restored. ${skipped} damaged ${skipped === 1 ? 'entry was' : 'entries were'} left out.`);
       location.reload();
     } catch (e) {
       flash(`Import failed: ${(e as Error).message}`);
@@ -96,7 +97,7 @@ export function Settings() {
           </>
         ) : (
           <>
-            <p class="small muted">Ill, travelling, stressed, or just need a break? Pausing stops wake-ups and nightly reminders. Morning journaling stays available. Nothing is lost.</p>
+            <p class="small muted">Ill, travelling, stressed, or just need a break? Pausing stops wake-ups and every reminder, including the "Am I dreaming?" prompts. Morning journaling stays available. Nothing is lost.</p>
             <div class="row">
               <button class="btn" onClick={() => store.setState({ pausedUntil: addDays(today, 7), pauseReason: 'Taking a week off.' })}>1 week</button>
               <button class="btn" onClick={() => store.setState({ pausedUntil: addDays(today, 14), pauseReason: 'Taking two weeks off.' })}>2 weeks</button>
@@ -108,10 +109,10 @@ export function Settings() {
 
       <Card title="Sleep schedule">
         <div class="row">
-          <Field label="Usual bedtime"><input type="time" value={p.bedtime} onChange={(e) => set({ bedtime: (e.target as HTMLInputElement).value })} /></Field>
-          <Field label="Usual wake time"><input type="time" value={p.waketime} onChange={(e) => set({ waketime: (e.target as HTMLInputElement).value })} /></Field>
+          <Field label="Usual bedtime"><input type="time" value={p.bedtime} onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (v) set({ bedtime: v }); }} /></Field>
+          <Field label="Usual wake time"><input type="time" value={p.waketime} onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (v) set({ waketime: v }); }} /></Field>
         </div>
-        <Field label="Mornings you can sleep in" hint="Wake-up nights are placed before these first.">
+        <Field group label="Mornings you can sleep in" hint="Wake-up nights are placed before these first.">
           <div class="chips">
             {DAYS.map((d, i) => (
               <button type="button" key={d} class="chip" aria-pressed={p.sleepInDays.includes(i)}
@@ -129,7 +130,7 @@ export function Settings() {
           {p.commitment === 2 && 'Skipping needs a short hold and a reason. The alarm asks you to type a phrase.'}
           {p.commitment === 3 && 'Your past self binds your future self: longer holds, and the alarm needs a phrase and a sum. Safety skips are always available.'}
         </p>
-        <Field label="Wake-up nights per week (at most)">
+        <Field group label="Wake-up nights per week (at most)">
           <Segmented<2 | 3> value={p.wbtbPerWeek} onChange={(wbtbPerWeek) => set({ wbtbPerWeek })}
             options={[{ value: 2, label: '2' }, { value: 3, label: '3' }]} />
         </Field>
@@ -144,11 +145,14 @@ export function Settings() {
       </Card>
 
       <Card title="Reality checks">
+        {!realityChecksAllowed({ profile: p, state: data.state }, today) && !paused && (
+          <p class="small">Prompts are off, because of your health screen ({p.safety.flags.filter((f) => RC_HOLD_FLAGS.includes(f)).join(', ')}). Repeatedly asking "am I dreaming?" can feel unsettling when the world already feels unreal at times. They come back if you choose the full protocol below.</p>
+        )}
         <div class="row">
-          <Field label="From"><input type="time" value={p.rc.start} onChange={(e) => set({ rc: { ...p.rc, start: (e.target as HTMLInputElement).value } })} /></Field>
-          <Field label="Until"><input type="time" value={p.rc.end} onChange={(e) => set({ rc: { ...p.rc, end: (e.target as HTMLInputElement).value } })} /></Field>
+          <Field label="From"><input type="time" value={p.rc.start} onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (v) set({ rc: { ...p.rc, start: v } }); }} /></Field>
+          <Field label="Until"><input type="time" value={p.rc.end} onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (v) set({ rc: { ...p.rc, end: v } }); }} /></Field>
         </div>
-        <Field label="Prompts per day" hint="A few mindful checks beat many rote ones. 0 turns them off.">
+        <Field group label="Prompts per day" hint="A few mindful checks beat many rote ones. 0 turns them off.">
           <Segmented value={p.rc.perDay} onChange={(perDay) => set({ rc: { ...p.rc, perDay } })}
             options={[0, 2, 4, 6].map((v) => ({ value: v, label: String(v) }))} />
         </Field>
@@ -189,7 +193,7 @@ export function Settings() {
         <Check checked={p.seedPrompts !== false} onChange={(seedPrompts) => set({ seedPrompts })}>
           Play soft prompts at sleep onset after a wake-up
         </Check>
-        <Field label="Your own-voice prompt (optional)" hint='Say, in your own voice: "Remember to think of ..., and next time I am dreaming I will remember I am dreaming." It plays instead of the on-device voice, so re-record it when your theme changes. Leave empty to have tonight&apos;s seed read for you.'>
+        <Field group label="Your own-voice prompt (optional)" hint='Say, in your own voice: "Remember to think of ..., and next time I am dreaming I will remember I am dreaming." It plays instead of the on-device voice, so re-record it when your theme changes. Leave empty to have tonight&apos;s seed read for you.'>
           <Recorder audioId={p.ownVoiceId ?? null} onChange={(id) => {
             if (p.ownVoiceId) void deleteAudio(p.ownVoiceId);
             set({ ownVoiceId: id });
@@ -272,14 +276,14 @@ export function Settings() {
         <p class="small muted">Everything lives on this device only. No accounts, no servers, no analytics. Back up regularly — if you clear your browser data or uninstall the app, it's gone.</p>
         <p class="small">Last backup: <b>{data.state.lastBackup ?? 'never'}</b>{persisted !== null && <> · Storage protected from automatic clean-up: <b>{persisted ? 'yes' : 'no'}</b>{!persisted && ' (add the app to your Home Screen to improve this)'}</>}</p>
         <div class="row">
-          <button class="btn" onClick={() => doExport(false)}>Export (text)</button>
-          <button class="btn" onClick={() => doExport(true)}>Export with voice notes</button>
-          <button class="btn" onClick={() => fileRef.current?.click()}>Import</button>
+          <button class="btn primary" onClick={() => doExport(hasAudio(data))}>Back up{hasAudio(data) ? ' (with voice notes)' : ''}</button>
+          {hasAudio(data) && <button class="btn" onClick={() => doExport(false)}>Back up without voice notes (smaller)</button>}
+          <button class="btn" onClick={() => fileRef.current?.click()}>Restore from a backup</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) doImport(f); }} />
         </div>
         <details>
-          <summary class="small">Delete everything</summary>
+          <summary class="small summary">Delete everything</summary>
           <p class="small">This permanently erases all dreams, voice notes and settings on this device.</p>
           <HoldButton seconds={3} class="danger" onDone={async () => { await wipeEverything(); location.hash = ''; location.reload(); }}>Hold to delete everything</HoldButton>
         </details>

@@ -109,13 +109,13 @@ export function seedTail(seed: string | null | undefined, noImagery = false): St
     { pause: 6 },
     { say: `As you drift off, hold a light ${noImagery ? 'sense' : 'picture'} of ${t}. Expect to meet it in your dream.` },
     { pause: 8 },
-    { say: `When you see ${t}, that is your cue: this is a dream.` },
+    { say: `When you see ${t}, that is your cue to stop and ask: am I dreaming?` },
   ];
 }
 
 /** The soft prompt replayed around sleep onset after the wake-up (Dormio Light used "Remember to think of ..."). */
 export function seedPromptText(seed: string): string {
-  return `Remember to think of ${seed.trim()}. When you see it, you will realise: this is a dream.`;
+  return `Remember to think of ${seed.trim()}. When you see it, stop and ask: am I dreaming?`;
 }
 
 /**
@@ -158,7 +158,7 @@ export function realityCueScript(rounds = CUE_TRAINING_ROUNDS): Step[] {
       { pause: 5 },
       { say: ROTATING[i % ROTATING.length] },
       { pause: 5 },
-      { say: i === rounds - 1 ? 'Am I dreaming? Not this time. But tonight, when you hear the sound, you will be.' : 'Am I dreaming? Answer honestly.' },
+      { say: i === rounds - 1 ? 'Am I dreaming? Not this time. But when you hear this sound tonight, you will ask again, and the answer may be yes.' : 'Am I dreaming? Answer honestly.' },
       { pause: 3 },
     );
   }

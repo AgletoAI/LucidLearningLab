@@ -20,11 +20,12 @@ export function RealityCheck() {
   const [paired, setPaired] = useState(false);
   const [cuePlayed, setCuePlayed] = useState(false);
   const prompt = realityPrompt(data.dreams, seed);
+  const noImagery = !!data.profile?.noImagery;
   const steps = [
     { title: 'Stop', body: 'Pause whatever you are doing. Take one slow breath.' },
     { title: 'Test', body: prompt },
     { title: 'Question', body: 'Ask seriously: "Am I dreaming right now?" How do you know? Look for anything odd — light, text, people, how you got here.' },
-    { title: 'Imagine', body: 'Picture realising, right now, that this is a dream. What would you do first? (Start with the eye signal: left, right, left, right.)' },
+    { title: 'Imagine', body: `${noImagery ? 'Imagine the feeling of realising' : 'Picture realising'}, right now, that this is a dream. What would you do first? (Start with the eye signal: left, right, left, right.)` },
   ];
   const done = step >= steps.length;
   const week = cuePairingsThisWeek(data.checks, dateKey(new Date()));

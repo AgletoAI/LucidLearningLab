@@ -25,6 +25,8 @@ founder's own ideas, not a finished spec.
 | **Fresh start** | Lapse → offer restart on next landmark | Dai et al. 2014 |
 | **Buddy / cohort** | Weekly summary to a chosen partner; optional small groups | Supportive accountability |
 | **Safety layer** | Onboarding screen; daily sleepiness/mood; monthly dissociation check; auto-throttle; pause | [08](../research/08-safety.md) |
+| **Safety, tightened (v0.7.0)** | A pause silences every reminder; no daytime "Am I dreaming?" prompts for dissociation or psychosis flags; naps follow the night-time signals; enforcement starts at Gentle; restore is all-or-nothing | Product judgements built on Aviram & Soffer-Dudek 2018 ([08](../research/08-safety.md); [audit](audit-v0.7.md)) |
+| **"2-minute read" card** | One unread lesson at a time on Today, matched to the phase | Lessons were easy to miss; evidence label on every lesson |
 | **Personal lab** | Guided N-of-1 experiments with honest uncertainty | [10](../research/10-measurement.md) |
 | **TLR-lite** (opt-in) | 8-round bedtime reality-check training tied to a sound cue; the same cue replayed after WBTB or in estimated late-night REM; morning "did it wake you?" volume calibration | Konkoly 2024 (home), Carr 2023; contested. Dose of 8 and REM estimate are design choices |
 | **Dream seed + sleep-onset prompts** | Optional theme set in the evening; soft spoken prompt (on-device voice or the user's own recording) at 3/6/10/15 min after a wake-up, then silence; morning "did it show up?" | Sleep-onset incubation (Haar Horowitz 2026; Bellaiche 2024), grade C; effect on lucidity untested ([12](../research/12-cross-field-bridges.md)) |

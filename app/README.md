@@ -13,8 +13,9 @@ Everything you enter stays on your device:
   it reaching the network. Cloud backup is switched off too.
 - Voice guidance uses on-device voices only. There is no speech recognition,
   because browsers send that audio to remote servers.
-- To move or back up your data, use **Settings → Export**. It's a file you keep; on phones it
-  opens the share sheet so you choose where it goes. The app reminds you once a month.
+- To move or back up your data, use **Settings → Back up**. It's a file you keep (voice notes
+  included); on phones it opens the share sheet so you choose where it goes. The app reminds you
+  once a month. Restoring is all-or-nothing: a file the app cannot use changes nothing.
 
 ## What it does
 
@@ -35,14 +36,16 @@ These come from the research. The evidence grades are in the [research notes](..
 2. **Wake up 4.5–6 h after falling asleep, at most 2–3 nights a week, never two nights in a row.**
    Nights before a sleep-in day are preferred. The two-nights rule is never broken (Finan et al. 2015).
 3. **After the technique, let sleep come soon, without racing it.** Falling back asleep quickly goes with success, but trying hard to fall asleep can slow it down. If you're slow to fall asleep, the wake period gets shorter, and a slow-breathing aid is one tap away.
-4. **Reality checks are only a support habit.** On their own they don't work.
+4. **Reality checks are only a support habit.** On their own they don't work. The daytime
+   prompts stop while practice is paused, and are left out for people who report frequent
+   feelings of unreality or a psychosis-spectrum history (unless they choose the full protocol).
 5. **Sound cues are optional and labelled as experimental.** At bedtime you practise 8 quick reality checks (nose pinch, "how did I get here?"), each started by the cue sound. The same sound then plays softly while you sleep, and a morning check-in turns it down if it woke you.
    **Dream seed (optional):** on a wake-up night you can pick a theme to expect. A soft prompt (an on-device voice, or your own recording) repeats it at 3, 6, 10 and 15 minutes after you go back to bed, then stays silent so it can't keep you awake. The morning asks whether it showed up, and Progress keeps the tally. Grade C at best, and untested for lucidity: the app shows you your own numbers instead of promising anything. **Slow breathing:** if you can't get back to sleep, one tap starts a dark, eyes-closed breathing pacer. **Lucid plan:** one optional line ("when I realise I'm dreaming I will first…") that ends the MILD script. Details and grades: [research/12](../research/12-cross-field-bridges.md).
    **From the community, labelled as such:** a quick "are you really awake?" nose-pinch check when you wake (false awakenings are common), a short open-awareness minute before the bedtime sound training, a setting for people who don't picture things (MILD then uses words and feelings), starter dream themes for new users, first-move ideas for your lucid plan, and a "quiet stretch" card after about four weeks of steady practice without a lucid moment (a recharge week, a switch of technique, or carry on). Details and grades: [research/13](../research/13-community-and-anecdotal.md).
 6. **Substances: information only.** The app never schedules, recommends or sells anything.
 7. **Safety is built in.** A health screen at the start puts some people on a gentle track with no
    night wake-ups. The app watches for nightmares, sleep paralysis and mood dips, and runs a monthly check-in.
-8. **Strictness is your choice.** Pick *Gentle*, *Committed* or *Ulysses*. Stricter levels make skipping
+8. **Strictness is your choice.** It starts on *Gentle*; pick *Committed* or *Ulysses* if you want them. Stricter levels make skipping
    take effort (hold a button, give a reason) and make the alarm ask you to type a phrase or solve a sum.
    There is no shaming, no guilt messages and no lock-in, and a safety skip is always available.
 
