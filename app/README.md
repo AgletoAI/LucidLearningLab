@@ -48,16 +48,16 @@ These come from the research. The evidence grades are in the [research notes](..
 
 ### Android (recommended: the alarm rings like a clock app, even with the app closed)
 
-**[Download the latest APK](https://github.com/AgletoAI/LucidLearningLab/releases/latest/download/lucid-learning-lab.apk)**
+**[Download the latest APK](https://github.com/AgletoAI/LucidLearningLab/raw/main/downloads/lucid-learning-lab.apk)**
 and open it on your phone. Android asks you to allow installing from your browser the first time.
 
 When you first open the app, allow notifications. **Settings → Notifications** shows three
 checks (notifications, exact alarms, battery optimisation) with a button to fix each one, and
 the Today screen warns you before a wake-up night if one of them would stop the alarm.
 
-New versions are published on the [Releases](https://github.com/AgletoAI/LucidLearningLab/releases)
-page automatically when the app's version number goes up. Install the new APK over the old one;
-your data stays on the phone.
+The current APK lives in [`downloads/`](../downloads/README.md) on the main branch. CI can also
+publish it on the [Releases](https://github.com/AgletoAI/LucidLearningLab/releases) page once the
+repository has the signing secrets. Install a new APK over the old one; your data stays on the phone.
 
 ### Web / iPhone
 

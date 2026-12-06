@@ -197,3 +197,8 @@ preprint (revised abstract).
   review ends with a ready-to-send summary (now including wake-up nights). On
   Android the summary uses the system share sheet; before, the WebView had no
   `navigator.share`, so the Settings button only copied to the clipboard.
+- ➕ Peters et al. 2026 (*Sleep Advances*, full text): lab morning naps at
+  7:00–11:30 after 2–2.5 weeks of training; vestibular (not muscle) cueing
+  raised lucidity; both are lab-only. Added to `04` Naps; the app's noon nap
+  limit sits inside lab practice. Nap-length question stays open.
+
