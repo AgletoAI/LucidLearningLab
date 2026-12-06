@@ -344,3 +344,10 @@ Request: is there an open-source voice or local TTS we could provide, instead of
 - Searched: Piper, Kokoro, eSpeak NG, Capacitor TTS plugins and the Android WebView speech problem.
 - Found: a likely root cause for the APK is that the Android WebView may expose no speech voices; open-source engines are either GPL (Piper now, eSpeak) or heavy (Kokoro, 86 MB or more); the light route is shipping pre-rendered clips of the fixed lines.
 - Changed: notes only (`11`, references, backlog). Nothing generated. A model run was blocked by the session's safety check and was not retried.
+
+## Unexplored-combinations search (2026-12, no release)
+Request: embody the approach of github.com/alejandrohdez00/alien-space-of-science.
+- Read the repo (README, advanced notes, layout). Adapted the idea (atoms, coherence, availability, pick high-coherence/low-availability, then write proposals) to our own research as a small script and a note (`14`).
+- Result: 324 candidate triples; 12 selected; one combination first at both beta settings: dreamsign-anchored daytime checks (not built; proposed as an opt-in experiment, Grade D). Three other top results were things already built from the cross-field pass.
+- Limits stated in `14`: hand-written atoms, rule-based coherence, availability measured in our own files only.
+- No app change.

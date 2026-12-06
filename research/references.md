@@ -142,3 +142,4 @@ check the full text before quoting numbers to users.
 - 🔍 Kokoro-82M ONNX model card (huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) and kokoro-js (npmjs.com/package/kokoro-js): Apache-2.0, runs locally in a browser. Sizes from secondary pages.
 - 🔍 eSpeak NG (GPL-3.0-or-later; Chromium docs advise against shipping it) via search snippets.
 - 🔍 Obsidian forum thread "Text-to-Speech broken on Android" and the capacitor-community/text-to-speech docs and issues: WebView Web Speech reported broken; Android 11 `<queries>` note. Second-hand.
+- ✅ Hernandez, A. The Alien Space of Science: Sampling Coherent but Cognitively Unavailable Research Directions. arXiv:2603.01092; code at github.com/alejandrohdez00/alien-space-of-science. Only the repository README, ADVANCED.md and code layout were read, not the paper; used for the method, not for any finding.

@@ -21,6 +21,7 @@ here should trace back to a source in [`references.md`](references.md).
 | 11 | [app-platform.md](11-app-platform.md) | Which platform constraints (storage, alarms, background limits) shape the app? |
 | 12 | [cross-field-bridges.md](12-cross-field-bridges.md) | What did neighbouring fields (incubation, memory, insomnia science) add, and how strong is it once carried across? |
 | 13 | [community-and-anecdotal.md](13-community-and-anecdotal.md) | What does the lucid-dreaming community know that trials have not tested, and what survives the evidence? |
+| 14 | [unexplored-combinations.md](14-unexplored-combinations.md) | Which combinations of what we already know fit well but are rarely combined, and which are worth a cheap test? (A hypothesis generator; Grade D.) |
 | -- | [open-questions.md](open-questions.md) | What is unknown, contested or still unverified? |
 | -- | [references.md](references.md) | The bibliography. |
 | -- | [research-log.md](research-log.md) | What each research / cross-reference round found and changed. |
