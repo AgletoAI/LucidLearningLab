@@ -6,6 +6,7 @@ import { exportAll, importAll, wipeEverything, type ExportFile } from '../db';
 import { requestPersistence, saveBackupFile, shareText } from '../platform/backup';
 import { alarmHealth, fixBattery, fixExactAlarms, fixNotifications, type AlarmHealth } from '../platform/reliability';
 import { isGentleTrack, RULES, weekSummary } from '../engine/protocol';
+import { CUE_TRAINING_ROUNDS } from '../content/scripts';
 import { addDays, dateKey } from '../engine/time';
 import { isNativeApp, requestPermission } from '../platform/notify';
 import { useStore } from '../store';
@@ -157,9 +158,10 @@ export function Settings() {
 
       <Card title="Sound cue (experimental)">
         <Check checked={p.cue.enabled} onChange={(enabled) => set({ cue: { ...p.cue, enabled } })}>
-          Play a soft cue during sleep after the wake-up
+          Reality-check training with a sound cue at bedtime, then soft cues while you sleep
         </Check>
-        <p class="small muted">Targeted lucidity reactivation. Evidence is mixed: it helped in a home phone-app study (Konkoly 2024) but added nothing on top of SSILD in a lab study, where cues disturbed sleep in about a quarter of cued periods. Keep it quiet enough not to wake you; if it wakes you, turn it off.</p>
+        <p class="small muted">Targeted lucidity reactivation. At bedtime you do {CUE_TRAINING_ROUNDS} quick reality checks (pinch your nose, "how did I get here?"), each started by the cue. The same cue then plays softly: after your wake-up on wake-up nights, otherwise twice in each of the two late-night stretches when dreaming sleep is most likely. Leave Night mode open on a charger.</p>
+        <p class="small muted">Evidence is mixed: it helped in a home phone-app study (Konkoly 2024) but added nothing on top of SSILD in a lab study, where cues disturbed sleep in about a quarter of cued periods. Without a sleep tracker the app estimates when you dream, so some cues will miss. Each morning it asks if a cue woke you and turns the volume down if so.</p>
         <Field label={`Volume: ${Math.round(p.cue.volume * 100)}%`}>
           <input type="range" min="0.05" max="1" step="0.05" value={p.cue.volume}
             onChange={(e) => set({ cue: { ...p.cue, volume: Number((e.target as HTMLInputElement).value) } })} />

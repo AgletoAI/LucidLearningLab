@@ -98,7 +98,13 @@ dreams arrive (research still to be done — see open questions).
 
 ## Optional modules (opt-in, gated)
 
-- **TLR-lite** (phone audio cues): Grade A lab / B home, contested.
+- **TLR-lite** (phone audio cues): Grade A lab / B home, contested. Bedtime:
+  8 rounds of cue → nose-pinch breathing test → "how did I get here?" → one
+  varied check (~5 min). In sleep, the same cue plays softly: after the WBTB
+  wake-up, or on other nights twice in each of the last two estimated late-night
+  REM stretches. Never on the gentle track or the night after a wake-up; the
+  morning asks whether a cue woke the user and lowers the volume if so.
+  ([05](../research/05-cue-technology.md))
 - **Wearable mode** (REM estimation, EEG headband verification): later.
 - **WILD/FILD** (advanced, sleep-paralysis risk): opt-in with psychoeducation.
 - **Weekend nap protocol**: for users who can't tolerate night wakes.

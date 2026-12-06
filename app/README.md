@@ -36,7 +36,7 @@ These come from the research. The evidence grades are in the [research notes](..
    Nights before a sleep-in day are preferred. The two-nights rule is never broken (Finan et al. 2015).
 3. **After the technique, fall back asleep fast.** If you're slow to fall asleep, the wake period gets shorter.
 4. **Reality checks are only a support habit.** On their own they don't work.
-5. **Sound cues are optional and labelled as experimental.**
+5. **Sound cues are optional and labelled as experimental.** At bedtime you practise 8 quick reality checks (nose pinch, "how did I get here?"), each started by the cue sound. The same sound then plays softly while you sleep, and a morning check-in turns it down if it woke you.
 6. **Substances: information only.** The app never schedules, recommends or sells anything.
 7. **Safety is built in.** A health screen at the start puts some people on a gentle track with no
    night wake-ups. The app watches for nightmares, sleep paralysis and mood dips, and runs a monthly check-in.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Data, Dream, Morning, NightLog } from '../types';
 import {
-  backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek, weekSummary,
+  backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek, weekSummary, remCueTimes, nextCueVolume,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -372,5 +372,35 @@ describe('buddy summary (09-behaviour-change)', () => {
     expect(weekSummary(data({ dreams: [dream('2026-03-10')] }), today)).toBe(
       'Lucid Learning Lab — my week: 1/7 mornings logged, 1 dream recalled, 0 lucid. Keep me honest!',
     );
+  });
+});
+
+describe('sound cues (05-cue-technology)', () => {
+  const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  it('cues twice in each of the last two late cycles before waking', () => {
+    // Lights out 23:00, asleep ~23:15, wake 07:30: cycles end 00:45, 02:15, 03:45, 05:15, 06:45.
+    const times = remCueTimes(profile(), new Date(2026, 0, 2, 23, 0)).map(hm);
+    expect(times).toEqual(['05:00', '05:01', '06:30', '06:31']);
+  });
+  it('plays none on a night too short for a late cycle', () => {
+    expect(remCueTimes(profile(), new Date(2026, 0, 3, 3, 0))).toEqual([]);
+  });
+  it('lowers the volume only when a cue woke the sleeper, never below the floor', () => {
+    expect(nextCueVolume(0.3, false)).toBe(0.3);
+    expect(nextCueVolume(0.3, true)).toBe(0.21);
+    expect(nextCueVolume(0.06, true)).toBe(0.05);
+  });
+  const cueOn = profile({ cue: { enabled: true, volume: 0.3 } });
+  it('runs cues on recall-phase nights and on rest nights', () => {
+    const foundation = data({ profile: cueOn, state: { ...defaultState('2026-01-01') } });
+    expect(planNight(foundation, SAT)).toMatchObject({ wbtb: false, cue: true });
+  });
+  it('keeps cues off after a wake-up night and on the gentle track', () => {
+    expect(planNight(data({ profile: cueOn, nights: [night(SAT)] }), addDays(SAT, 1)).cue).toBe(false);
+    const gentle = profile({ cue: { enabled: true, volume: 0.3 }, safety: { flags: ['insomnia'], overridden: false } });
+    expect(planNight(data({ profile: gentle }), SAT).cue).toBe(false);
+  });
+  it('stays off unless the user turns cues on', () => {
+    expect(planNight(data({ state: { ...defaultState('2026-01-01') } }), SAT).cue).toBe(false);
   });
 });

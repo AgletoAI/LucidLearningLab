@@ -202,3 +202,19 @@ preprint (revised abstract).
   raised lucidity; both are lab-only. Added to `04` Naps; the app's noon nap
   limit sits inside lab practice. Nap-length question stays open.
 
+## User-requested feature: reality-check cue training + REM cues (2026-12)
+Request: about 8 nose-pinch / "how did I get here?" reality checks tied to a
+sound right before bed, then the same sound a couple of times in REM sleep.
+- Built as a longer version of the existing cue training (`05`): 8 rounds, each
+  cue → nose pinch → "how did I get here?" → one rotating check.
+- Evidence check (`02`, `05`): the cue–mindset pairing is supported (B,
+  contested add-on); nose-pinch checks alone did not beat MILD in ILDIS; the
+  "8" and "how did I get here?" have no trial support (D). Said so in the notes.
+- Without REM detection the app estimates REM from cycle length (D) and places
+  two cues in each of the last two late cycles on nights without a wake-up.
+- Added: morning "did a cue wake you?" check that lowers the volume, a
+  "heard the cue in the dream" marker, and gentle/pause/distress/after-wake-up
+  exclusions so a cue can't cost sleep the protocol is protecting.
+- Backlog: whether home phone cues land in REM often enough to matter.
+
+- Release: v0.4.0 (APK in `downloads/`).

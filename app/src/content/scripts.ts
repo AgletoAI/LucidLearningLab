@@ -61,26 +61,56 @@ export function mildScript(dreamsign: string | null): Step[] {
   ];
 }
 
-/** Pre-sleep cue training (TLR-lite; Konkoly et al. 2024). The cue plays at each chime. */
-export function cueTrainingScript(): Step[] {
-  return [
-    { say: 'This sound will be your reminder. Whenever you hear it, ask yourself: am I dreaming?' },
-    { chime: true },
-    { pause: 4 },
-    { say: 'Notice what you see, hear and feel. Is anything strange? Could this be a dream?' },
-    { pause: 6 },
-    { say: 'Later tonight you may hear this sound while you sleep. When you do, notice that you are dreaming.' },
-    { chime: true },
-    { pause: 4 },
-    { say: 'Am I dreaming? Look around. Check carefully.' },
-    { pause: 8 },
-    { chime: true },
-    { pause: 4 },
-    { say: 'Good. When you hear the sound, you will remember that you are dreaming.' },
+/**
+ * Bedtime reality-check training paired with the lucidity cue (TLR-lite;
+ * research/05). Each round: the cue, then a real check, the nasal-breathing
+ * test (ILDIS "RT Breath") and "How did I get here?", plus one rotating prompt.
+ * The prompts vary because rote checks do nothing (research/02). The same cue
+ * is replayed during sleep to reactivate this mindset.
+ */
+export const CUE_TRAINING_ROUNDS = 8;
+
+const ROTATING = [
+  'Look around. Is anything here odd, or impossible?',
+  'Look at your hands. Count your fingers.',
+  'What were you doing an hour ago? Does the story hold together?',
+  'Read something nearby, look away, and read it again. Did it change?',
+  'Notice how your body feels. Is anything strange?',
+  'If this were a dream, what would be different right now?',
+  'Listen. Where are the sounds coming from?',
+  'Picture where you are in your home. Does it match what you see?',
+];
+
+export function realityCueScript(rounds = CUE_TRAINING_ROUNDS): Step[] {
+  const steps: Step[] = [
+    { say: 'This sound is your reminder. Every time you hear it, you will check whether you are dreaming.' },
+    { say: 'Let\'s practise it a few times. Sit up, eyes open.' },
+    { pause: 2 },
   ];
+  for (let i = 0; i < rounds; i++) {
+    steps.push(
+      { cue: true },
+      { say: i === 0 ? 'The sound. Pinch your nose closed and try to breathe in through it.' : 'Pinch your nose and try to breathe in.' },
+      { pause: 4 },
+      { say: i === 0 ? 'If air flows through a pinched nose, you are dreaming.' : 'Does air get through?' },
+      { pause: 2 },
+      { say: i === 0 ? 'Now ask: how did I get here? Trace back the last few minutes.' : 'How did I get here?' },
+      { pause: 5 },
+      { say: ROTATING[i % ROTATING.length] },
+      { pause: 5 },
+      { say: i === rounds - 1 ? 'Am I dreaming? Not this time. But tonight, when you hear the sound, you will be.' : 'Am I dreaming? Answer honestly.' },
+      { pause: 3 },
+    );
+  }
+  steps.push(
+    { say: 'Now lie down, lights off. Later tonight the same sound will play, very softly, while you dream.' },
+    { say: 'When you hear it: pinch your nose, and ask how you got here.' },
+    { cue: true },
+  );
+  return steps;
 }
 
 /** Rough length of a guided script in seconds: its pauses plus ~3 s per spoken line. */
 export function scriptSeconds(steps: Step[]): number {
-  return steps.reduce((t, st) => t + ('pause' in st ? st.pause : 'say' in st ? 3 : 1), 0);
+  return steps.reduce((t, st) => t + ('pause' in st ? st.pause : 'say' in st ? 3 : 'cue' in st ? 2 : 1), 0);
 }

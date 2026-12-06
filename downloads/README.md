@@ -5,8 +5,8 @@
 
 | | |
 |---|---|
-| Version | 0.3.1 (versionCode 301) |
-| File SHA-256 | `958e7f330c965418ec90146b72246920e083a6e4d22818a6c3ce75fbfcc92edf` |
+| Version | 0.4.0 (versionCode 400) |
+| File SHA-256 | `4413a2e6daca9fcaf1df0f1f1680371cb7ee643c0dbd9605fa52970cfab43211` |
 | Signing certificate SHA-256 | `a67e5646809724abd5101dd6a1c207de55948f187e3279e4d11370393468157f` |
 | Permissions | No internet permission. Notifications, exact alarms, restore alarms after a restart, vibrate, keep the screen awake, microphone (voice notes, recorded on the device). |
 

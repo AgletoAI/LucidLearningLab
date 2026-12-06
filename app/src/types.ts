@@ -17,6 +17,7 @@ export const MARKERS = [
   'rc-in-dream',     // did a reality check inside the dream
   'false-awakening', // dreamt of waking up
   'lrlr',            // made the left-right eye signal
+  'heard-cue',       // heard the sound cue inside the dream (TLR incorporation)
   'nightmare',
   'sleep-paralysis',
 ] as const;
@@ -114,6 +115,8 @@ export interface NightLog {
   wakeMinutesActual: number | null;
   technique: Technique | null;
   cue: boolean;
+  /** Morning check-in after a cue night: did a cue wake you? null = not answered. */
+  cueWoke?: boolean | null;
   /** Self-estimated minutes to fall back asleep after the technique. */
   fellAsleepMin: number | null;
 }

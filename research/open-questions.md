@@ -47,6 +47,10 @@ check against the paper:
       without hurting night sleep. The app uses a 90 min cap and a noon limit
       as conservative guesses. Also check LaBerge et al. 1994's wake duration
       and rates.
+- [ ] Estimated-REM cueing without a wearable: how often do cues land in REM,
+      and does a count of 8 training rounds beat fewer? (App logs the
+      "heard the cue" marker and "cue woke me" answers, which could inform this
+      locally.)
 - [ ] Does adding a late-night awakening at home raise recall in low recallers?
       (No intervention study found; the app's 3-week offer is an inference.)
       Stucky 2025's pooled figures: checked against the full text (see `03`).
