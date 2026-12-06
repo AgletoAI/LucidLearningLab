@@ -313,3 +313,12 @@ Request: work through the "still open" list from v0.7.0.
 - Tests: 119 unit tests; browser checks of the update note, the countdown path (keyboard,
   cancel, completion, real hold) and the suggestion cap.
 
+## New look, release v0.9.0 (2026-12)
+Request: drop the purple theme and the overused icons.
+- Replaced the indigo/violet palette with graphite, warm paper text, a sea-glass accent and
+  a gold for lucid moments; serif titles; all contrast ratios recomputed (`product/design-system.md`).
+- Replaced every emoji icon with a small drawn icon set or plain text; new mark (a ring with a
+  point inside it) for the app icon, splash, status-bar icon and PWA icons. Night mode stays red.
+- No research change: appearance only. Behaviour and rules are untouched; the earlier browser
+  checks (hold buttons, suggestions, recorder, Night mode) were re-run against the new build.
+

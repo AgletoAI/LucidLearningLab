@@ -19,6 +19,7 @@ import { keepAwake, wakeLockSupported } from '../platform/wakelock';
 import { useStore, type Store } from '../store';
 import type { Data, NightLog, Profile, Technique } from '../types';
 import { HoldButton, ProgressBar } from '../ui/kit';
+import { Icon } from '../ui/icons';
 import { DreamForm } from './Capture';
 
 type Stage = 'evening' | 'cue-training' | 'practice' | 'breathing' | 'sleeping' | 'alarm' | 'capture' | 'wake' | 'technique' | 'guiding' | 'morning';
@@ -180,7 +181,7 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
   return (
     <div class="app">
       <div class="row spread">
-        <a class="icon-btn" href="#/today" onClick={() => saveSession(null)} aria-label="Back">←</a><b>Evening routine</b><span />
+        <a class="icon-btn" href="#/today" onClick={() => saveSession(null)} aria-label="Back"><Icon name="back" /></a><b>Evening routine</b><span />
       </div>
       <section class="card">
         <h2>{s.wbtb ? 'Tonight: wake-up session' : 'Tonight: sleep through'}</h2>
@@ -195,14 +196,14 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
         {alarmPreview && isShortOffset(p, new Date(), alarmPreview) && (() => {
           const by = longWakeDeadline(p, s.night, s.wakeMinutes);
           return (
-            <p class="small">💡 {by.getTime() > Date.now() ? 'Lights out by' : 'Next time, lights out by'} <b>{fmt(by.getTime())}</b> to get
+            <p class="small"><b>Tip:</b> {by.getTime() > Date.now() ? 'Lights out by' : 'Next time, lights out by'} <b>{fmt(by.getTime())}</b> to get
               the later (6 h) wake-up. An earlier wake-up did worse in a sleep-lab comparison.</p>
           );
         })()}
       </section>
       <section class="card">
         <h2>1 · Set your intention</h2>
-        <p style="font-size:1.2rem">"Tonight I will remember my dreams{data.state.phase !== 'foundation' ? ', and I will notice when I\'m dreaming' : ''}."</p>
+        <p class="quote">"Tonight I will remember my dreams{data.state.phase !== 'foundation' ? ', and I will notice when I\'m dreaming' : ''}."</p>
         <p class="small muted">{p.plans.evening}</p>
         {signs.length > 0 && <p class="small">Watch for your dreamsigns: <b>{signs.join(', ')}</b></p>}
         <p class="small muted">You're safe, and your body knows how to sleep. If you wake, you'll settle back easily.</p>
@@ -252,11 +253,11 @@ function Evening({ c }: { c: { s: Session; data: Data; p: Profile; reason: strin
         {!s.wbtb && (
           <button class={`btn big ${!s.cue && (data.state.bedtimePractices ?? 0) === 0 ? 'primary' : ''}`} disabled={!intent}
             onClick={() => { unlockAudio(); c.startSleeping(); c.update({ stage: 'practice' }); }}>
-            🎧 Lights out with guided SSILD{(data.state.bedtimePractices ?? 0) === 0 ? ' (recommended once)' : ''}
+            Lights out with guided SSILD{(data.state.bedtimePractices ?? 0) === 0 ? ' (recommended once)' : ''}
           </button>
         )}
         <button class={`btn big ${s.cue || (!s.wbtb && (data.state.bedtimePractices ?? 0) === 0) ? '' : 'primary'}`} disabled={!intent} onClick={() => { unlockAudio(); c.startSleeping(); }}>
-          🌙 Lights out — start Night mode
+          Lights out — start Night mode
         </button>
         {!s.wbtb && <p class="small muted">Practising SSILD as you fall asleep makes it familiar for wake-up nights, when it counts. It takes about {Math.round(scriptSeconds(ssildScript()) / 60)} minutes and you can stop anytime.</p>}
         {!intent && <p class="small muted center">Set your intention first.</p>}
@@ -332,7 +333,7 @@ function Sleeping({ c }: { c: Ctx }) {
         <HoldButton seconds={2} class="block" onDone={() => {
           if (s.wbtb || s.backToBedAt) void c.logNight({ wbtbDone: !!s.backToBedAt });
           c.update({ stage: 'morning' });
-        }}>☀ Hold: I'm up for the day</HoldButton>
+        }}>Hold: I'm up for the day</HoldButton>
       </div>
     </div>
   );
@@ -480,7 +481,7 @@ function WakePeriod({ c }: { c: Ctx }) {
       </section>
       {shown && (
         <section class="card small" style="max-width:420px;text-align:left">
-          <b>{shown.lucidity >= 1 ? '✨ A lucid dream of yours' : 'From your journal'} · {shown.date}</b>
+          <b>{shown.lucidity >= 1 ? 'A lucid dream of yours' : 'From your journal'} · {shown.date}</b>
           <p style="white-space:pre-wrap;max-height:30vh;overflow:auto">{shown.text}</p>
           <p class="muted">Look for the odd moments: where could you have noticed it was a dream?</p>
           {highlights.length > 1 && <button class="btn" onClick={() => setPick(pick + 1)}>Another dream</button>}

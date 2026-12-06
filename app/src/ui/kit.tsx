@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Icon } from './icons';
 
 export function Card(p: { title?: string; children: ComponentChildren; tone?: 'highlight' | 'warn' | 'bad'; id?: string }) {
   return (
@@ -87,7 +88,7 @@ export function TagInput(p: { value: string[]; suggestions: string[]; onChange: 
       <div class="chips">
         {p.value.map((t) => (
           <button type="button" class="chip" aria-pressed key={t} onClick={() => p.onChange(p.value.filter((x) => x !== t))}>
-            {t} ✕
+            {t} <Icon name="close" size={14} />
           </button>
         ))}
       </div>
@@ -178,7 +179,7 @@ export function HoldButton(p: { seconds: number; onDone: () => void; children: C
         onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !timer) { e.preventDefault(); start(); } }}
         onKeyUp={(e) => { if (e.key === 'Enter' || e.key === ' ') cancel(); }}
         onContextMenu={(e) => e.preventDefault()}
-        style={progress ? `background: linear-gradient(90deg, rgba(124,108,255,.5) ${progress * 100}%, transparent 0)` : ''}>
+        style={progress ? `background: linear-gradient(90deg, rgba(76,194,176,.45) ${progress * 100}%, transparent 0)` : ''}>
         {p.children}
       </button>
       {short && left === null && <div class="small muted" role="status">Keep holding until the bar fills.</div>}

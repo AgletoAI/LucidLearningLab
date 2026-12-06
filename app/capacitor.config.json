@@ -9,8 +9,8 @@
   },
   "plugins": {
     "LocalNotifications": {
-      "smallIcon": "ic_stat_moon",
-      "iconColor": "#7c6cff"
+      "smallIcon": "ic_stat_lucid",
+      "iconColor": "#4cc2b0"
     }
   }
 }

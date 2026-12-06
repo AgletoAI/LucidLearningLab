@@ -14,6 +14,7 @@ import { isNativeApp, requestPermission } from '../platform/notify';
 import { useStore } from '../store';
 import type { CommitmentLevel, Profile } from '../types';
 import { Card, Check, Field, HoldButton, Segmented } from '../ui/kit';
+import { Icon } from '../ui/icons';
 import { SAFETY_FLAGS } from './Onboarding';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -302,7 +303,7 @@ export function Settings() {
 export function AlarmHealthChecks({ health }: { health: AlarmHealth }) {
   const row = (ok: boolean, label: string, fix: () => unknown, fixLabel: string) => (
     <div class="row spread" style="margin:6px 0">
-      <span class="small">{ok ? '✅' : '⚠️'} {label}</span>
+      <span class="small"><Icon name={ok ? 'check' : 'warn'} size={18} class={`inline ${ok ? 'ok' : 'attn'}`} />{ok ? 'OK: ' : 'Needs attention: '}{label}</span>
       {!ok && <button class="btn" onClick={() => void fix()}>{fixLabel}</button>}
     </div>
   );

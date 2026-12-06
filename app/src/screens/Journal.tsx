@@ -4,6 +4,7 @@ import { dreamsigns } from '../engine/protocol';
 import { parseKey } from '../engine/time';
 import { useStore } from '../store';
 import { Card } from '../ui/kit';
+import { Icon } from '../ui/icons';
 import { LUCIDITY_LABEL } from './Capture';
 
 const fmt = (key: string) => parseKey(key).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
@@ -20,7 +21,7 @@ export function Journal() {
   return (
     <div>
       <TopBar title="Dream journal" />
-      <a class="btn big primary" href="#/capture">✍ Record a dream</a>
+      <a class="btn big primary" href="#/capture">Record a dream</a>
 
       <Card title="Your dreamsigns">
         {signs.length ? (
@@ -39,9 +40,9 @@ export function Journal() {
           <a class="list-item" key={d.id} href={`#/capture/${d.id}`}>
             <div class="row spread">
               <b>{d.title || 'Untitled dream'}</b>
-              {d.lucidity > 0 && <span class="badge good">✦ {LUCIDITY_LABEL[d.lucidity]}</span>}
+              {d.lucidity > 0 && <span class="badge good"><Icon name="mark" size={14} class="inline" />{LUCIDITY_LABEL[d.lucidity]}</span>}
             </div>
-            <div class="small muted">{fmt(d.date)}{d.audioId ? ' · 🎙' : ''}{d.afterWbtb ? ' · after wake-up' : ''}{d.tags.length ? ` · ${d.tags.slice(0, 4).join(', ')}` : ''}</div>
+            <div class="small muted">{fmt(d.date)}{d.audioId && <> · <Icon name="mic" size={14} /><span class="sr-only"> voice note</span></>}{d.afterWbtb ? ' · after wake-up' : ''}{d.tags.length ? ` · ${d.tags.slice(0, 4).join(', ')}` : ''}</div>
           </a>
         ))}
       </Card>

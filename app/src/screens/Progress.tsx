@@ -17,13 +17,13 @@ function WeeklyChart(p: { weeks: { label: string; dreams: number; lucid: number 
         const lh = (w.lucid / max) * H;
         return (
           <g key={w.label}>
-            <rect x={i * bw + 6} y={H - h} width={bw - 12} height={h} rx="4" fill="#3b3f73"><title>{`${w.dreams} dreams`}</title></rect>
-            <rect x={i * bw + 6} y={H - lh} width={bw - 12} height={lh} rx="4" fill="#f5d76e"><title>{`${w.lucid} lucid`}</title></rect>
-            <text x={i * bw + bw / 2} y={H + 14} fill="#9aa0c8" font-size="10" text-anchor="middle">{w.label}</text>
+            <rect x={i * bw + 6} y={H - h} width={bw - 12} height={h} rx="4" class="bar-dreams"><title>{`${w.dreams} dreams`}</title></rect>
+            <rect x={i * bw + 6} y={H - lh} width={bw - 12} height={lh} rx="4" class="bar-lucid"><title>{`${w.lucid} lucid`}</title></rect>
+            <text x={i * bw + bw / 2} y={H + 14} class="bar-label" font-size="10" text-anchor="middle">{w.label}</text>
           </g>
         );
       })}
-      <line x1="0" x2={W} y1={H - (RULES.recallTargetPerWeek / max) * H} y2={H - (RULES.recallTargetPerWeek / max) * H} stroke="#7c6cff" stroke-dasharray="4 4" />
+      <line x1="0" x2={W} y1={H - (RULES.recallTargetPerWeek / max) * H} y2={H - (RULES.recallTargetPerWeek / max) * H} class="bar-target" stroke-dasharray="4 4" />
     </svg>
   );
 }
@@ -67,7 +67,7 @@ export function Progress() {
       <Card title="Last 8 weeks">
         {data.dreams.length === 0 && <p class="small muted">Your first bars appear here once you record a dream.</p>}
         <WeeklyChart weeks={weeks} />
-        <p class="small muted">Grey: dreams recalled. Gold: lucid. Dashed line: the recall target (3 a week).</p>
+        <p class="small muted">Teal: dreams recalled. Gold: lucid. Dashed line: the recall target (3 a week).</p>
       </Card>
 
       <Card title="Your personal experiment: SSILD vs MILD">

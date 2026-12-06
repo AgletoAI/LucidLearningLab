@@ -5,6 +5,7 @@ import { isNativeApp, requestPermission } from '../platform/notify';
 import { StoreContext } from '../store';
 import type { CommitmentLevel, PriorLucid, Profile } from '../types';
 import { Card, Check, Field, Segmented } from '../ui/kit';
+import { AppMark } from '../ui/icons';
 
 export const SAFETY_FLAGS: { id: string; label: string }[] = [
   { id: 'bipolar', label: 'Bipolar disorder' },
@@ -129,7 +130,7 @@ export function Onboarding() {
 
   return (
     <div>
-      <div class="row spread" style="padding-top:12px"><b>Lucid Learning Lab</b><span class="small muted">{step + 1} / {steps.length}</span></div>
+      <div class="row spread" style="padding-top:12px"><span class="row" style="gap:8px"><AppMark size={26} /><b>Lucid Learning Lab</b></span><span class="small muted">{step + 1} / {steps.length}</span></div>
       {steps[step]}
       <div class="row">
         {step > 0 && <button class="btn" onClick={() => setStep(step - 1)}>Back</button>}

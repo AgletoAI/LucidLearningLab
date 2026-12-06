@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'preact/hooks';
 import { isNativeApp, listenForTaps, readNapSession, readNightOverride, ringingAlarm, startInAppReminders, syncNative, type Planned } from './platform/notify';
 import { usesOfflineWorker, watchForUpdate } from './platform/update';
+import { Icon, type IconName } from './ui/icons';
 import { StoreContext, useStore } from './store';
 import { Capture } from './screens/Capture';
 import { Journal } from './screens/Journal';
@@ -28,13 +29,13 @@ export function useRoute(): string[] {
 
 export const go = (path: string) => { location.hash = `#/${path}`; };
 
-const NAV = [
-  ['today', '☀', 'Today'],
-  ['journal', '📓', 'Journal'],
-  ['night', '🌙', 'Night'],
-  ['learn', '📖', 'Learn'],
-  ['progress', '📈', 'Progress'],
-] as const;
+const NAV: readonly (readonly [string, IconName, string])[] = [
+  ['today', 'today', 'Today'],
+  ['journal', 'journal', 'Journal'],
+  ['night', 'night', 'Night'],
+  ['learn', 'learn', 'Learn'],
+  ['progress', 'progress', 'Progress'],
+];
 
 export function App() {
   const [data] = useStore();
@@ -106,7 +107,7 @@ export function App() {
       <nav class="nav" aria-label="Main">
         {NAV.map(([path, ico, label]) => (
           <a key={path} href={`#/${path}`} aria-current={page === path || (path === 'today' && !NAV.some((n) => n[0] === page)) ? 'page' : undefined}>
-            <span class="ico" aria-hidden="true">{ico}</span>{label}
+            <Icon name={ico} />{label}
           </a>
         ))}
       </nav>
@@ -118,10 +119,10 @@ export function TopBar(p: { title: string; back?: string }) {
   return (
     <header class="topbar">
       <div class="row">
-        {p.back && <a class="icon-btn" href={`#/${p.back}`} aria-label="Back">←</a>}
+        {p.back && <a class="icon-btn" href={`#/${p.back}`} aria-label="Back"><Icon name="back" /></a>}
         <h1>{p.title}</h1>
       </div>
-      <a class="icon-btn" href="#/settings" aria-label="Settings">⚙</a>
+      <a class="icon-btn" href="#/settings" aria-label="Settings"><Icon name="settings" /></a>
     </header>
   );
 }
