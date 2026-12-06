@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
   alarmFromStart, captureDays, daysSinceCapture, isShortOffset, longWakeDeadline, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
-  backupDue, napOffered, planNight, recallDipped, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
+  backupDue, chooseTechnique, napOffered, planNight, quietStretch, recallDipped, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
 } from '../engine/protocol';
 import { addDays, clockOf, dateKey, nightTimeToDate, parseKey, tonightKey } from '../engine/time';
 import { useStore, type Store } from '../store';
@@ -127,6 +127,8 @@ export function Today() {
           </div>
         </Card>
       )}
+
+      {quietStretch(data, today) && <QuietStretch data={data} store={store} today={today} />}
 
       {reviewDue(data, today) && (
         <Card title="Weekly review (5 min)">
@@ -296,5 +298,32 @@ function MorningCheckIn(p: {
       )}
       <button class="btn primary block" onClick={async () => { await p.onSave(m, onset); setOpen(false); }}>Save check-in</button>
     </div>
+  );
+}
+
+/**
+ * A long run of practice with no lucid moment. Lucid dreamers call it a dry
+ * spell and describe it as normal; the options come from what they report
+ * works (a rest week, a different technique, carrying on). Research/13, grade D.
+ */
+function QuietStretch({ data, store, today }: { data: Data; store: Store; today: DateKey }) {
+  const snooze = { quietSnoozedUntil: addDays(today, RULES.quietSnoozeDays) };
+  const current = chooseTechnique(data, today);
+  const other = current === 'mild' ? 'ssild' : 'mild';
+  return (
+    <Card tone="highlight" title="A quiet stretch is normal">
+      <p class="small">You have practised steadily for about {RULES.quietWindowDays / 7} weeks without a lucid moment. Most lucid dreamers describe stretches like this, often right after a good run. Nothing is wrong, and you choose what happens next.</p>
+      <div class="stack">
+        <button class="btn" onClick={() => store.setState({ ...snooze, pausedUntil: addDays(today, 7), pauseReason: 'Recharge week. Keep jotting down any dream you remember.' })}>
+          Take a recharge week
+        </button>
+        <button class="btn" onClick={async () => {
+          if (data.profile) await store.setProfile({ ...data.profile, techniquePref: other });
+          store.setState(snooze);
+        }}>Switch to {other.toUpperCase()}</button>
+        <button class="btn ghost" onClick={() => store.setState(snooze)}>Keep going as I am</button>
+      </div>
+      <p class="small muted">A rest week keeps your recall habit and often brings dreams back. Trying harder during a quiet stretch tends not to help. No study has tested these choices.</p>
+    </Card>
   );
 }

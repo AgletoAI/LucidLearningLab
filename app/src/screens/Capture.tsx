@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { TopBar } from '../app';
-import { dreamsigns } from '../engine/protocol';
+import { dreamsigns, tagSuggestions } from '../engine/protocol';
 import { dateKey } from '../engine/time';
 import { newId, useStore } from '../store';
 import { MARKERS, type Dream, type Lucidity, type Marker } from '../types';
@@ -49,7 +49,7 @@ export function DreamForm(p: { existing?: Dream; onDone: () => void; compact?: b
   const set = (patch: Partial<Dream>) => setD({ ...d, ...patch });
   const allTags = [...new Set(data.dreams.flatMap((x) => x.tags))].sort();
   const signs = dreamsigns(data.dreams).map((s) => s.tag);
-  const suggestions = [...new Set([...signs, ...allTags])];
+  const suggestions = tagSuggestions(signs, allTags);
   const empty = !d.text.trim() && !d.audioId && !d.title.trim();
 
   const save = async () => {

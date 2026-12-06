@@ -100,6 +100,25 @@ App platform (check on real devices; see `11-app-platform.md`):
 - [ ] A "spot the impossible" bizarreness-detection practice: any test of whether it
       transfers to dreams? None found.
 
+### Community knowledge (`13`)
+
+- [ ] Read r/LucidDreaming and DreamViews (blocked in this environment): the
+      induction-method posts that Mallett 2022 left unanalysed are the biggest
+      untapped source of untested, cheap ideas.
+- [ ] Do a check on every awakening (false-awakening check) raise lucid dreams?
+      Surveys only (Buzzi); no controlled test. The app now prompts it; compare
+      lucid nights by use.
+- [ ] Does a 45 s open-awareness opener add anything to bedtime cue training?
+      Evidence is a cross-sectional survey and a 38-person VR trial.
+- [ ] Do aphantasic people succeed with MILD or only with SSILD? No study found.
+- [ ] Do quiet-stretch ("dry spell") rest weeks restore lucid frequency? Only
+      forum anecdotes, and the app does not yet record which option was picked.
+- [ ] CAT (Cycle Adjustment Technique): the "8 of 10 students" trial has no
+      source; a safe version (sleep-neutral) has not been tried.
+- [ ] DEILD and FILD: no controlled tests found; candidates for N-of-1 experiments.
+- [ ] Verify Buzzi 2011/2019 figures, the Dawes 2020 aphantasia results and the
+      typical-dreams prevalences against the papers (secondary summaries so far).
+
 ## Not yet researched (next rounds)
 
 - Lucid dream **stabilisation and control** techniques (spinning, hand-rubbing,

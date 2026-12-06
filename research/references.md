@@ -49,6 +49,23 @@ check the full text before quoting numbers to users.
 - 🔍 Lacaux, C., et al. (2021). Sleep onset is a creative sweet spot. *Science Advances*. Quoted via Bellaiche 2024 only (83% / 30% / 14% hidden-rule discovery); not read.
 - 🔍 Schädlich, M., Erlacher, D., & Schredl, M. (2017). Improvement of darts performance following lucid dream practice depends on the number of distractions while rehearsing within the dream: a sleep laboratory pilot study. *Journal of Sports Sciences*. doi:10.1080/02640414.2016.1267387 (abstract read).
 
+## Community, surveys and lore
+
+- ✅ Mallett, R., Sowin, L., Raider, R., Konkoly, K. R., & Paller, K. A. (2022). Benefits and concerns of seeking and experiencing lucid dreams: benefits are tied to successful induction and dream control. *Sleep Advances, 3*(1), zpac027. doi:10.1093/sleepadvances/zpac027 (full text read).
+- ✅ Bonamino, C., & Peters, E. (2026). Lucid dream control: mechanisms, challenges and future directions. *Journal of Sleep Research*. doi:10.1111/jsr.70449 (PMC13819723; strategies and challenges sections read).
+- 🔍 Gerhardt, E., & Baird, B. (2024). Frequent lucid dreaming is associated with meditation practice styles, meta-awareness, and trait mindfulness. *Brain Sciences, 14*(5), 496. doi:10.3390/brainsci14050496 (abstract; n = 635).
+- 🔍 García-Campayo, J., et al. (2022). Examining the relation between practicing meditation and having peak experiences and lucid dreams: a cross-sectional study. *Frontiers in Psychology*. doi:10.3389/fpsyg.2022.858745 (abstract; n = 237).
+- 🔍 Signorelli, A., Tormen, F., Dal Bianco, B., & De Pisapia, N. (2026). Virtual reality as a metacognitive training tool for lucid dreaming. *Frontiers in Psychology*. doi:10.3389/fpsyg.2026.1924370 (abstract; n = 38).
+- 🔍 Morris, D. J., Torres-Platas, S. G., Konkoly, K. R., et al. (2026). Inducing lucid dreaming based on a contemplative practice of compassion. *Brain Sciences, 16*(3), 315. doi:10.3390/brainsci16030315 (abstract; n = 5).
+- 🔍 Buzzi, G. (2011). False awakenings in light of the dream protoconsciousness theory: a survey study. *International Journal of Dream Research, 4*(2); and Buzzi, G. (2019). False awakenings in lucid dreamers: how they relate with lucid dreams, and how lucid dreamers relate with them. *Dreaming, 29*(4), 323. Figures via secondary summaries (Psychology Today; search snippets).
+- 🔍 Dawes, A. J., et al. (2020). A cross-sectional survey of people with aphantasia: dreaming, memory and imagination. *Scientific Reports*. doi:10.1038/s41598-020-65705-7. Via UNSW and press summaries.
+- 🔍 Gackenbach, J. (2006, 2009 and later) video-game play and lucid dreaming surveys, and a later failure-to-replicate paper on dream bizarreness and lucidity (*International Journal of Dream Research*). Secondary summaries only.
+- 🔍 Nielsen, T. A., et al. (2003), typical dreams questionnaire; Mathes, J., & Schredl, M. (2014); Schredl, M. (2021), typical dreams of falling, being chased and being paralysed in Germany 1956–2000 (*IJoDR*). Secondary summaries only.
+- 🔍 Ansfield, M. E., Wegner, D. M., & Bowser, R. (1996). Ironic effects of sleep urgency. *Behaviour Research and Therapy, 34*(7), 523–531. PMID 8826759 (abstract; about 110 undergraduates per one summary).
+- 🔍 Stickgold, R., Malia, A., Maguire, D., Roddenberry, D., & O'Connor, M. (2000). Replaying the game: hypnagogic images in normals and amnesics. *Science, 290*, 350–353. (abstract; sample sizes differ across summaries, so none are used).
+- 🔍 Love, D. (2004). The Cycle Adjustment Technique (CAT), as reposted on the LD4all forum (Apr 2004). Not peer reviewed; its "8 of 10 students" trial has no source we could find.
+- 🔍 Community texts (Grade D): LD4all "Pocket Guide to Lucid Dreaming" (pasQuale); "Dream Views Manual (Part 2)" (rentry.co compilation, 2025); LD4all forum threads on dry spells (2004, 2008, 2012, 2020), CAT (2004) and "my personal LD observations" (2002).
+
 ## Neuroscience
 
 - 🔍 Dresler, M., et al. (2012). Neural correlates of dream lucidity obtained from contrasting lucid versus non-lucid REM sleep: A combined EEG/fMRI case study. *Sleep, 35*(7), 1017–1020.

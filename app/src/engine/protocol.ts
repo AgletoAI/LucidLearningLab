@@ -70,6 +70,16 @@ export const RULES = {
   seedPromptStaleMin: 2,
   /** Compare onset times with and without the breathing aid once there are this many nights of each. */
   assistMinNights: 3,
+  /**
+   * Quiet stretch ("dry spell", research/13): engaged practice (captures on at
+   * least quietMinCaptureDays of the last quietWindowDays days, and at least
+   * quietMinWbtb wake-ups) with no lucid moment in that window. Shown at most
+   * once per quietSnoozeDays.
+   */
+  quietWindowDays: 28,
+  quietMinCaptureDays: 12,
+  quietMinWbtb: 3,
+  quietSnoozeDays: 21,
 } as const;
 
 export const defaultState = (today: DateKey): AppState => ({
@@ -546,6 +556,39 @@ export function dreamsigns(dreams: Dream[], min = 2): { tag: string; count: numb
  * After the recall phase, two weeks running below the recall target bring back
  * the recall basics. The phase is never demoted: wake-ups also catch dreams.
  */
+/**
+ * A long run of real practice with no lucid moment. Community forums call this
+ * a dry spell and report that it is normal and that a rest week, a new
+ * technique or simply carrying on all get people through it (research/13, D);
+ * the card offers the choice rather than pushing.
+ */
+export function quietStretch(data: Data, today: DateKey): boolean {
+  const { state, profile } = data;
+  if (!profile || state.phase === 'foundation' || isPaused(state, today)) return false;
+  if (state.quietSnoozedUntil && today < state.quietSnoozedUntil) return false;
+  const start = addDays(today, -(RULES.quietWindowDays - 1));
+  if (daysBetween(state.phaseSince, today) < RULES.quietWindowDays) return false;
+  const captured = [...captureDays(data)].filter((d) => d >= start && d <= today).length;
+  const wbtbs = new Set(data.nights.filter((n) => n.wbtbDone && n.date >= start && n.date <= today).map((n) => n.date)).size;
+  const lucid = data.dreams.some((d) => d.lucidity >= 1 && d.date >= start && d.date <= today);
+  return captured >= RULES.quietMinCaptureDays && wbtbs >= RULES.quietMinWbtb && !lucid;
+}
+
+/** Themes that recur in typical-dream surveys (being chased, falling, school, being late, flying; research/13). */
+export const STARTER_THEMES = ['being chased', 'falling', 'school or exams', 'arriving late', 'flying', 'trying again and again'] as const;
+
+/**
+ * Tag suggestions for a dream: the user's own dreamsigns and tags first, then
+ * the common themes to fill the list, so a new user with no history still has
+ * something to tap.
+ */
+export function tagSuggestions(signs: string[], allTags: string[], limit = 12): string[] {
+  const own = [...new Set([...signs, ...allTags])];
+  if (own.length >= 6) return own;
+  const starters = STARTER_THEMES.filter((t) => !own.includes(t));
+  return [...own, ...starters].slice(0, limit);
+}
+
 export function recallDipped(data: Pick<Data, 'dreams' | 'state'>, today: DateKey): boolean {
   const { state } = data;
   if (state.phase === 'foundation' || daysBetween(state.phaseSince, today) < 14) return false;

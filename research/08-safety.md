@@ -34,3 +34,17 @@ psychiatric knowledge, not from lucid-dream-specific trials.
   and nightmare distress, sustained at one month. But roughly half of *both*
   groups had a lucid dream, and lucid dreams did not correlate with symptom
   reduction — so the benefit may not run through lucidity itself.
+
+## What the community itself reports going wrong (Mallett et al. 2022)
+
+A content analysis of 174 r/LucidDreaming posts (full text read) found negative
+themes in 26% of posts: **sleep paralysis** (49 posts), **reality confusion** (26),
+**lucid dysphoria** (25), **poor sleep** (24, from induction methods or intense
+lucid dreams) and **unwanted lucid dreams** (7). MILD attempts commonly co-occurred
+with sleep-paralysis phenomena. Benefits were tied to successful induction and
+dream control. This is **Grade C** (two two-month windows, Reddit users), but it is
+users' own account and matches the app's guardrails: sleep protection, no
+consecutive wake-ups, monitoring for paralysis, confusion and dissociation, and a
+one-tap pause. The app's lessons now name these. See
+[13](13-community-and-anecdotal.md).
+

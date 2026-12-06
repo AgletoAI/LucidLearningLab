@@ -36,7 +36,9 @@ export function ssildScript(): Step[] {
  * "Next time I'm dreaming, I will remember I'm dreaming", visualise becoming
  * lucid, repeat until asleep.
  */
-export function mildScript(dreamsign: string | null, goal?: string | null): Step[] {
+export function mildScript(dreamsign: string | null, goal?: string | null, noImagery = false): Step[] {
+  // For people who do not picture things (research/13): words and feelings instead of pictures.
+  if (noImagery) return mildScriptNoImagery(dreamsign, goal);
   const sign = dreamsign
     ? `If you can't recall a dream, picture a dream with ${dreamsign} in it.`
     : 'If you cannot recall one, picture any recent dream, or a dream you would like to have.';
@@ -65,17 +67,47 @@ export function mildScript(dreamsign: string | null, goal?: string | null): Step
   ];
 }
 
+/** MILD without pictures: recall by feeling, sound and story; the intention is the same. */
+function mildScriptNoImagery(dreamsign: string | null, goal?: string | null): Step[] {
+  const sign = dreamsign
+    ? `If you can't recall a dream, think of a dream with ${dreamsign} in it, and what it felt like.`
+    : 'If you cannot recall one, think of any recent dream, or one you would like to have, and what it would feel like.';
+  return [
+    { say: 'Lie comfortably. Bring back the dream you just woke from. You do not need pictures. Recall it as a story: what happened, what it felt like, what you heard.' },
+    { pause: 30 },
+    { say: sign },
+    { pause: 5 },
+    { say: 'Find the moment where something was odd. Something that could have told you it was a dream. That is your dreamsign.' },
+    { pause: 15 },
+    { say: 'Now say to yourself, and really mean it: Next time I am dreaming, I will remember I am dreaming.' },
+    { pause: 10 },
+    { say: 'Feel yourself back in that dream. You notice the dreamsign, and you know: this is a dream. I am dreaming.' },
+    { pause: 15 },
+    { say: 'Feel your eyes move all the way left, then all the way right, twice. Your signal that you are lucid.' },
+    { pause: 10 },
+    ...(goal ? [
+      { say: `Then feel yourself doing what you decided: ${goal}. Calm, unhurried, as if you had all night.` } as Step,
+      { pause: 12 } as Step,
+    ] : []),
+    { say: 'Next time I am dreaming, I will remember I am dreaming.' },
+    { pause: 20 },
+    { say: 'Know yourself becoming lucid again. Calm, clear, aware.' },
+    { pause: 20 },
+    { say: 'Keep repeating the intention and the feeling, gently, until you drift off. Next time I am dreaming, I will remember I am dreaming.' },
+  ];
+}
+
 /**
  * The end of a guided technique when the user has set a dream seed: a short
  * sleep-onset incubation (research/12; Haar Horowitz 2026, Bellaiche 2024).
  * The seed is also the thing to recognise: seeing it is the cue to check.
  */
-export function seedTail(seed: string | null | undefined): Step[] {
+export function seedTail(seed: string | null | undefined, noImagery = false): Step[] {
   const t = seed?.trim();
   if (!t) return [];
   return [
     { pause: 6 },
-    { say: `As you drift off, hold a light picture of ${t}. Expect to meet it in your dream.` },
+    { say: `As you drift off, hold a light ${noImagery ? 'sense' : 'picture'} of ${t}. Expect to meet it in your dream.` },
     { pause: 8 },
     { say: `When you see ${t}, that is your cue: this is a dream.` },
   ];
@@ -111,6 +143,9 @@ export function realityCueScript(rounds = CUE_TRAINING_ROUNDS): Step[] {
     { say: 'This sound is your reminder. Every time you hear it, you will check whether you are dreaming.' },
     { say: 'Let\'s practise it a few times. Sit up, eyes open.' },
     { pause: 2 },
+    // A short open-awareness warm-up before the checks (research/13: open-monitoring practice is linked to lucid dreaming; a small trial used it before metacognitive practice).
+    { say: 'First, a minute of open attention. Let your eyes rest. Notice the sounds around you, the feeling of your body, thoughts coming and going. Follow nothing. Just notice.' },
+    { pause: 40 },
   ];
   for (let i = 0; i < rounds; i++) {
     steps.push(

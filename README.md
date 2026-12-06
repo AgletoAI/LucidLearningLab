@@ -4,7 +4,7 @@ A project focused on maximising the potential of an individual to learn to lucid
 
 ## Get the app
 
-**[⬇ Download for Android (APK, v0.5.0)](https://github.com/AgletoAI/LucidLearningLab/raw/main/downloads/lucid-learning-lab.apk)**
+**[⬇ Download for Android (APK, v0.6.0)](https://github.com/AgletoAI/LucidLearningLab/raw/main/downloads/lucid-learning-lab.apk)**
 · [Older releases](https://github.com/AgletoAI/LucidLearningLab/releases)
 
 Free and open source. No accounts, no trackers, and nothing leaves your device
@@ -33,7 +33,7 @@ long enough for it to work.
 
 1. **Build dream recall first** — journal every morning, even fragments.
 2. **Wake Back To Bed** ~4.5–6 h after falling asleep, **2–3 nights a week, never two nights in a row**.
-3. During that wake, do **MILD or SSILD** (equally effective), then **fall back asleep fast** — falling asleep within 5 minutes of MILD was followed by a lucid dream on ~46% of attempts in a large field study.
+3. During that wake, do **MILD or SSILD** (equally effective), then **let sleep come soon, without racing it** — falling asleep within 5 minutes of MILD was followed by a lucid dream on ~46% of attempts in a large field study.
 4. Reality checks alone don't work; use them as a light supporting habit.
 5. Sensory cues during REM and galantamine can raise rates, but cue results conflict and galantamine is a prescription drug.
 6. **Adherence is the real bottleneck** — the app's habit design matters as much as the technique.

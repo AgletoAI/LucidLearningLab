@@ -71,6 +71,9 @@ interface Ctx {
   store: Store;
 }
 
+/** A false awakening is a dream of waking up; checking on every awakening is the standard advice (research/13, grade D). */
+const FALSE_AWAKENING_CHECK = 'Quick check, in case this is a false awakening: pinch your nose and try to breathe in. If air passes, you are dreaming.';
+
 export function Night() {
   const [data, store] = useStore();
   const p = data.profile!;
@@ -155,8 +158,8 @@ export function Night() {
     case 'guiding': return (
       <Guided p={p} title={s.technique.toUpperCase()}
         steps={[
-          ...(s.technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null, p.lucidGoal) : ssildScript()),
-          ...seedTail(s.seed),
+          ...(s.technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null, p.lucidGoal, p.noImagery) : ssildScript()),
+          ...seedTail(s.seed, p.noImagery),
         ]}
         onDone={() => update({ stage: 'sleeping', alarmAt: null })} />
     );
@@ -425,6 +428,7 @@ function NightCapture({ c }: { c: Ctx }) {
     <div class="night" style="justify-content:flex-start">
       <h2>Capture first</h2>
       <p class="small">Keep still a moment and replay the dream. Then record it — a voice note is fine.</p>
+      <p class="small muted">{FALSE_AWAKENING_CHECK}</p>
       <div style="width:100%;max-width:560px;text-align:left">
         <DreamForm compact afterWbtb={false} onDone={() => c.update({ stage: 'wake' })} />
         <button class="btn block" style="margin-top:8px" onClick={() => c.update({ stage: 'wake' })}>No dream to record</button>
@@ -555,6 +559,7 @@ function Morning({ c }: { c: Ctx }) {
     <div class="night">
       <h2>Good morning</h2>
       <p>Before you move: replay your dreams.</p>
+      <p class="small muted" style="max-width:420px">{FALSE_AWAKENING_CHECK}</p>
       {seed && (
         <section class="card small" style="max-width:420px">
           {seedAnswer === null ? (

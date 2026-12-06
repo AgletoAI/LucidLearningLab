@@ -69,9 +69,12 @@ SSILD once while falling asleep at night (familiarisation; no alarm).
    - **MILD** (once recall is good): replay a recent dream, spot the dreamsign,
      *"Next time I'm dreaming, I will remember I'm dreaming"*, visualise
      becoming lucid; repeat until asleep.
-5. **Fall asleep quickly** — a success predictor in both big field studies
-   (NALDIS, ILDIS; [02](../research/02-induction-techniques.md)). Drifting off
-   mid-technique is fine. If the user lies awake
+5. **Let sleep come soon, without racing it** — falling asleep quickly is a
+   success predictor in both big field studies (NALDIS, ILDIS;
+   [02](../research/02-induction-techniques.md)), but telling people to fall
+   asleep as fast as they can slows them down when their minds are busy
+   (Ansfield 1996 🔍; [13](../research/13-community-and-anecdotal.md)), so the
+   app's wording is calm, never urgent. Drifting off mid-technique is fine. If the user lies awake
    > 20 min, next time shorten the wake period. A **slow-breathing aid** (4 s in,
    6 s out, soft ticks, eyes closed) is one tap away for nights when sleep won't
    come (Grade C aim; pacing is a design choice, [12](../research/12-cross-field-bridges.md)).
@@ -116,6 +119,14 @@ dreams arrive (research still to be done — see open questions).
   The seed's hit rate and the effect of the breathing aid on time to fall asleep
   are shown to the user as their own data, never as a claim
   ([12](../research/12-cross-field-bridges.md)).
+- **Community-derived options** ([13](../research/13-community-and-anecdotal.md)):
+  a one-line false-awakening check (pinch the nose) on the wake-up and morning
+  screens; a 45-second open-awareness warm-up before bedtime cue training; a
+  non-visual MILD wording for people who do not picture things; starter
+  dream-theme suggestions for new users; first-move ideas for the lucid plan; and
+  a "quiet stretch" card after four weeks of steady practice with no lucid moment,
+  offering a recharge week, a switch of technique, or carrying on. All grade C/D,
+  all optional, none changes the safety rules.
 - **Wearable mode** (REM estimation, EEG headband verification): later.
 - **WILD/FILD** (advanced, sleep-paralysis risk): opt-in with psychoeducation.
 - **Weekend nap protocol**: for users who can't tolerate night wakes.
