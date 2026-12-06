@@ -35,6 +35,28 @@ export async function saveBackupFile(name: string, json: string): Promise<void> 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Share plain text through the system share sheet. Android System WebView has
+ * no navigator.share, so the native app uses the Share plugin. Falls back to
+ * the clipboard. Returns what happened, so the caller can tell the user.
+ */
+export async function shareText(text: string): Promise<'shared' | 'copied' | 'cancelled'> {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      await Share.share({ text });
+      return 'shared';
+    }
+    if (navigator.share) {
+      await navigator.share({ text });
+      return 'shared';
+    }
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  } catch {
+    return 'cancelled';
+  }
+}
+
 const ASKED = 'lll-persist-asked';
 
 /**

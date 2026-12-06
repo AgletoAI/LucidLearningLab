@@ -536,6 +536,23 @@ export function lucidInWindow(dreams: Dream[], end: DateKey, days: number): numb
   return new Set(dreams.filter((d) => d.lucidity >= 1 && d.date >= start && d.date <= end).map((d) => d.date)).size;
 }
 
+/**
+ * The weekly summary a user may send to their accountability buddy
+ * (research/09: supportive accountability). Plain text; the user shares it.
+ */
+export function weekSummary(data: Pick<Data, 'dreams' | 'mornings' | 'nights'>, today: DateKey): string {
+  const since = addDays(today, -7);
+  const inWeek = (d: DateKey) => d > since && d <= today;
+  const logged = captureRate(captureDays(data), today, 7);
+  const dreams = data.dreams.filter((d) => inWeek(d.date)).length;
+  const wakeUps = data.nights.filter((n) => n.wbtbDone && inWeek(n.date)).length;
+  const lucid = lucidInWindow(data.dreams, today, 7);
+  const parts = [`${logged}/7 mornings logged`, `${dreams} ${dreams === 1 ? 'dream' : 'dreams'} recalled`];
+  if (wakeUps) parts.push(`${wakeUps} wake-up ${wakeUps === 1 ? 'night' : 'nights'}`);
+  parts.push(`${lucid} lucid`);
+  return `Lucid Learning Lab — my week: ${parts.join(', ')}. Keep me honest!`;
+}
+
 /** Hours of sleep the plan allows, for display. */
 export function plannedSleepHours(profile: Profile): number {
   return Math.round((sleepWindow(profile.bedtime, profile.waketime) / 60) * 10) / 10;
