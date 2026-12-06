@@ -27,12 +27,14 @@ Full texts could not be fetched from the research environment (PubMed, PMC,
 bioRxiv blocked by network policy). Before any number is shown to users,
 check against the paper:
 
-- [ ] NALDIS 2017: 17.4% vs 9.4% nights; WBTB timing used (≈5 h?).
-- [ ] ILDIS 2020: exact per-group rates; exact WBTB and technique instructions.
+- [x] NALDIS 2017: 17.4% vs 9.4% nights (confirmed as quoted in the ILDIS full text; NALDIS WBTB timing still unread).
+- [x] ILDIS 2020: exact per-group rates; exact WBTB and technique instructions (full text, see `02`).
 - [ ] Carr 2023: uncued control rate; whether the 50% is signal-verified.
-- [ ] Multi-centre wearable preprint: final N, per-site SVLD rates, nap timing,
+- [ ] Multi-centre preprint: final N = 60 and overall rates confirmed from the
+      revised abstract (see `05`); still unread: per-site SVLD rates, nap timing,
       sleep restriction; publication status.
-- [ ] Konkoly 2024: exact Exp. 2 statistics.
+- [ ] Konkoly 2024: exact Exp. 2 statistics (PMC11542932; full text blocked
+      from the research environment in Dec 2026).
 - [ ] Dream Lucidity Questionnaire (DLQ) — existence/citation.
 - [ ] Tan & Fan 2023 — technique-level detail.
 - [ ] Bukhari 2020 thesis — methods and whether a published version exists.

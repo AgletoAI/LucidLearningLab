@@ -35,19 +35,40 @@ Procedure (as used in the Aspy studies, paraphrased):
 Evidence:
 - NALDIS (Aspy et al., 2017, N=169): **reality testing + WBTB + MILD**
   significantly increased lucid dreaming over baseline; reality testing alone
-  did not. The combination group's reported success was ~17.4% of nights over the
-  practice week vs ~9.4% at baseline. **🔍** (secondary reporting only)
+  did not. The combination group reported lucid dreams on 17.4% of nights in
+  the practice week vs 9.4% at baseline. **Grade B** (figures confirmed in the
+  ILDIS full text, which reports them; NALDIS itself not read).
 - On occasions where participants completed MILD and **fell asleep within 5
-  minutes**, lucid dreaming occurred **45.8%** of the time (NALDIS 2017;
-  confirmed by both the ILDIS paper's citation and the University of
-  Adelaide's 2017 release, "almost 46%"). **Grade B.** This is the single most
-  actionable number in the literature.
-- ILDIS (Aspy, 2020 — published under the name Adventure-Heart): MILD and SSILD
-  were about equally effective (week-2 lucid dreaming on ~16.5% of nights for
-  the pooled MILD groups vs ~16.9% for SSILD); a MILD+SSILD hybrid was no
-  better. Higher baseline dream recall and **falling asleep within ~10 minutes**
-  of finishing the technique predicted success. Success did **not** harm sleep
-  quality and worked regardless of prior lucid-dream experience. **Grade B.**
+  minutes**, lucid dreaming occurred **45.8%** of the time (NALDIS 2017; quoted
+  in the ILDIS full text and the University of Adelaide's 2017 release). **Grade
+  B.** ILDIS did **not** replicate the 5-minute effect, but nights with sleep
+  onset ≤ 10 min had more lucid dreams (18.3% vs 11.1%, *p* = .037, small
+  effect).
+- ILDIS (Aspy 2020, published as Adventure-Heart, *Front Psychol* 11:1746; full
+  text read, PMC7379166). 355 completers out of 1,618 who started. Everyone set
+  an alarm **5 h after going to bed**, placed so that turning it off meant
+  getting up, then did their technique straight away (about 9 min on average;
+  no separate wake activity). Week-2 lucid nights by group (week 1 → week 2):
+  - MILD + WBTB, no reality testing (two groups): 6.5% → 18.4% and 6.8% → 20.2%.
+  - MILD + WBTB + breath or hand reality tests: 1.0% → 10.8% and 5.2% → 13.4%.
+  - SSILD + WBTB: 4.7% → 16.9%.
+  - MILD/SSILD hybrid: 6.3% → 13.3% (lowest effect size).
+  - All 355 combined: 5.3% → 15.8%.
+
+  The four MILD groups averaged 16.5%, so MILD and SSILD were about equally
+  effective. Higher general dream recall and falling asleep within 10 min
+  predicted success. The following were **unrelated** to success:
+  - turning the light on;
+  - getting out of bed (70% did);
+  - falling asleep during the technique (71% did);
+  - minutes spent on the technique, and the number of MILD phrase repetitions.
+
+  Lucid dreaming did not harm self-rated sleep quality. It worked regardless of
+  prior experience. The lucid rate drifted down slightly across the practice
+  week. **Grade B.**
+  → App: drifting off mid-technique is fine and is said so; getting up and
+  light level are comfort choices, not requirements. The app's "dim light"
+  advice stays as circadian caution (Grade C), not as a success factor.
   - ⚠ **Adherence signal:** 1,618 people completed the pre-test questionnaire;
     only 355 completed the study (~78% attrition) — even motivated volunteers
     drop out of a two-week protocol. See [09-behaviour-change.md](09-behaviour-change.md).
@@ -68,10 +89,13 @@ per sense) followed by several slow cycles (~30–60 s per sense) — then let g
 and fall asleep without trying.
 
 - ILDIS: as effective as MILD. **Grade B.**
-- The 2024–25 multi-centre wearable study used SSILD training as its backbone and
-  produced SVLDs in ~52% of participants across two naps (65% and 45% at two of
-  the sites); REM cueing added no clear benefit on top of SSILD. **Grade A/B,
-  🔍 preprint.**
+- The 2024–25 multi-centre study (60 people, two lab morning naps) used SSILD
+  training as its backbone. 51.7% of participants had a signal-verified lucid
+  dream, in 33.3% of naps, and REM cueing added no significant benefit (38.3%
+  vs 28.3% sham). This is the strongest evidence that **SSILD before a morning
+  nap** works, even for people with little lucid experience. **Grade A/B,
+  preprint, 🔍 abstract.** → Supports SSILD as the app's starting technique,
+  including for morning naps (`04`).
 - Practical advantage: SSILD is simpler to learn than MILD, needs no dream
   recall at the moment of waking, and is easy to guide with audio.
 - ⚠ **A null result:** a study of 80 young adults (mean age 18.9; three

@@ -176,3 +176,20 @@ Bern repository blocked automated access); read the full text (PMC9149976).
   app's "When you become lucid" lesson already says this and labels tips as
   untested. No change. SSILD null study: still unidentified (searched Europe PMC).
 
+
+## Verification pass: ILDIS and the multi-centre preprint (2026-12)
+Searched: Europe PMC for ILDIS (PMC7379166, full text), Konkoly 2024
+(PMC11542932; full text blocked), Carr 2023 (not indexed) and the multi-centre
+preprint (revised abstract).
+- ✅ ILDIS full text: per-group week-2 rates, 5 h alarm after bedtime, technique
+  straight after the alarm (~9 min). Added to `02`.
+- ➕ ILDIS: getting up, turning the light on, falling asleep mid-technique and
+  technique length were unrelated to success. The 5-min sleep-onset effect did
+  not replicate; ≤10 min did (18.3% vs 11.1%).
+  App: the MILD and "falling back asleep" lessons now give the smaller follow-up
+  effect, and the night screen says drifting off part-way is fine.
+- ✅ NALDIS 17.4% vs 9.4% confirmed as quoted in ILDIS.
+- ➕ Multi-centre preprint (revised): N = 60, SVLD in 51.7% of participants and
+  33.3% of naps; cue vs sham 38.3% vs 28.3%, n.s.; cues disrupted sleep in
+  23.7% of cued REM periods (🔍 abstract). App: the sound-cue setting now
+  mentions the sleep disruption and says to turn it off if it wakes you.

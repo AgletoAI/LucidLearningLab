@@ -374,7 +374,7 @@ function TechniqueIntro({ c }: { c: Ctx }) {
       <p class="small">Put the phone face-down next to you. The guide speaks quietly and the screen stays dim.</p>
       <p class="small muted">{s.technique === 'mild'
         ? 'MILD: replay the dream, find the odd moment, set the intention, imagine becoming lucid.'
-        : 'SSILD: move your attention through sight, sound and body. Then let go.'}</p>
+        : 'SSILD: move your attention through sight, sound and body. Then let go.'} Drifting off part-way through is fine.</p>
       <button class="btn big primary" style="max-width:420px" onClick={() => {
         unlockAudio();
         void c.logNight({ wbtbDone: true });
