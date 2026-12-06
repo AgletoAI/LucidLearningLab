@@ -125,10 +125,10 @@ export function Night() {
 
   switch (s.stage) {
     case 'evening': return <Evening c={c} />;
-    case 'cue-training': return <Guided c={c} steps={cueTrainingScript()} title="Cue training" cueAtChimes onDone={startSleeping} />;
+    case 'cue-training': return <Guided p={p} steps={cueTrainingScript()} title="Cue training" cueAtChimes onDone={startSleeping} />;
     case 'practice': return (
       // Bedtime familiarisation (protocol Phase 1): learn SSILD before it matters at 4 a.m.
-      <Guided c={c} title="SSILD practice" steps={ssildScript()}
+      <Guided p={p} title="SSILD practice" steps={ssildScript()}
         onDone={() => {
           void store.setState({ bedtimePractices: (data.state.bedtimePractices ?? 0) + 1 });
           update({ stage: 'sleeping' });
@@ -140,7 +140,7 @@ export function Night() {
     case 'wake': return <WakePeriod c={c} />;
     case 'technique': return <TechniqueIntro c={c} />;
     case 'guiding': return (
-      <Guided c={c} title={s.technique.toUpperCase()}
+      <Guided p={p} title={s.technique.toUpperCase()}
         steps={s.technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null) : ssildScript()}
         onDone={() => update({ stage: 'sleeping', alarmAt: null })} />
     );
@@ -388,8 +388,8 @@ function TechniqueIntro({ c }: { c: Ctx }) {
   );
 }
 
-function Guided(gp: { c: Ctx; steps: Step[]; title: string; cueAtChimes?: boolean; onDone: () => void }) {
-  const { p } = gp.c;
+export function Guided(gp: { p: Profile; steps: Step[]; title: string; cueAtChimes?: boolean; onDone: () => void }) {
+  const { p } = gp;
   const [i, setI] = useState(0);
   const handle = useRef<GuideHandle | null>(null);
   useEffect(() => {

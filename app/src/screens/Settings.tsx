@@ -5,7 +5,7 @@ import { localVoices, runGuide, voicesReady } from '../audio/speech';
 import { exportAll, importAll, wipeEverything, type ExportFile } from '../db';
 import { requestPersistence, saveBackupFile } from '../platform/backup';
 import { alarmHealth, fixBattery, fixExactAlarms, fixNotifications, type AlarmHealth } from '../platform/reliability';
-import { captureDays, captureRate, isGentleTrack, lucidInWindow } from '../engine/protocol';
+import { captureDays, captureRate, isGentleTrack, lucidInWindow, RULES } from '../engine/protocol';
 import { addDays, dateKey } from '../engine/time';
 import { isNativeApp, requestPermission } from '../platform/notify';
 import { useStore } from '../store';
@@ -155,6 +155,13 @@ export function Settings() {
         <Segmented value={p.techniquePref} onChange={(techniquePref) => set({ techniquePref })}
           options={[{ value: 'auto', label: 'Let the app test' }, { value: 'ssild', label: 'SSILD' }, { value: 'mild', label: 'MILD' }]} />
         <p class="small muted">"Let the app test" alternates SSILD and MILD, then settles on whichever works better for you.</p>
+      </Card>
+
+      <Card title="Morning naps (optional)">
+        <Check checked={!!p.morningNaps} onChange={(morningNaps) => set({ morningNaps })}>
+          Offer a morning nap session on sleep-in days
+        </Check>
+        <p class="small muted">Stay up about an hour after waking, then nap with the technique; the alarm goes after {RULES.napMaxMinutes} minutes. Morning naps worked in sleep-lab studies; at home the evidence is weaker. An option if night-time wake-ups don't suit you. {isGentleTrack(p) ? 'Not offered on the gentle track.' : ''}</p>
       </Card>
 
       <Card title="Sound cue (experimental)">

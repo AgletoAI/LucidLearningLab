@@ -71,6 +71,16 @@ lucid dreams in daytime naps are relatively common for some people. A
 **weekend morning nap** (after early waking) is a legitimate alternative slot for
 users who can't tolerate night wakes. **Grade B (lab), C (home).**
 
+The lab support includes a laboratory morning nap with pre-sleep training and
+REM cueing (Carr et al. 2023); the "about an hour awake before a morning nap"
+detail comes from a Lucidity Institute newsletter report (LaBerge, Phillips &
+Levitan 1994, 🔍, not peer reviewed).
+→ App: opt-in **morning nap session** on sleep-in days. Stay up ~60 min, then
+technique and nap; alarm at 90 min. Offered only before noon, after the
+recall phase, never on the gentle track and not after a wake-up night. The
+noon limit and the 90 min cap are conservative design choices to protect night
+sleep, not tested values (see `open-questions.md`).
+
 ## Sleep hygiene baseline
 
 Regular sleep/wake times, sufficient total sleep, limited late caffeine and

@@ -41,6 +41,10 @@ check against the paper:
       journal, and whether WBTB was used.
 - [ ] Erlacher et al. 2022: wake times and per-condition rates.
 - [ ] "Information line vs lying quietly" recall comparison: find the source.
+- [ ] Morning nap module: best nap length and latest start time for lucidity
+      without hurting night sleep. The app uses a 90 min cap and a noon limit
+      as conservative guesses. Also check LaBerge et al. 1994's wake duration
+      and rates.
 - [ ] Does adding a late-night awakening at home raise recall in low recallers?
       (No intervention study found; the app's 3-week offer is an inference.)
       Check Stucky 2025's pooled REM/NREM figures against the full text.

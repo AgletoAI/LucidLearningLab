@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Data, Dream, Morning, NightLog } from '../types';
 import {
-  backupDue, recallDipped, recallStuck, reviewDue, untaggedThisWeek,
+  backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -333,5 +333,26 @@ describe('recall dip (adaptive rule: return emphasis to Phase 1)', () => {
     expect(recallDipped(data({ state: st({ phase: 'foundation' }) }), today)).toBe(false);
     expect(recallDipped(data({ state: st({ phaseSince: '2026-02-20' }) }), today)).toBe(false);
     expect(recallDipped(data({ state: st({ recallDipSnoozedUntil: '2026-03-10' }) }), today)).toBe(false);
+  });
+});
+
+describe('morning nap offer', () => {
+  // Saturday 2026-01-03; the fixture profile can sleep in on Saturdays.
+  const sat = (h: number) => new Date(2026, 0, 3, h, 0);
+  const on = (over: Partial<Data> = {}) => { const d = data(over); d.profile!.morningNaps = true; return d; };
+  it('is opt-in and only on sleep-in mornings', () => {
+    expect(napOffered(data(), sat(9))).toBe(false);
+    expect(on().profile!.sleepInDays).toContain(6);
+    expect(napOffered(on(), sat(9))).toBe(true);
+    expect(napOffered(on(), sat(12))).toBe(false);
+    expect(napOffered(on(), sat(5))).toBe(false);
+    expect(napOffered(on(), new Date(2026, 0, 5, 9, 0))).toBe(false); // Monday
+  });
+  it('not after a wake-up night, in Phase 1, or on the gentle track', () => {
+    expect(napOffered(on({ nights: [night('2026-01-03')] }), sat(9))).toBe(false);
+    const f = on(); f.state.phase = 'foundation';
+    expect(napOffered(f, sat(9))).toBe(false);
+    const g = on(); g.profile!.safety = { flags: ['insomnia'], overridden: false };
+    expect(napOffered(g, sat(9))).toBe(false);
   });
 });

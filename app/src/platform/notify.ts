@@ -32,6 +32,24 @@ export function readNightOverride(): NightOverride | null {
   }
 }
 
+/** A morning nap in progress (screens/Nap.tsx keeps it in localStorage). */
+export interface NapSession {
+  date: DateKey;
+  stage: 'up' | 'technique' | 'guiding' | 'napping' | 'alarm';
+  upStartedAt: number;
+  napAlarmAt: number | null;
+}
+export const NAP_KEY = 'lll-nap-session';
+
+export function readNapSession(): NapSession | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(NAP_KEY) ?? 'null');
+    return s && typeof s.date === 'string' ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Repeat the wake-up alarm a few minutes apart until the user deals with it. */
 const ALARM_REPEATS_MIN = [0, 3, 6];
 
@@ -71,7 +89,7 @@ export function ringingAlarm(data: Data, now: Date, override: NightOverride | nu
 }
 
 /** Everything that should fire over the next 7 days. Pure — easy to inspect. */
-export function upcoming(data: Data, now: Date, override: NightOverride | null = null): Planned[] {
+export function upcoming(data: Data, now: Date, override: NightOverride | null = null, nap: NapSession | null = null): Planned[] {
   const p = data.profile;
   if (!p) return [];
   const out: Planned[] = [];
@@ -117,6 +135,13 @@ export function upcoming(data: Data, now: Date, override: NightOverride | null =
         body: k ? 'Sit up and open the app — or skip tonight from there.' : `Time for your ${a.technique} session. Open the app.`, url: '#/night', alarm: true, repeat: k });
     });
   }
+  // Morning nap alarm (same ringing alarm and repeats as the night alarm).
+  if (nap?.stage === 'napping' && nap.napAlarmAt) {
+    ALARM_REPEATS_MIN.forEach((plus, k) => {
+      out.push({ id: 4900 + k, at: new Date(nap.napAlarmAt! + plus * 60_000), title: k ? 'Still time to wake up' : 'Nap over: capture your dream',
+        body: 'Before you move: replay the dream, then record it.', url: '#/nap', alarm: true, repeat: k });
+    });
+  }
   return out.filter((x) => x.at > now).sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
@@ -147,7 +172,7 @@ export async function syncNative(data: Data): Promise<void> {
     await n.createChannel({ id: 'reminders', name: 'Reminders', importance: 3, vibration: true });
     const pending = await n.getPending();
     if (pending.notifications.length) await n.cancel({ notifications: pending.notifications.map((x) => ({ id: x.id })) });
-    const all = upcoming(data, new Date(), readNightOverride());
+    const all = upcoming(data, new Date(), readNightOverride(), readNapSession());
     // The native alarm (setAlarmClock + a ringing notification) replaces the
     // plain notification alarms. Keep those only as a fallback if it failed.
     const alarms = all.filter((x) => x.alarm);

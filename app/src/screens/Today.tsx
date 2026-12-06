@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
   alarmFromStart, captureDays, daysSinceCapture, isShortOffset, longWakeDeadline, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
-  backupDue, planNight, recallDipped, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
+  backupDue, napOffered, planNight, recallDipped, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
 } from '../engine/protocol';
 import { addDays, clockOf, dateKey, nightTimeToDate, parseKey, tonightKey } from '../engine/time';
 import { useStore, type Store } from '../store';
@@ -101,6 +101,13 @@ export function Today() {
             <button class="btn primary" onClick={() => store.setState({ phase: 'induction', phaseSince: today })}>Start wake-ups</button>
             <button class="btn ghost" onClick={() => store.setState({ recallOfferSnoozedUntil: addDays(today, 14) })}>Keep building recall</button>
           </div>
+        </Card>
+      )}
+
+      {napOffered(data, now) && (
+        <Card title="Morning nap session">
+          <p class="small">It's a sleep-in morning. Stay up for about an hour, then nap with your technique. The app keeps time and wakes you.</p>
+          <a class="btn primary" href="#/nap">Start the hour</a>
         </Card>
       )}
 

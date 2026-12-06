@@ -50,6 +50,8 @@ export interface Profile {
   /** What the user looks forward to during the wake period (temptation bundle). */
   treat: string;
   buddy: string;
+  /** Opt-in weekend morning nap sessions (research/04 "Naps"). */
+  morningNaps?: boolean;
 }
 
 export interface AppState {
