@@ -434,6 +434,19 @@ export function dreamsigns(dreams: Dream[], min = 2): { tag: string; count: numb
     .map(([tag, count]) => ({ tag, count }));
 }
 
+/**
+ * Protocol adaptive rule "Recall falls → return emphasis to Phase 1 actions".
+ * After the recall phase, two weeks running below the recall target bring back
+ * the recall basics. The phase is never demoted: wake-ups also catch dreams.
+ */
+export function recallDipped(data: Pick<Data, 'dreams' | 'state'>, today: DateKey): boolean {
+  const { state } = data;
+  if (state.phase === 'foundation' || daysBetween(state.phaseSince, today) < 14) return false;
+  if (state.recallDipSnoozedUntil && today < state.recallDipSnoozedUntil) return false;
+  return dreamsInWeek(data.dreams, today) < RULES.recallTargetPerWeek
+    && dreamsInWeek(data.dreams, addDays(today, -7)) < RULES.recallTargetPerWeek;
+}
+
 /** Dreams from the last 7 days (up to today) that have no tags yet. */
 export function untaggedThisWeek(dreams: Dream[], today: DateKey): Dream[] {
   const from = addDays(today, -6);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Data, Dream, Morning, NightLog } from '../types';
 import {
-  backupDue, recallStuck, reviewDue, untaggedThisWeek,
+  backupDue, recallDipped, recallStuck, reviewDue, untaggedThisWeek,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -318,5 +318,20 @@ describe('weekly review', () => {
     expect(reviewDue(data({ dreams: dreams.slice(2) }), today)).toBe(false);
     expect(reviewDue(data({ dreams, state: { ...data().state, lastReview: '2026-02-05' } }), today)).toBe(false);
     expect(reviewDue(data({ dreams, state: { ...data().state, lastReview: '2026-02-03' } }), today)).toBe(true);
+  });
+});
+
+describe('recall dip (adaptive rule: return emphasis to Phase 1)', () => {
+  const today = '2026-03-01';
+  const st = (over: Partial<Data['state']> = {}) => ({ ...data().state, phase: 'induction' as const, phaseSince: '2026-01-15', ...over });
+  const daily = (n: number, end: string) => Array.from({ length: n }, (_, i) => dream(addDays(end, -i)));
+  it('fires after two weeks below the recall target', () => {
+    expect(recallDipped(data({ state: st(), dreams: [...daily(2, today), ...daily(2, '2026-02-22')] }), today)).toBe(true);
+  });
+  it('not if either week reached the target, in Phase 1, early in Phase 2, or snoozed', () => {
+    expect(recallDipped(data({ state: st(), dreams: [...daily(3, today), ...daily(1, '2026-02-22')] }), today)).toBe(false);
+    expect(recallDipped(data({ state: st({ phase: 'foundation' }) }), today)).toBe(false);
+    expect(recallDipped(data({ state: st({ phaseSince: '2026-02-20' }) }), today)).toBe(false);
+    expect(recallDipped(data({ state: st({ recallDipSnoozedUntil: '2026-03-10' }) }), today)).toBe(false);
   });
 });

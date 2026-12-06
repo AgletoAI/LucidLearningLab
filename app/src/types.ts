@@ -76,6 +76,8 @@ export interface AppState {
   bedtimePractices?: number;
   /** Last weekly journal review (tags → dreamsigns). */
   lastReview?: DateKey | null;
+  /** "Got it" on the recall-dip card. */
+  recallDipSnoozedUntil?: DateKey | null;
 }
 
 export interface Dream {

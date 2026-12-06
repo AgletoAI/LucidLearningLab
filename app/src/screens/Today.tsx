@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { TopBar } from '../app';
 import {
   alarmFromStart, captureDays, daysSinceCapture, isShortOffset, longWakeDeadline, captureRate, chainLength, dreamsInWeek, isGentleTrack, isPaused, lucidInWindow, milestones,
-  backupDue, planNight, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
+  backupDue, planNight, recallDipped, recallStuck, reviewDue, RULES, safetyCheckDue, type NightPlan,
 } from '../engine/protocol';
 import { addDays, clockOf, dateKey, nightTimeToDate, parseKey, tonightKey } from '../engine/time';
 import { useStore, type Store } from '../store';
@@ -105,6 +105,21 @@ export function Today() {
       )}
 
       <TonightCard data={data} store={store} plan={plan} tonight={tonight} />
+
+      {recallDipped(data, today) && (
+        <Card tone="highlight" title="Recall has dipped: back to basics">
+          <p class="small">Fewer than {RULES.recallTargetPerWeek} dreams a week for two weeks. That happens, and recall comes back with the basics. Lucid dreams you don't remember don't count, so this matters most.</p>
+          <ul class="small">
+            <li>On waking, <b>don't move</b>. Eyes closed, replay the dream before anything else.</li>
+            <li>Record something every morning, even a feeling or a fragment.</li>
+            <li>At bedtime, mean it: "I will remember my dreams."</li>
+          </ul>
+          <div class="row">
+            <a class="btn" href="#/learn/recall">Recall lesson</a>
+            <button class="btn ghost" onClick={() => store.setState({ recallDipSnoozedUntil: addDays(today, 14) })}>Got it</button>
+          </div>
+        </Card>
+      )}
 
       {reviewDue(data, today) && (
         <Card title="Weekly review (5 min)">
