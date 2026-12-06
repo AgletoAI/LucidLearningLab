@@ -239,3 +239,25 @@ lucid-dream field has not yet used.
   no control group").
 - Backlog items added to `open-questions.md`.
 
+## Community and anecdotal pass (2026-12)
+Request: search far and wide for anecdotes, avid dreamers' claims, forums and
+communities; find ideas the mainstream studies have not picked up.
+- Read: Mallett et al. 2022 (full text; content analysis of r/LucidDreaming posts),
+  Bonamino & Peters 2026 (strategies section), the LD4all Pocket Guide, most of a
+  rentry.co "Dream Views Manual", six LD4all threads (dry spells, CAT, 2002-2020).
+- Blocked: Reddit (all mirrors and the site), DreamViews, World of Lucid Dreaming
+  (403 / refused). Nothing from them is quoted.
+- Searched for evidence behind community claims: false awakenings (Buzzi), meditation
+  (Gerhardt & Baird 2024; García-Campayo 2022), VR + open monitoring (Signorelli 2026),
+  contemplative cueing (Morris 2026), aphantasia (Dawes 2020), gaming (Gackenbach),
+  sleep urgency (Ansfield 1996), pre-sleep imagery (Stickgold 2000), typical dreams,
+  CAT and DEILD (no controlled tests), SSILD's hobbyist origin.
+- Added `13-community-and-anecdotal.md`: themes, verdicts, rejected ideas that
+  conflict with sleep protection (CAT, water-before-bed, repeated alarms), and what
+  v0.6.0 changes. Added Mallett 2022's community-reported harms to `08`, the 2024-26
+  meditation results to `02`, references and backlog.
+
+- Release: v0.6.0 (APK in `downloads/`): wake-up false-awakening check, open-awareness
+  minute in cue training, non-visual MILD setting, starter dream themes, lucid first-move
+  ideas, quiet-stretch card, calmer sleep wording, lesson updates. 89 unit tests; browser
+  check of the starter themes, quiet-stretch card and settings.

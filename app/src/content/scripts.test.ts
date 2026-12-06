@@ -36,4 +36,20 @@ describe('guided scripts', () => {
     expect(scriptSeconds(tail)).toBeLessThan(40);
     expect(seedPromptText(' a tree ')).toBe('Remember to think of a tree. When you see it, you will realise: this is a dream.');
   });
+  it('cue training opens with a short open-awareness minute before the first cue', () => {
+    const steps = realityCueScript();
+    const firstCue = steps.findIndex((st) => 'cue' in st);
+    const before = steps.slice(0, firstCue);
+    expect(before.some((st) => 'say' in st && /open attention/i.test(st.say))).toBe(true);
+    expect(scriptSeconds(before)).toBeGreaterThan(40);
+  });
+  it('MILD for people who do not picture things uses words and feelings, with the same intention', () => {
+    const words = mildScript('school', 'fly up', true).filter((st) => 'say' in st).map((st) => ('say' in st ? st.say : '')).join(' ');
+    expect(words).toMatch(/Next time I am dreaming, I will remember I am dreaming/);
+    expect(words).toMatch(/fly up/);
+    expect(words).not.toMatch(/\b(picture|imagine|visuali[sz]e|see yourself|you see)\b/i);
+    expect(seedTail('a tree', true).some((st) => 'say' in st && /light sense of a tree/.test(st.say))).toBe(true);
+    expect(seedTail('a tree').some((st) => 'say' in st && /light picture of a tree/.test(st.say))).toBe(true);
+  });
 });
+

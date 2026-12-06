@@ -167,7 +167,7 @@ evening routine, but it is not a primary driver.
 
 Long-term meditators report more lucid dreams, but an 8-week MBSR course did
 **not** increase lucid-dream frequency in a blinded RCT (Baird et al., 2019).
-Combinations (WBTB + brief meditation + cueing) have been piloted. Meditation
+Combinations (WBTB + brief meditation + cueing) have been piloted. Newer cross-sectional work: **daily** meditators reported more lucid dreams than non-frequent ones, weekly meditators did not, and open-monitoring styles were positively associated (Gerhardt & Baird 2024, n = 635 🔍); another survey found meditators had more peak experiences but meditator status did not predict lucidity (García-Campayo 2022 🔍). A 2026 pilot that put eight VR metacognition sessions after brief open-monitoring meditation had more lucid-like dreams than standard training (Signorelli 2026, n = 38 🔍). See [13](13-community-and-anecdotal.md). Meditation
 skills plausibly help SSILD and fast return to sleep, so it is an optional
 supporting module, not a core lever.
 

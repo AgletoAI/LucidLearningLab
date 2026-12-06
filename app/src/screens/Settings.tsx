@@ -18,6 +18,15 @@ import { SAFETY_FLAGS } from './Onboarding';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+/** First moves for the lucid plan, drawn from what lucid dreamers report (research/13, grade D). */
+const LUCID_FIRST_MOVES = [
+  'Look at my hands and steady myself',
+  'Ask a dream figure: Who are you?',
+  'Walk through a door and see where it leads',
+  'Fly up and look around',
+  'Greet any scary figure calmly',
+];
+
 export function Settings() {
   const [data, store] = useStore();
   const p = data.profile!;
@@ -149,6 +158,10 @@ export function Settings() {
         <Segmented value={p.techniquePref} onChange={(techniquePref) => set({ techniquePref })}
           options={[{ value: 'auto', label: 'Let the app test' }, { value: 'ssild', label: 'SSILD' }, { value: 'mild', label: 'MILD' }]} />
         <p class="small muted">"Let the app test" alternates SSILD and MILD, then settles on whichever works better for you.</p>
+        <Check checked={!!p.noImagery} onChange={(noImagery) => set({ noImagery })}>
+          I don't see pictures in my mind
+        </Check>
+        <p class="small muted">MILD and the dream seed then use words and feelings instead of pictures. SSILD never needs pictures. People who cannot picture things report less vivid dreams on average, and no study has tested MILD for them, so see which technique works for you.</p>
       </Card>
 
       <Card title="Morning naps (optional)">
@@ -185,6 +198,10 @@ export function Settings() {
         <Field label="When I realise I'm dreaming, I will first…" hint="Pre-deciding your first move (a plan, not a technique) is one of the best-tested ways to follow through. Start with the eye signal, then this.">
           <input value={p.lucidGoal ?? ''} maxLength={80} placeholder="e.g. fly up and look around" onInput={(e) => set({ lucidGoal: (e.target as HTMLInputElement).value })} />
         </Field>
+        <div class="chips" aria-label="First move ideas">
+          {LUCID_FIRST_MOVES.map((m) => <button type="button" class="chip" key={m} aria-pressed={p.lucidGoal === m} onClick={() => set({ lucidGoal: m })}>{m}</button>)}
+        </div>
+        <p class="small muted">Ideas, not a promise: lucid dreamers report that these work, but none has been tested. Gentle ones first. Staying calm matters more than the move.</p>
       </Card>
 
       <Card title="Voice guide">

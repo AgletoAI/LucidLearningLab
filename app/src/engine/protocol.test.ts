@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Data, Dream, Morning, NightLog } from '../types';
 import {
   backupDue, napOffered, recallDipped, recallStuck, reviewDue, untaggedThisWeek, weekSummary, remCueTimes, nextCueVolume,
-  nextSeedPrompt, seedStats, seedSuggestions, onsetAssistEffect, cuePairingsThisWeek,
+  nextSeedPrompt, seedStats, seedSuggestions, onsetAssistEffect, cuePairingsThisWeek, quietStretch, tagSuggestions, STARTER_THEMES,
   chainLength, chooseTechnique, defaultState, distressSignal, dreamsigns, evaluatePhase, experimentResult,
   alarmFromStart, daysSinceCapture, initialPhase, isShortOffset, lapsed, longWakeDeadline, milestones, nextWakeMinutes, planNight, recallReady, safetyCheckConcern, shouldThrottle, wbtbOffset,
 } from './protocol';
@@ -453,3 +453,48 @@ describe('cross-field techniques (research/12)', () => {
     expect(cuePairingsThisWeek(checks, '2026-03-10')).toBe(2);
   });
 });
+
+describe('quiet stretch (community "dry spell", research/13)', () => {
+  const today = '2026-03-01';
+  const st = (over: Partial<Data['state']> = {}) => ({ ...data().state, phase: 'induction' as const, phaseSince: '2026-01-10', ...over });
+  const captured = (n: number) => Array.from({ length: n }, (_, i) => dream(addDays(today, -i)));
+  const wbtbs = (n: number) => Array.from({ length: n }, (_, i) => night(addDays(today, -2 - i * 3)));
+  const steady = () => data({ state: st(), dreams: captured(14), nights: wbtbs(4) });
+  it('fires after four weeks of steady practice with no lucid moment', () => {
+    expect(quietStretch(steady(), today)).toBe(true);
+  });
+  it('not when a lucid moment happened in the window', () => {
+    const d = steady();
+    d.dreams[5] = dream(addDays(today, -5), { lucidity: 1 });
+    expect(quietStretch(d, today)).toBe(false);
+  });
+  it('a lucid moment older than the window does not hide it', () => {
+    const d = steady();
+    d.dreams.push(dream(addDays(today, -40), { lucidity: 2 }));
+    expect(quietStretch(d, today)).toBe(true);
+  });
+  it('not for people who are not really practising, in Phase 1, early on, paused or snoozed', () => {
+    expect(quietStretch(data({ state: st(), dreams: captured(5), nights: wbtbs(4) }), today)).toBe(false);
+    expect(quietStretch(data({ state: st(), dreams: captured(14), nights: wbtbs(1) }), today)).toBe(false);
+    expect(quietStretch(data({ state: st({ phase: 'foundation' }), dreams: captured(14), nights: wbtbs(4) }), today)).toBe(false);
+    expect(quietStretch(data({ state: st({ phaseSince: '2026-02-15' }), dreams: captured(14), nights: wbtbs(4) }), today)).toBe(false);
+    expect(quietStretch(data({ state: st({ pausedUntil: 'indefinite' }), dreams: captured(14), nights: wbtbs(4) }), today)).toBe(false);
+    expect(quietStretch(data({ state: st({ quietSnoozedUntil: '2026-03-10' }), dreams: captured(14), nights: wbtbs(4) }), today)).toBe(false);
+  });
+  it('comes back once the snooze has passed', () => {
+    expect(quietStretch(data({ state: st({ quietSnoozedUntil: '2026-03-01' }), dreams: captured(14), nights: wbtbs(4) }), today)).toBe(true);
+  });
+});
+
+describe('starter dream themes', () => {
+  it('fill the list for a new user, after their own tags', () => {
+    expect(tagSuggestions([], [])).toEqual([...STARTER_THEMES]);
+    expect(tagSuggestions(['red door'], ['mum']).slice(0, 2)).toEqual(['red door', 'mum']);
+  });
+  it('do not duplicate a tag the user already has, and step aside once they have their own', () => {
+    expect(tagSuggestions(['falling'], []).filter((t) => t === 'falling').length).toBe(1);
+    const own = ['a', 'b', 'c', 'd', 'e', 'f'];
+    expect(tagSuggestions(own, [])).toEqual(own);
+  });
+});
+

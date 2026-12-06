@@ -64,7 +64,7 @@ export function Nap() {
     );
     case 'guiding': return (
       <Guided p={p} title={technique.toUpperCase()}
-        steps={technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null) : ssildScript()}
+        steps={technique === 'mild' ? mildScript(dreamsigns(data.dreams)[0]?.tag ?? null, p.lucidGoal, p.noImagery) : ssildScript()}
         onDone={startNap} />
     );
     case 'napping': return <Napping s={s} onDue={() => update({ stage: 'alarm' })} onEnd={() => end(true)} />;

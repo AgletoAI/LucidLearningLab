@@ -31,6 +31,7 @@ founder's own ideas, not a finished spec.
 | **Slow-breathing aid** | "Still awake?" button after a wake-up: dark, eyes-closed 4 s in / 6 s out pacer; Progress compares time to fall asleep with and without | Paced breathing and sleep-onset latency (Alaya 2026; Çufalı 2026 preprint), grade C; pacing is a design choice |
 | **Lucid plan** | "When I realise I'm dreaming I will first…" appended to MILD | Implementation intentions (Gollwitzer & Sheeran 2006), B generic / D lucid-specific |
 | **Cue-first daytime checks** | Reality checks start with the cue sound; weekly count | Spaced pairing; grade D |
+| **Community-derived aids** | False-awakening check on waking; open-awareness warm-up before cue training; non-visual MILD; starter dream themes; lucid first-move ideas; "quiet stretch" card (recharge week / switch technique / carry on) | Mallett 2022, Bonamino & Peters 2026, Gerhardt & Baird 2024, Ansfield 1996, forum reports; grade C/D ([13](../research/13-community-and-anecdotal.md)) |
 | **Wearable mode** (later) | Watch REM estimate; EEG headband for REM + LRLR verification | Mallela & Mallett 2024; multi-centre study |
 
 ## The daily loop (what the user sees)

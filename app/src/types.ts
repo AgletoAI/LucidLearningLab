@@ -55,6 +55,8 @@ export interface Profile {
   morningNaps?: boolean;
   /** What I will do first once I realise I'm dreaming (an implementation intention; research/12). */
   lucidGoal?: string;
+  /** Does not picture things in the mind's eye: MILD and the seed use words and feelings instead (research/13). */
+  noImagery?: boolean;
   /** The user's own recorded voice prompt, played softly while falling back asleep (research/12). Stored on this device only. */
   ownVoiceId?: string | null;
   /** False turns the spoken sleep-onset prompts off. Default on, once the user has set a seed or recorded a prompt. */
@@ -87,6 +89,8 @@ export interface AppState {
   lastReview?: DateKey | null;
   /** "Got it" on the recall-dip card. */
   recallDipSnoozedUntil?: DateKey | null;
+  /** "Got it" / any choice on the quiet-stretch card: don't show it again before this date (research/13). */
+  quietSnoozedUntil?: DateKey | null;
 }
 
 export interface Dream {
