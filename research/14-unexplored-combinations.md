@@ -65,13 +65,13 @@ The aim is a check linked to the things that actually recur in that person's dre
 **Why it might work (the parts are not new, the pairing is).**
 - If-then plans tied to a specific cue work better than undirected goals in general (Gollwitzer & Sheeran 2006; `09` lever 1, Grade A for behaviour in general; for lucid dreaming, D).
 - Habits form faster on a meaningful, stable cue than on a random clock time (`09` lever 2).
-- Reality checks alone gave nothing over four weeks (`02`, Grade B, negative), and one proposed reason is that the check is not tied to anything in dreams. That reason is untested.
+- Reality checks alone gave nothing over four weeks (`02`, Grade B, negative). Whether tying them to personal dreamsigns would change that is the untested question here; no source gives a reason either way.
 
 **Why it might not.** A prompt naming a dreamsign may only add reading time. Priming a theme could shift dream content without raising lucidity (`12`: content steering C, lucidity effect D). Nothing here can detect the dreamsign in waking life; the app would only remind.
 
 **How to test it (uses the existing personal-experiment tools, `10`).**
 - ABAB over eight weeks: weeks A = current prompts, weeks B = prompts that name a dreamsign. The user can start it themselves; nothing runs unless they opt in.
-- Primary outcome: lucid dreams per week. Second: dreamsign appeared in a dream (already tagged in the journal). Third: prompts answered.
+- Primary outcome: lucid dreams per week. Second: dreamsign appeared in a dream (derivable from the journal tags the dreamsigns come from; the exact counting rule is still to be written). Third: prompts answered.
 - Read the result as one person's data. With a few weeks of data a difference will usually be noise (`10`), and the app should say so.
 
 **Guardrail check.** No change to nights, wake-ups or notification count (`09` on fatigue), no new wording that shames a missed prompt, no change to the reality-check hold rule (`08`). It uses only text the user already wrote.
